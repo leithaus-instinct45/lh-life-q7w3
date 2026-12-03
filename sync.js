@@ -1,7 +1,7 @@
 /* Leithaus offline-first data layer: local replica + outbox, syncs with Supabase */
 (function(){
 const BASE=['tasks','habits','habit_logs','prayer_log','water_log','health_log','notes','clients','content_items','money_entries','learning_items','settings','adhkar_log','custom_adhkar'];
-const T={},LOADED={};let OB=[],wv=0,flushing=false,pulling=false,lastSync=0,failed=[];
+let LASTERR='';const T={},LOADED={};let OB=[],wv=0,flushing=false,pulling=false,lastSync=0,failed=[];
 const RESERVED=['select','order','limit','offset','on_conflict'];
 /* ---- IndexedDB kv ---- */
 let idb=null;
@@ -70,7 +70,7 @@ async function pull(){if(pulling||!navigator.onLine||!(typeof S!=="undefined"&&S
   for(const t in res){if(JSON.stringify(res[t])!==JSON.stringify(T[t])){T[t]=res[t];saveT(t);changed=true}}
   lastSync=Date.now();kvSet('last',lastSync);badge();
   if(changed&&typeof refreshAll==='function'){const a=document.activeElement;if(!(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')))refreshAll()}
- }catch(e){}finally{pulling=false}}
+ }catch(e){LASTERR=String(e&&e.message||e)}finally{pulling=false}}
 function kick(){setTimeout(flush,0)}
 /* ---- entry point replacing db() ---- */
 window.SYNC=async function(method,path,body,extra){await ready;const {t,p}=parse(path);
@@ -81,7 +81,7 @@ async function pullTable(t){try{const r=await net('GET',t+'?select=*&limit=1000'
 /* ---- status pill ---- */
 let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;z-index:60;font:600 11px Alexandria,sans-serif;padding:3px 9px;border-radius:99px;background:#FE9003;color:#0A0A0A;display:none;pointer-events:none';document.body.appendChild(pill)}
  const n=OB.length;pill.style.display=n?'block':'none';pill.textContent=navigator.onLine?('جاري المزامنة '+n):('محفوظ على الجهاز · '+n+' بانتظار النت')}
-window.LHSYNC={status:()=>({pending:OB.length,failed,lastSync,online:navigator.onLine,rows:Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.length]))}),flush,pull,reset:async()=>{OB=[];saveOB();for(const t in T){T[t]=[];saveT(t)}}};
+window.LHSYNC={status:()=>({err:LASTERR,pulling,flushing,pending:OB.length,failed,lastSync,online:navigator.onLine,rows:Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.length]))}),flush,pull,reset:async()=>{OB=[];saveOB();for(const t in T){T[t]=[];saveT(t)}}};
 addEventListener('online',()=>{badge();flush()});addEventListener('offline',badge);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush()}});
 setInterval(()=>{if(!document.hidden)flush()},60000);
