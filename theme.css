@@ -15,7 +15,7 @@ html[data-theme=light] #login{color:#FAF4EE}
 html[data-theme=light] #login input{background:#161110;border-color:#3a2a26;color:#FAF4EE}
 html[data-theme=light] #sheet>div{background:#FAF4EE;color:#1a1210}
 html[data-theme=light] .prayers .nx b,html[data-theme=light] .prayers .nx span{color:#fff}
-.fab{position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom) + 84px);width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 20px rgba(253,54,27,.4);z-index:9;display:none;font-family:inherit}
+.fab svg{position:absolute;inset:0;margin:auto;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}.fab{padding:0;position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom) + 84px);width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 20px rgba(253,54,27,.4);z-index:9;display:none;font-family:inherit}
 .mo{color:var(--mist)}
 .mi{margin-bottom:10px}
 .seg{display:flex;gap:8px;margin-bottom:10px}.seg button{flex:1;padding:12px 0;border-radius:12px;border:1px solid #3a2a26;background:none;color:var(--snow);font:inherit;font-size:14px}.seg button.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent;color:#fff}
