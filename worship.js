@@ -8,7 +8,7 @@ const AD={
  salah:[['p1','أستغفر الله',3],['p2','اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام',1],['p3','سبحان الله',33],['p4','الحمد لله',33],['p5','الله أكبر',34],['p6','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],['p7','آية الكرسي',1],['p8','قل هو الله أحد والمعوذتين',1]]
 };
 let PL={},AK={},CA=[],wtab=null,WT=null;
-const hm=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const hm=s=>{const [h,m]=String(s).slice(0,5).split(':').map(Number);return h*60+m};
 function wMount(){
  if($('#worship'))return;
  const s=document.createElement('section');s.className='screen';s.id='worship';
