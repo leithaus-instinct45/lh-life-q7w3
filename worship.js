@@ -30,7 +30,14 @@ function wRender(){
   const ch=(SUN[k]||[]).map(([kk,l])=>{tot++;const on=PL[kk]&&PL[kk].prayed;if(on)dn++;return `<button class="chip ${on?'on':''}" data-k="${kk}">${l}</button>`}).join('');
   return `<div class="card prow ${f?'done':''}"><div class="row"><button class="chk pf" data-k="${k}" aria-label="${n}">✓</button><div style="flex:1"><b>${n} <span class="tag">${esc((WT&&WT[k])||'--')}</span></b></div><button class="chip ${m?'on':''}" data-m="${k}">🕌 مسجد</button></div>${ch?`<div class="chips">${ch}</div>`:''}</div>`}).join('')+
   `<div class="card"><b>نوافل</b><div class="chips">${EXTRA.map(([kk,l])=>{tot++;const on=PL[kk]&&PL[kk].prayed;if(on)dn++;return `<button class="chip ${on?'on':''}" data-k="${kk}">${l}</button>`}).join('')}</div></div>`;
- $('#wscore').textContent=dn+' / '+tot;
+ const pts=WP.reduce((a,[k])=>{const r=PL[k];if(!r||!r.prayed)return a;return a+(r.in_mosque?3:1)},0);
+ $('#wscore').textContent=pts+' نقطة · '+dn+' / '+tot;
+ {const done=WP.filter(([k])=>PL[k]&&PL[k].prayed);const last2=done.slice(-2);
+  const nudge=last2.length===2&&last2.every(([k])=>!PL[k].in_mosque);
+  const nb=$('#wnudge');if(nb)nb.remove();
+  if(nudge){const d=document.createElement('div');d.id='wnudge';d.className='card';
+   d.innerHTML='<b style="color:var(--sun)">الحمد لله، سجلت.</b><span>للصلاة القادمة جرّب المسجد، الأجر أكبر وخطوتك قريبة.</span>';
+   $('#wprayers').appendChild(d)}}
  $$('#wprayers [data-k]').forEach(b=>b.onclick=()=>wTog(b.dataset.k));
  $$('#wprayers [data-m]').forEach(b=>b.onclick=()=>wTog(b.dataset.m,true));
  const tabs=[['sabah','صباح'],['masa','مساء'],['salah','بعد الصلاة'],['custom','بتاعي']];
