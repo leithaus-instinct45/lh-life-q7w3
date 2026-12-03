@@ -48,6 +48,16 @@ function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_i
  const pri=t.priority?`<span class="pchip">${['','مهمة','عالية','عاجلة'][t.priority]||''}</span>`:'';
  return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
+async function habitsPeek(){
+ try{
+  const hs=await sel('habits','archived=eq.false&active=eq.true&select=*&order=position.asc,created_at.asc&limit=3');
+  if(!hs.length)return '';
+  const lg=await sel('habit_logs','log_date=eq.'+TD()+'&select=*&limit=50');
+  const done=new Set(lg.map(x=>x.habit_id));
+  const rows=hs.map(x=>`<div class="card row hpk" data-go="habits" style="cursor:pointer"><div class="chk ${done.has(x.id)?'on':''}" style="pointer-events:none">${done.has(x.id)?'✓':''}</div><div style="flex:1"><b>${esc(x.name)}</b><span>${done.has(x.id)?'تم':'لسه'}</span></div></div>`).join('');
+  return `<h2>عادات اليوم</h2>`+rows+`<button class="add" data-go="habits" style="width:100%;margin-top:6px">كل العادات</button>`;
+ }catch(e){return ''}
+}
 async function load(){
  let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=500')}catch(e){return}
  ALL=r;head();
@@ -66,6 +76,7 @@ async function load(){
   if(wd.length)h+='<h2>لن أنفذها</h2>'+wd.map(t=>`<div class="card row task done" data-id="${t.id}"><div style="flex:1"><b>${esc(t.title)}</b></div>${mbtn(t.id)}</div>`).join('');
   const b=$('#tkall');if(b)b.onclick=async()=>{for(const t of over)await move(t,TD(),'نقل الكل');load()};
   const sb=$('#tksel');if(sb)sb.onclick=()=>menu('اختار اللي ينقل',over.map(t=>({t:t.title.slice(0,26),f:async()=>{await move(t,TD(),'نقل واحد');load()}})));
+  h+=await habitsPeek();
  }else if(mode==='matrix'){
   const q1=op.filter(t=>t.due_date&&t.due_date<=TD()&&(t.priority||0)>=2);
   const q2=op.filter(t=>(t.priority||0)>=2&&!(t.due_date&&t.due_date<=TD()));
