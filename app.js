@@ -1,7 +1,7 @@
 const SB='https://upndbnunkwvxwtdiaacw.supabase.co',KEY='sb_publishable_IPQifrACmxtENW3gCbZc-Q_V9zPM_w7';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};ls.get=k=>ls(k);ls.set=(k,v)=>ls(k,v);ls.del=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const startOfDay=()=>{const d=new Date();d.setHours(0,0,0,0);return d.toISOString()};
