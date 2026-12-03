@@ -145,6 +145,23 @@ function menuFor(t){
     {t:'اختر يوما',f:()=>sheet('اختر اليوم',[{name:'d',label:'التاريخ',type:'date',val:addDays(TD(),1),req:1}],async o=>{await move(t,o.d);load()})}])},
   {t:t.wont_do_at?'رجّعها مهمة عادية':'لن أنفذها',f:async()=>{await upd('tasks',t.id,{wont_do_at:t.wont_do_at?null:new Date().toISOString(),pinned:false});log(t.id,'wontdo','');load()}},
   {t:'⏱ ابدأ تركيز',f:()=>focusPick(t)},
+  {t:'ربط بمهمة أب',f:()=>{
+    const cand=ALL.filter(x=>x.id!==t.id&&x.status!=='done'&&x.parent_id!==t.id).slice(0,9);
+    mmenu('اربطها بمهمة',[{t:'بدون مهمة أب',f:async()=>{await upd('tasks',t.id,{parent_id:null});log(t.id,'unparent','');load()}}]
+      .concat(cand.map(p=>({t:p.title.slice(0,28),f:async()=>{await upd('tasks',t.id,{parent_id:p.id});log(t.id,'parent',p.title.slice(0,40));load()}}))))}},
+  {t:'وسم',f:()=>sheet('الوسوم',[{name:'tags',label:'الوسوم (مسافة بين كل وسم)',val:(t.tags||[]).join(' ')}],async o=>{await upd('tasks',t.id,{tags:String(o.tags||'').split(/[ ,،]+/).filter(Boolean)});log(t.id,'tag','');load()})},
+  {t:'تحويل إلى ملاحظة',f:async()=>{
+    if(!confirm('تنقلها لملاحظاتك وتشيلها من المهام؟'))return;
+    const r=await sel('notes','select=*&order=updated_at.desc&limit=1');
+    const line='- '+t.title+(t.notes?' — '+t.notes:'');
+    if(r[0])await upd('notes',r[0].id,{body:(r[0].body?r[0].body+'\n':'')+line,updated_at:new Date().toISOString()});
+    else await ins('notes',{body:line});
+    await del('tasks',t.id);load();toast('اتنقلت للملاحظات')}},
+  {t:'سجل المهمة',f:()=>{
+    sel('task_activity','task_id=eq.'+t.id+'&select=*&order=at.desc&limit=30').then(a=>{
+      const f=$('#sf');$('#st').textContent='سجل المهمة';
+      f.innerHTML='<div class="dact" style="font-size:13px;line-height:2">'+(a.length?a.map(x=>`${ACT[x.kind]||x.kind}${x.detail?' · '+esc(x.detail):''} — ${new Date(x.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`).join('<br>'):'مفيش نشاط بعد')+'</div>';
+      f.onsubmit=e=>e.preventDefault();$('#sheet').classList.add('on')}).catch(e=>toast(e.message,1))}},
   {t:'تعديل',f:()=>sheet('تعديل',[{name:'title',label:'المهمة',req:1,val:t.title},{name:'area',label:'المجال',type:'select',opts:AREAS,val:t.area},{name:'due_date',label:'الموعد',type:'date',val:t.due_date||''}],async o=>{if(!o.due_date)o.due_date=null;await upd('tasks',t.id,o);load()})},
   {t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('tasks',t.id);load()}}}];
  mmenu2(t.title.slice(0,30),items)}
@@ -179,7 +196,7 @@ const PRIS=[[0,'عادية'],[1,'مهمة'],[2,'عالية'],[3,'عاجلة']];
 const REP=[[null,'بدون تكرار'],['daily','كل يوم'],['weekdays','أيام العمل'],['weekly','كل أسبوع'],['monthly','كل شهر']];
 const pName=v=>((PRIS.find(p=>p[0]===(v||0))||PRIS[0])[1]);
 const rName=v=>((REP.find(r=>r[0]===(v||null))||REP[0])[1]);
-const ACT={pin:'تثبيت',unpin:'إلغاء تثبيت',postpone:'تأجيل',done:'إنهاء',reopen:'إعادة فتح',wontdo:'لن أنفذها',sub:'مهمة فرعية'};
+const ACT={pin:'تثبيت',unpin:'إلغاء تثبيت',postpone:'تأجيل',done:'إنهاء',reopen:'إعادة فتح',wontdo:'لن أنفذها',sub:'مهمة فرعية',parent:'ربط بمهمة أب',unparent:'فك الربط',tag:'وسم',note:'تحويل إلى ملاحظة'};
 function nextBy(rule,d){const x=new Date((d||TD())+'T12:00');
  if(rule==='daily')x.setDate(x.getDate()+1);
  else if(rule==='weekdays'){do{x.setDate(x.getDate()+1)}while(x.getDay()===5||x.getDay()===6)}
