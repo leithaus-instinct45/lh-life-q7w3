@@ -1,6 +1,6 @@
 /* Leithaus offline-first data layer: local replica + outbox, syncs with Supabase */
 (function(){
-const BASE=['tasks','habits','habit_logs','prayer_log','water_log','health_log','notes','clients','content_items','money_entries','learning_items','settings','adhkar_log','custom_adhkar','links','events','journal_days','day_reasons','categories','task_activity'];
+const BASE=['tasks','habits','habit_logs','prayer_log','water_log','health_log','notes','clients','content_items','money_entries','learning_items','settings','adhkar_log','custom_adhkar','links','events','journal_days','day_reasons','categories','task_activity','time_logs'];
 let LASTERR='';const T={},LOADED={};let OB=[],wv=0,flushing=false,pulling=false,lastSync=0,failed=[];
 const RESERVED=['select','order','limit','offset','on_conflict'];
 /* ---- IndexedDB kv ---- */
