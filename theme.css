@@ -69,6 +69,11 @@ html[data-theme=light] .tile{border-color:#eadfd6}
 @media(min-width:760px){
  #app{max-width:none!important;margin:0!important}
  main{padding-inline:max(20px,calc((100% - 980px)/2))!important}
- #wadhkar,#tl,#wprayers,.tiles{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}
+ .screen.on{column-count:1!important}
+ #wadhkar,#tl,#wprayers,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));column-gap:12px;align-items:start}
+ .tiles{grid-template-columns:1fr 1fr}
  #wadhkar>.note,#wadhkar>#wfin{grid-column:1/-1}
 }
+
+@media(min-width:760px) and (max-width:1100px){.screen.on{column-count:1!important}}
+.ad .row b{word-break:normal;overflow-wrap:anywhere}
