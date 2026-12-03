@@ -11,6 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="theme.css">
+<script>try{var p=JSON.parse(localStorage.getItem("lhTheme")||"\"auto\"");document.documentElement.dataset.theme=p==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):p}catch(e){}</script>
 <meta name="apple-mobile-web-app-title" content="Leithaus">
 <style>
 @font-face{font-family:Alexandria;font-weight:400;src:url(/lh-app-m4r8k2/4-a400.ttf)}
@@ -127,5 +129,6 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 </div>
 <div id="sheet"><div><h3><span id="st"></span><button id="sx">×</button></h3><form id="sf"></form></div></div>
 <script src="app.js"></script>
+<script src="v2.js"></script>
 </body>
 </html>
