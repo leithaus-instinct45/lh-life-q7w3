@@ -18,7 +18,7 @@ function hBest(h){let b=0,c=0;for(let i=400;i>=0;i--){if(hDone(h,dback(i))){c++;
 const hAge=h=>Math.max(1,Math.min(400,Math.floor((new Date(dstr(new Date())+'T12:00')-new Date((h.created_at||'').slice(0,10)+'T12:00'))/864e5)+1||1));
 function hRate(h,n){const m=Math.min(n,hAge(h));let c=0;for(let i=0;i<m;i++)if(hDone(h,dback(i)))c++;return Math.round(100*c/m)}
 function hTotal(h){let c=0;for(let i=0;i<400;i++)if(hDone(h,dback(i)))c++;return c}
-function heat(fn,weeks){const cells=[];const dow=new Date().getDay();for(let w=weeks-1;w>=0;w--)for(let r=0;r<7;r++){const back=w*7+(dow-r);if(back<0){cells.push('<i class="hm" style="visibility:hidden"></i>');continue}const v=fn(back);cells.push(`<i class="hm l${v<=0?0:v<.34?1:v<.67?2:v<1?3:4}" title="${dback(back)}"></i>`)}return `<div class="heat" style="grid-template-columns:repeat(${weeks},1fr)">${cells.join('')}</div>`}
+function heat(fn,weeks){const cells=[];const dow=new Date().getDay();for(let w=weeks-1;w>=0;w--)for(let r=0;r<7;r++){const back=w*7+(dow-r);if(back<0){cells.push('<i class="hm" style="visibility:hidden"></i>');continue}const v=fn(back);cells.push(`<i class="hm l${v<=0?0:v<.34?1:v<.67?2:v<1?3:4}" title="${dback(back)}"></i>`)}return `<div class="heat" style="grid-template-columns:none">${cells.join('')}</div>`}
 function hMount(){
  if($('#hb'))return;
  const w=document.createElement('div');w.innerHTML='<div class="sec"><h2>العادات</h2><button class="add" id="hba">+ عادة</button></div><div id="hsum"></div><div id="hb"></div>';
