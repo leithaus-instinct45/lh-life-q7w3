@@ -2,7 +2,7 @@
 (function(){
 const mk=(id,html)=>{const s=document.createElement('section');s.className='screen';s.id=id;s.innerHTML=html;$('main').appendChild(s);return s};
 // Tasks screen
-const tk=mk('tasks','<div class="hero"><small>المهام</small><h1>كل شيء في قائمة واحدة</h1><p>اضغط على المهمة لإنهائها</p></div>');
+const tk=mk('tasks','<div class="hero"><small>المهام</small><h1 id="tkh1">كل شيء في قائمة واحدة</h1><p>اضغط على المهمة لإنهائها</p></div>');
 const tsec=$('#tl').previousElementSibling;tk.append(tsec,$('#tl'));
 // Habits screen
 const hb=mk('habits','<div class="hero"><small>العادات</small><h1>عاداتك</h1><p>أي عادة تحافظ على السلسلة</p></div>');
