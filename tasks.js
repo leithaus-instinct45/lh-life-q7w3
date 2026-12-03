@@ -16,6 +16,7 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #sf .ml{display:block;width:100%;background:#fff!important;color:#241f1a!important;box-shadow:none!important;border:0;border-radius:0;border-bottom:1px solid #f0e9df;padding:13px 14px;font:inherit;font-size:14px;text-align:right}
 #sf .mlist .ml:last-child{border-bottom:0}
 #sf .mhint{font-size:11.5px;color:#9a8b78;margin:10px 2px 0;text-align:right}
+#tasks .ttime{display:inline-block;font-size:11.5px;color:#C2410C;background:#FFF1E6;border-radius:8px;padding:1px 6px;margin-inline-end:4px;vertical-align:middle}
 #tasks .lpill{flex:0 0 auto;font-size:11px;border-radius:999px;padding:3px 9px;align-self:center;margin-inline-start:4px;white-space:nowrap}
 #tasks .lpill.late{background:#FDECEC;color:#B3261E}
 #tasks .lpill.pin{background:#FFF1E6;color:#C2410C}
@@ -46,7 +47,7 @@ function head(){
 }
 function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_id===t.id);const kd=kids.filter(k=>k.status==='done').length;
  const pri=t.priority?`<span class="pchip">${['','مهمة','عالية','عاجلة'][t.priority]||''}</span>`:'';
- return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
+ return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.due_time?'<span class="ttime">'+fmtT(t.due_time)+'</span> ':''}${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
 async function habitsPeek(){
  try{
@@ -66,8 +67,9 @@ async function load(){
  if(mode==='day'){
   const day=r.filter(t=>t.due_date===view||(isToday&&!t.due_date&&open(t)));
   const over=isToday?op.filter(t=>t.due_date&&t.due_date<TD()):[];
-  const pinned=day.filter(t=>t.pinned&&open(t)).sort((a,b)=>(a.pin_order||0)-(b.pin_order||0));
-  const rest=day.filter(t=>!(t.pinned&&open(t))&&!t.wont_do_at);
+  const pinned=day.filter(t=>t.pinned&&open(t)).sort((a,b)=>((a.pin_order||0)-(b.pin_order||0))||String(a.due_time||'').localeCompare(String(b.due_time||'')));
+  const byTime=(a,b)=>((a.due_time?0:1)-(b.due_time?0:1))||String(a.due_time||'').localeCompare(String(b.due_time||''));
+  const rest=day.filter(t=>!(t.pinned&&open(t))&&!t.wont_do_at).sort(byTime);
   const wd=day.filter(t=>t.wont_do_at);
   $('#tkbn').innerHTML=over.length?`<div class="card"><b>${over.length} مهام لم تكتمل من أيام سابقة</b><span>انقلها لليوم بنقرة، أو افتح كل واحدة وأجّلها</span><div class="seg" style="margin:10px 0 0"><button id="tkall" class="on">انقل الكل لليوم</button><button id="tksel">اختيار</button></div></div>`:'';
   if(pinned.length)h+='<h2>مثبتة</h2>'+pinned.map(row).join('');
@@ -236,8 +238,24 @@ window.dDetail=detail;
 /* quick add: one line + Arabic natural language */
 const ARD=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function norm(s){return s.replace(/[٠-٩]/g,c=>String(ARD.indexOf(c)))}
+const ARDIG={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+const enDig=v=>String(v||'').replace(/[٠-٩]/g,d=>ARDIG[d]);
+const toAr=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function fmtT(v){if(!v)return '';const p=String(v).split(':');let h=+p[0],m=p[1]||'00';const ap=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return toAr(hh)+':'+toAr(m)+' '+ap}
+function parseTime(x){
+ let m=x.match(/الساعة\s*([0-9٠-٩]{1,2})(?::([0-9٠-٩]{2}))?\s*(ص|م|صباحا|مساء)?/);
+ if(!m)m=x.match(/(?:^|\s)([0-9٠-٩]{1,2}):([0-9٠-٩]{2})\s*(ص|م)?/);
+ if(!m)return null;
+ let h=+enDig(m[1]),mi=m[2]?+enDig(m[2]):0,ap=m[3]||'';
+ if(/م|مساء/.test(ap)&&h<12)h+=12;
+ if(/ص|صباحا/.test(ap)&&h===12)h=0;
+ if(!ap&&h<7)h+=12;
+ if(h>23||mi>59)return null;
+ return {time:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),raw:m[0]};
+}
 function parse(s){
- let x=norm(s).trim(),due=TD(),rep=null,pri=0,area='life';
+ let x=norm(s).trim(),due=TD(),rep=null,pri=0,area='life',dueTime=null;
+ const pt=parseTime(x); if(pt){dueTime=pt.time;x=x.replace(pt.raw,' ')}
  const wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  let m;
  if(/بعد بكرة|بعد بكره/.test(x)){due=addDays(TD(),2);x=x.replace(/بعد بكرة|بعد بكره/,'')}
@@ -256,7 +274,7 @@ function parse(s){
  if(/محتوى/.test(x)){area='content';x=x.replace(/محتوى/,'')}
  if(/دراسة|مذاكرة/.test(x)){area='study';x=x.replace(/دراسة|مذاكرة/,'')}
  if(/عبادة/.test(x)){area='worship';x=x.replace(/عبادة/,'')}
- return {title:x.replace(/\s+/g,' ').trim(),due_date:due,repeat_rule:rep,priority:pri,area};
+ return {title:x.replace(/\s+/g,' ').trim(),due_date:due,due_time:dueTime,repeat_rule:rep,priority:pri,area};
 }
 $('#ta').onclick=()=>{
  const f=$('#sf');$('#st').textContent='مهمة جديدة';
