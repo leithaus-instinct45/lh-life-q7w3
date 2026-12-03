@@ -19,3 +19,4 @@ html[data-theme=light] .prayers .nx b,html[data-theme=light] .prayers .nx span{c
 .mo{color:var(--mist)}
 .mi{margin-bottom:10px}
 .seg{display:flex;gap:8px;margin-bottom:10px}.seg button{flex:1;padding:12px 0;border-radius:12px;border:1px solid #3a2a26;background:none;color:var(--snow);font:inherit;font-size:14px}.seg button.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent;color:#fff}
+html[data-theme=light] .hero{background:radial-gradient(120% 90% at 105% 115%,#FE9003 0%,#FD361B 22%,#9C1112 48%,#4A0607 70%,#0A0A0A 100%)}
