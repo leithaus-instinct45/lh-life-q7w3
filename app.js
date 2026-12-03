@@ -11,7 +11,8 @@ async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'
 function keep(j){S={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,email:j.user&&j.user.email||(S&&S.email)};ls('lhSess',S)}
 let RF=null;
 async function token(){if(!S)throw new Error('no session');if(Date.now()>S.exp){if(!RF)RF=(async()=>{try{keep(await auth('token?grant_type=refresh_token',{refresh_token:S.refresh}))}catch(e){if(e.status===400||e.status===401||e.status===403){logout()}throw e}finally{RF=null}})();await RF}return S.access}
-async function db(method,path,body,extra){const r=await fetch(SB+'/rest/v1/'+path,{method,headers:Object.assign({apikey:KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json',Prefer:'return=representation'},extra||{}),body:body?JSON.stringify(body):undefined});if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||('خطأ '+r.status))}return r.status===204?[]:r.json()}
+async function rawdb(method,path,body,extra){const r=await fetch(SB+'/rest/v1/'+path,{method,headers:Object.assign({apikey:KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json',Prefer:'return=representation'},extra||{}),body:body?JSON.stringify(body):undefined});if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||('خطأ '+r.status))}return r.status===204?[]:r.json()}
+function db(m,p,b,e){return window.SYNC?window.SYNC(m,p,b,e):rawdb(m,p,b,e)}
 const sel=(t,q)=>db('GET',t+'?'+q);
 const ins=(t,o)=>db('POST',t,o);
 const upd=(t,id,o)=>db('PATCH',t+'?id=eq.'+id,o);
@@ -32,6 +33,7 @@ $('#date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day
 const empty=t=>`<div class="card"><span>${t}</span></div>`;
 // ---- daily
 const PR=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+async function pfetch(){try{if(!navigator.onLine||ls('lhPTm')===today().slice(0,7))return;const d=new Date();const r=await fetch(`https://api.aladhan.com/v1/calendar/${d.getFullYear()}/${d.getMonth()+1}?latitude=30.0444&longitude=31.2357&method=5`);const j=(await r.json()).data;j.forEach(x=>{const g=x.date.gregorian.date.split('-');ls.set('lhPT'+g[2]+'-'+g[1]+'-'+g[0],x.timings)});ls.set('lhPTm',today().slice(0,7))}catch(e){}}
 async function times(){const k='lhPT'+today();let t=ls(k);if(!t){try{const d=new Date(),r=await fetch(`https://api.aladhan.com/v1/timings/${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}?latitude=30.0444&longitude=31.2357&method=5`);t=(await r.json()).data.timings;ls.set(k,t)}catch(e){t={}}}return t}
 async function dPrayer(){const [t,rows]=await Promise.all([times(),sel('prayer_log','log_date=eq.'+today()+'&select=*')]);const done={};rows.forEach(r=>done[r.prayer]=r.prayed);const now=pad(new Date().getHours())+':'+pad(new Date().getMinutes());const nx=PR.find(p=>t[p[0]]&&t[p[0]]>now);$('#pr').innerHTML=PR.map(p=>`<div class="${nx&&nx[0]===p[0]?'nx ':''}${done[p[0]]?'ok':''}" data-p="${p[0]}"><span>${p[1]}</span><b>${esc(t[p[0]]||'--')}</b><i>${done[p[0]]?'✓':''}</i></div>`).join('');$$('#pr div').forEach(d=>d.onclick=async()=>{const p=d.dataset.p,v=!done[p];try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',{log_date:today(),prayer:p,prayed:v},{Prefer:'resolution=merge-duplicates,return=minimal'});dPrayer()}catch(e){toast(e.message,1)}})}
 async function dWater(){const r=await sel('water_log','logged_at=gte.'+encodeURIComponent(startOfDay())+'&select=id,cups&order=logged_at.desc');const n=r.reduce((a,x)=>a+Number(x.cups),0);$('#wn').textContent=n;$('#wb').style.width=Math.min(100,n/8*100)+'%';$('#wp').onclick=async()=>{try{await ins('water_log',{cups:1});dWater()}catch(e){toast(e.message,1)}};$('#wm').onclick=async()=>{if(!r.length)return;try{await del('water_log',r[0].id);dWater()}catch(e){toast(e.message,1)}}}
@@ -56,3 +58,4 @@ function off(){$('#off').style.display=navigator.onLine?'none':'block'}addEventL
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 const t0=ls('lhTab');if(t0&&$('#'+t0))go(t0);
 S?showApp():showLogin();
+pfetch();addEventListener('online',pfetch);
