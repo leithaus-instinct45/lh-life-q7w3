@@ -22,6 +22,11 @@ $('#work').prepend(wt);
 const ml=document.createElement('button');ml.className='add';ml.style.cssText='display:block;width:100%;padding:12px;margin:14px 0 0';ml.textContent='المزيد ‹ العبادة · المحتوى · نتعلم · الفلوس';ml.dataset.go='more';$('#daily').appendChild(ml);
 const open=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad()};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){open(g.dataset.go);return}if(e.target.closest('#pr')&&!e.target.closest('button'))open('worship')});
+// Daily news link (opens the Daily page, nothing loaded inside the app)
+const DL='https://leithaus-daily-x7q4k9.pages.dev';
+const dl=()=>`<a class="tile" href="${DL}" target="_blank" rel="noopener" style="display:block;text-decoration:none;grid-column:1/-1"><b>Leithaus Daily ‹</b><span>الأخبار اليومية، تفتح في صفحة منفصلة</span></a>`;
+wt.insertAdjacentHTML('afterbegin',dl());
+ml.insertAdjacentHTML('beforebegin','<div class="tiles" style="margin-top:14px">'+dl()+'</div>');
 // Nav
 const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',habits:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>'};
 const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['work','الشغل'],['journal','اليوميات']];
