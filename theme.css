@@ -47,3 +47,10 @@ nav button{min-width:0}
  main{padding-inline:48px}
 }
 @media (min-width:1300px){.screen.on{column-count:3}}
+.hds{display:flex;gap:5px;margin-top:8px}
+.hd{width:14px;height:14px;border-radius:50%;border:1px solid #3a2a26;display:inline-block}
+html[data-theme=light] .hd{border-color:#d9c9be}
+.hd.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent}
+.strk{text-align:center;min-width:56px}.strk strong{display:block;font-size:22px;color:var(--sun)}.strk span{font-size:11px}
+.habit.done .hchk{background:var(--flame);border-color:var(--flame);color:#fff}
+.hchk{cursor:pointer;padding:0}.hchk small{font-size:13px;font-weight:700}
