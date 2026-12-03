@@ -6,6 +6,16 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #tasks #tl{display:flex;flex-direction:column;gap:8px;width:100%}
 #tasks #tl h2{margin:14px 2px 0;font-size:15px}
 #tasks #tl .card{width:100%;box-sizing:border-box}
+#tasks .tpill{display:inline-block;font-size:11px;background:#F4EFE7;color:#7a6a58;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+#sf .mfirst{background:#fff!important;color:#241f1a!important;box-shadow:inset 0 0 0 1.5px #e9dfd2!important;font-weight:600}
+#sf .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+#sf .mg{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1.5px solid #e9dfd2;border-radius:16px;padding:12px 6px;font:inherit;font-size:12.5px;color:#241f1a;line-height:1.3}
+#sf .mg svg{width:22px;height:22px;fill:none;stroke:#F97316;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sf .mdel{width:100%;background:#fff!important;color:#9C1112!important;box-shadow:inset 0 0 0 1.5px #f3d6d6!important;border-radius:14px;padding:12px;font:inherit;font-size:13.5px;margin:0 0 10px}
+#sf .mlist{background:#fff;border:1.5px solid #e9dfd2;border-radius:16px;overflow:hidden}
+#sf .ml{display:block;width:100%;background:#fff!important;color:#241f1a!important;box-shadow:none!important;border:0;border-radius:0;border-bottom:1px solid #f0e9df;padding:13px 14px;font:inherit;font-size:14px;text-align:right}
+#sf .mlist .ml:last-child{border-bottom:0}
+#sf .mhint{font-size:11.5px;color:#9a8b78;margin:10px 2px 0;text-align:right}
 #tasks .pchip{display:inline-block;font-size:11px;background:#FFF1E6;color:#C2410C;border-radius:999px;padding:2px 7px;margin-inline-start:6px;vertical-align:middle}
 #ftbar{position:fixed;inset-inline:12px;bottom:84px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #F97316;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-width:560px;margin:auto}
 #ftbar b{display:block;font-size:14px}#ftbar span{font-size:12px;color:#7a6a58}
@@ -26,13 +36,13 @@ let mode='day';
 const MODES=[['day','يوم'],['tomorrow','غدا'],['week','الأسبوع'],['later','لاحقاً'],['all','الكل'],['matrix','مصفوفة']];
 function head(){
  const s=$('#tasks');let h=$('#tkhead');if(!h){h=document.createElement('div');h.id='tkhead';s.querySelector('.hero').after(h)}
- h.innerHTML=`<div class="seg" style="direction:ltr"><button id="tkp">‹ السابق</button><button class="on" id="tkt" style="flex:1.4">${nm(view)}</button><button id="tkn">التالي ›</button></div><div class="dchips" id="tkm" style="margin:10px 0 4px">${MODES.map(m=>`<button data-m="${m[0]}" class="${mode===m[0]?'pri2':''}">${m[1]}</button>`).join('')}</div><div id="tkbn"></div>`;
+ h.innerHTML=`<div class="seg" style="direction:ltr"><button id="tkp">‹ ${view===TD()?'أمس':nm(view).slice(0,10)}</button><button class="on" id="tkt" style="flex:1.4">${nm(view)}</button><button id="tkn">${addDays(TD(),1)===view?'غدا':'التالي'} ›</button></div><div class="dchips" id="tkm" style="margin:10px 0 4px">${MODES.map(m=>`<button data-m="${m[0]}" class="${mode===m[0]?'pri2':''}">${m[1]}</button>`).join('')}</div><div id="tkbn"></div>`;
  $('#tkp').onclick=()=>{view=addDays(view,-1);mode='day';load()};$('#tkn').onclick=()=>{view=addDays(view,1);mode='day';load()};$('#tkt').onclick=()=>{view=TD();mode='day';load()};
  h.querySelectorAll('#tkm button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;load()});
 }
 function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_id===t.id);const kd=kids.filter(k=>k.status==='done').length;
  const pri=t.priority?`<span class="pchip">${['','مهمة','عالية','عاجلة'][t.priority]||''}</span>`:'';
- return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.due_date&&t.due_date<TD()&&open(t)?' · متأخرة':''}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?' · '+kd+'/'+kids.length+' فرعية':''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${mbtn(t.id)}</div>`}
+ return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.due_date&&t.due_date<TD()&&open(t)?' · متأخرة':''}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${mbtn(t.id)}</div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
 async function load(){
  let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=500')}catch(e){return}
@@ -45,12 +55,13 @@ async function load(){
   const pinned=day.filter(t=>t.pinned&&open(t)).sort((a,b)=>(a.pin_order||0)-(b.pin_order||0));
   const rest=day.filter(t=>!(t.pinned&&open(t))&&!t.wont_do_at);
   const wd=day.filter(t=>t.wont_do_at);
-  $('#tkbn').innerHTML=over.length?`<div class="card"><b>${over.length} مهام لم تكتمل من أيام سابقة</b><span>انقلها لليوم بنقرة، أو افتح كل واحدة وأجّلها</span><div class="seg" style="margin:10px 0 0"><button id="tkall" class="on">انقل الكل لليوم</button></div></div>`:'';
+  $('#tkbn').innerHTML=over.length?`<div class="card"><b>${over.length} مهام لم تكتمل من أيام سابقة</b><span>انقلها لليوم بنقرة، أو افتح كل واحدة وأجّلها</span><div class="seg" style="margin:10px 0 0"><button id="tkall" class="on">انقل الكل لليوم</button><button id="tksel">اختيار</button></div></div>`:'';
   if(pinned.length)h+='<h2>مثبتة</h2>'+pinned.map(row).join('');
   if(over.length)h+='<h2>متأخرة</h2>'+over.map(row).join('');
   h+=(pinned.length||over.length?'<h2>'+nm(view)+'</h2>':'')+(rest.length?rest.map(row).join(''):(pinned.length||over.length?'':empty(isToday?'مفيش مهام لليوم. دوس + وضيف.':'مفيش مهام في اليوم ده.')));
   if(wd.length)h+='<h2>لن أنفذها</h2>'+wd.map(t=>`<div class="card row task done" data-id="${t.id}"><div style="flex:1"><b>${esc(t.title)}</b></div>${mbtn(t.id)}</div>`).join('');
   const b=$('#tkall');if(b)b.onclick=async()=>{for(const t of over)await move(t,TD(),'نقل الكل');load()};
+  const sb=$('#tksel');if(sb)sb.onclick=()=>menu('اختار اللي ينقل',over.map(t=>({t:t.title.slice(0,26),f:async()=>{await move(t,TD(),'نقل واحد');load()}})));
  }else if(mode==='matrix'){
   const q1=op.filter(t=>t.due_date&&t.due_date<=TD()&&(t.priority||0)>=2);
   const q2=op.filter(t=>(t.priority||0)>=2&&!(t.due_date&&t.due_date<=TD()));
@@ -111,12 +122,33 @@ function menuFor(t){
   {t:'⏱ ابدأ تركيز',f:()=>focusPick(t)},
   {t:'تعديل',f:()=>sheet('تعديل',[{name:'title',label:'المهمة',req:1,val:t.title},{name:'area',label:'المجال',type:'select',opts:AREAS,val:t.area},{name:'due_date',label:'الموعد',type:'date',val:t.due_date||''}],async o=>{if(!o.due_date)o.due_date=null;await upd('tasks',t.id,o);load()})},
   {t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('tasks',t.id);load()}}}];
- mmenu(t.title.slice(0,30),items)}
+ mmenu2(t.title.slice(0,30),items)}
 window.dTasks=load;
 // add-task sheet with due date (default = viewed day)
 $('#ta').onclick=()=>sheet('مهمة جديدة',[{name:'title',label:'المهمة',req:1},{name:'area',label:'المجال',type:'select',opts:AREAS,val:'life'},{name:'due_date',label:'الموعد',type:'date',val:view,req:1}],async o=>{o.position=0;await ins('tasks',o);load();if(window.prio)prio()});
 load();
 {const old=refreshAll;refreshAll=function(){old();load()}}
+/* ---- mock-aligned visuals: nav labels, carry-over pair, row pill, action grid ---- */
+function mmenu2(title,items){
+ const f=$('#sf');$('#st').textContent=title;
+ const ico={pin:'<path d="M9 4h6l-1 6 3 3v2h-4v5l-1 1-1-1v-5H6v-2l3-3z"/>',later:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',wont:'<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>'};
+ const kind=i=>/تثبيت|إلغاء التثبيت/.test(items[i].t)?'pin':(/تأجيل/.test(items[i].t)?'later':(/لن أنفذها|رجّعها/.test(items[i].t)?'wont':''));
+ let grid='',list='',del=null,first=null;
+ items.forEach((it,i)=>{const k=kind(i);
+  if(it.danger){del=i;return}
+  if(!k&&first===null&&i===0){first=i;return}
+  if(k){grid+=`<button class="mg" data-i="${i}"><svg viewBox="0 0 24 24">${ico[k]}</svg><span>${it.t.replace(' (حد أقصى ٣)','')}</span></button>`;return}
+  list+=`<button class="ml" data-i="${i}">${it.t}</button>`});
+ f.innerHTML=`${first!==null?`<button class="ml mfirst" data-i="${first}">${items[first].t}</button>`:''}
+  <div class="mgrid">${grid}</div>
+  ${del!==null?`<button class="mdel" data-i="${del}">حذف</button>`:''}
+  <div class="mlist">${list}</div>
+  <div class="mhint">التأجيل: غدا · هذا الأسبوع · اختر يوما</div>`;
+ f.onsubmit=e=>e.preventDefault();
+ f.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{$('#sheet').classList.remove('on');try{await items[+b.dataset.i].f()}catch(e){toast(e.message,1)}});
+ $('#sheet').classList.add('on');
+}
+
 /* ---------- batch 2: detail + quick add ---------- */
 const PRIS=[[0,'عادية'],[1,'مهمة'],[2,'عالية'],[3,'عاجلة']];
 const REP=[[null,'بدون تكرار'],['daily','كل يوم'],['weekdays','أيام العمل'],['weekly','كل أسبوع'],['monthly','كل شهر']];
