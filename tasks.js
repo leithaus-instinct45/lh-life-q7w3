@@ -228,7 +228,7 @@ async function detail(t){
  f.innerHTML=`<div class="dwrap">
  <label>المهمة<input id="dtit" value="${esc(t.title)}"></label>
  <div class="dchips">
-  <button data-k="date">📅 ${t.due_date||'بدون موعد'}</button>
+  <button data-k="date">📅 ${t.due_date?new Date(t.due_date+'T12:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long'}):'بدون موعد'}</button>
   <button data-k="prio" class="${t.priority?'pri2':''}">${t.priority?'🔥 ':''}${pName(t.priority)}</button>
   <button data-k="rep">${t.repeat_rule?'🔁 ':''}${rName(t.repeat_rule)}</button>
   <button data-k="area">${esc(AR(t.area))}</button>
