@@ -23,7 +23,7 @@ const ml=document.createElement('button');ml.className='add';ml.style.cssText='d
 const open=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad()};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){open(g.dataset.go);return}if(e.target.closest('#pr')&&!e.target.closest('button'))open('worship')});
 // Daily news link (opens the Daily page, nothing loaded inside the app)
-const DL='https://leithaus-daily-x7q4k9.pages.dev';
+const DL='https://leithaus-instinct45.github.io/ld-x7q4k9/';
 const dl=()=>`<a class="tile" href="${DL}" target="_blank" rel="noopener" style="display:block;text-decoration:none;grid-column:1/-1"><b>Leithaus Daily ‹</b><span>الأخبار اليومية، تفتح في صفحة منفصلة</span></a>`;
 wt.insertAdjacentHTML('afterbegin',dl());
 ml.insertAdjacentHTML('beforebegin','<div class="tiles" style="margin-top:14px">'+dl()+'</div>');
