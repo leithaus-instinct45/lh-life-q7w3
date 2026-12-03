@@ -16,6 +16,9 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #sf .ml{display:block;width:100%;background:#fff!important;color:#241f1a!important;box-shadow:none!important;border:0;border-radius:0;border-bottom:1px solid #f0e9df;padding:13px 14px;font:inherit;font-size:14px;text-align:right}
 #sf .mlist .ml:last-child{border-bottom:0}
 #sf .mhint{font-size:11.5px;color:#9a8b78;margin:10px 2px 0;text-align:right}
+#tasks .lpill{flex:0 0 auto;font-size:11px;border-radius:999px;padding:3px 9px;align-self:center;margin-inline-start:4px;white-space:nowrap}
+#tasks .lpill.late{background:#FDECEC;color:#B3261E}
+#tasks .lpill.pin{background:#FFF1E6;color:#C2410C}
 #tasks .pchip{display:inline-block;font-size:11px;background:#FFF1E6;color:#C2410C;border-radius:999px;padding:2px 7px;margin-inline-start:6px;vertical-align:middle}
 #ftbar{position:fixed;inset-inline:12px;bottom:84px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #F97316;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-width:560px;margin:auto}
 #ftbar b{display:block;font-size:14px}#ftbar span{font-size:12px;color:#7a6a58}
@@ -37,12 +40,13 @@ const MODES=[['day','يوم'],['tomorrow','غدا'],['week','الأسبوع'],['
 function head(){
  const s=$('#tasks');let h=$('#tkhead');if(!h){h=document.createElement('div');h.id='tkhead';s.querySelector('.hero').after(h)}
  h.innerHTML=`<div class="seg" style="direction:ltr"><button id="tkp">‹ ${view===TD()?'أمس':nm(view).slice(0,10)}</button><button class="on" id="tkt" style="flex:1.4">${nm(view)}</button><button id="tkn">${addDays(TD(),1)===view?'غدا':'التالي'} ›</button></div><div class="dchips" id="tkm" style="margin:10px 0 4px">${MODES.map(m=>`<button data-m="${m[0]}" class="${mode===m[0]?'pri2':''}">${m[1]}</button>`).join('')}</div><div id="tkbn"></div>`;
+ const h1=$('#tkh1');if(h1)h1.textContent=new Date(view+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  $('#tkp').onclick=()=>{view=addDays(view,-1);mode='day';load()};$('#tkn').onclick=()=>{view=addDays(view,1);mode='day';load()};$('#tkt').onclick=()=>{view=TD();mode='day';load()};
  h.querySelectorAll('#tkm button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;load()});
 }
 function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_id===t.id);const kd=kids.filter(k=>k.status==='done').length;
  const pri=t.priority?`<span class="pchip">${['','مهمة','عالية','عاجلة'][t.priority]||''}</span>`:'';
- return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.due_date&&t.due_date<TD()&&open(t)?' · متأخرة':''}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${mbtn(t.id)}</div>`}
+ return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
 async function load(){
  let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=500')}catch(e){return}
