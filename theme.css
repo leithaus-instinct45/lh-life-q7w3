@@ -54,3 +54,8 @@ html[data-theme=light] .hd{border-color:#d9c9be}
 .strk{text-align:center;min-width:56px}.strk strong{display:block;font-size:22px;color:var(--sun)}.strk span{font-size:11px}
 .habit.done .hchk{background:var(--flame);border-color:var(--flame);color:#fff}
 .hchk{cursor:pointer;padding:0}.hchk small{font-size:13px;font-weight:700}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:3px;margin:14px 0 4px;direction:ltr}
+.hm{aspect-ratio:1;border-radius:3px;background:#1e1412;display:block}
+html[data-theme=light] .hm{background:#eadfd6}
+.hm.l1{background:#4A0607}.hm.l2{background:#9C1112}.hm.l3{background:#FD361B}.hm.l4{background:#FE9003}
+.hinfo{cursor:pointer}
