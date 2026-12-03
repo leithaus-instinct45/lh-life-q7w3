@@ -7,15 +7,18 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const startOfDay=()=>{const d=new Date();d.setHours(0,0,0,0);return d.toISOString()};
 let S=ls('lhSess'); // {access,refresh,exp,email}
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2600)}
-async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'login failed');return j}
+async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok){const e=new Error(j.error_description||j.msg||'login failed');e.status=r.status;throw e}return j}
 function keep(j){S={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,email:j.user&&j.user.email||(S&&S.email)};ls('lhSess',S)}
-async function token(){if(!S)throw new Error('no session');if(Date.now()>S.exp){try{keep(await auth('token?grant_type=refresh_token',{refresh_token:S.refresh}))}catch(e){logout();throw e}}return S.access}
+let RF=null;
+async function token(){if(!S)throw new Error('no session');if(Date.now()>S.exp){if(!RF)RF=(async()=>{try{keep(await auth('token?grant_type=refresh_token',{refresh_token:S.refresh}))}catch(e){if(e.status===400||e.status===401||e.status===403){logout()}throw e}finally{RF=null}})();await RF}return S.access}
 async function db(method,path,body,extra){const r=await fetch(SB+'/rest/v1/'+path,{method,headers:Object.assign({apikey:KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json',Prefer:'return=representation'},extra||{}),body:body?JSON.stringify(body):undefined});if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||('خطأ '+r.status))}return r.status===204?[]:r.json()}
 const sel=(t,q)=>db('GET',t+'?'+q);
 const ins=(t,o)=>db('POST',t,o);
 const upd=(t,id,o)=>db('PATCH',t+'?id=eq.'+id,o);
 const del=(t,id)=>db('DELETE',t+'?id=eq.'+id);
 function logout(){S=null;ls.del('lhSess');showLogin()}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()>S.exp)token().catch(()=>{})});
 function showLogin(){$('#login').style.display='flex';$('#app').style.display='none'}
 function showApp(){$('#login').style.display='none';$('#app').style.display='flex';refreshAll()}
 $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb');b.disabled=true;$('#le').textContent='';try{keep(await auth('token?grant_type=password',{email:$('#em').value.trim(),password:$('#pw').value}));$('#pw').value='';showApp()}catch(x){$('#le').textContent=navigator.onLine?'الإيميل أو الباسورد غلط':'مفيش نت'}b.disabled=false};
