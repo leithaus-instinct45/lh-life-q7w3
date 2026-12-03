@@ -27,3 +27,5 @@ function settings(){const set=v=>{ls.set('lhTheme',v);applyTheme();settings()};m
 // quick add
 (function(){const f=document.createElement('button');f.className='fab';f.id='fab';f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';f.setAttribute('aria-label','إضافة سريعة');f.onclick=()=>menu('إضافة سريعة',[['مهمة','ta'],['كوباية ميّه','wp'],['محتوى','cia'],['عميل','ca'],['حاجة نتعلمها','la'],['مصروف أو دخل','ma']].map(x=>({t:x[0],f:()=>$('#'+x[1]).click()})));document.body.appendChild(f);const sh=()=>{f.style.display=getComputedStyle($('#app')).display==='none'?'none':'grid'};sh();new MutationObserver(sh).observe($('#app'),{attributes:true,attributeFilter:['style']})})();
   if(S)refreshAll();
+
+;(function(){function greet(){const h=new Date().getHours();const g=h>=5&&h<12?'صباح الخير':h>=12&&h<17?'نهارك سعيد':h>=17&&h<22?'مساء الخير':'ليلة سعيدة';const e=document.querySelector('#daily .hero h1')||document.querySelector('.hero h1');if(e&&e.textContent.indexOf('يا محمد')>-1)e.textContent=g+' يا محمد'}greet();setInterval(greet,60000);document.addEventListener('visibilitychange',greet)})();
