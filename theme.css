@@ -1,0 +1,21 @@
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0A0A0A;z-index:30}
+html[data-theme=light]{--night:#FAF4EE;--snow:#1a1210;--mist:#7a6b64;--card:#ffffff;color-scheme:light}
+html[data-theme=light] .hero{color:#FAF4EE}
+html[data-theme=light] .hero h1,html[data-theme=light] .hero p{color:#FAF4EE}
+html[data-theme=light] .card,html[data-theme=light] .stats div,html[data-theme=light] .prayers div{border-color:#eadfd6;box-shadow:0 1px 8px rgba(74,6,7,.06)}
+html[data-theme=light] .bar,html[data-theme=light] .tag,html[data-theme=light] .add,html[data-theme=light] .s{background:#f3e5da}
+html[data-theme=light] .tag,html[data-theme=light] .add{color:#b8560a}
+html[data-theme=light] h2{color:#b8560a}
+html[data-theme=light] nav{background:rgba(250,244,238,.96);border-top-color:#eadfd6}
+html[data-theme=light] nav button.on{color:#b8560a}
+html[data-theme=light] .chk{border-color:#cdbdb2}
+html[data-theme=light] .mini{border-color:#d9c9be}
+html[data-theme=light] input,html[data-theme=light] select{background:#fff;border-color:#e2d3c8;color:#1a1210}
+html[data-theme=light] #login{color:#FAF4EE}
+html[data-theme=light] #login input{background:#161110;border-color:#3a2a26;color:#FAF4EE}
+html[data-theme=light] #sheet>div{background:#FAF4EE;color:#1a1210}
+html[data-theme=light] .prayers .nx b,html[data-theme=light] .prayers .nx span{color:#fff}
+.fab{position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom) + 84px);width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 20px rgba(253,54,27,.4);z-index:9;display:none;font-family:inherit}
+.mo{color:var(--mist)}
+.mi{margin-bottom:10px}
+.seg{display:flex;gap:8px;margin-bottom:10px}.seg button{flex:1;padding:12px 0;border-radius:12px;border:1px solid #3a2a26;background:none;color:var(--snow);font:inherit;font-size:14px}.seg button.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent;color:#fff}
