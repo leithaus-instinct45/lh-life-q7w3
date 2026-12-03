@@ -20,9 +20,9 @@ paint();setInterval(paint,30000);
 // Priorities
 const sec=document.createElement('div');sec.id='prio';
 hero.after(sec);
-async function prio(){
+window.prio=prio;async function prio(){
  let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=100')}catch(e){return}
- r=r.filter(x=>x.status!=='done');r.sort((x,y)=>(x.due_date||'9999').localeCompare(y.due_date||'9999'));
+ r=r.filter(x=>x.status!=='done'&&!x.wont_do_at);r.sort((x,y)=>(y.pinned?1:0)-(x.pinned?1:0)||(x.pinned?(x.pin_order||0)-(y.pin_order||0):0)||(x.due_date||'9999').localeCompare(y.due_date||'9999'));
  const top=r.slice(0,3),rest=r.slice(3);
  const row=t=>`<div class="card row task" data-pid="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${esc(t.title)}</b><span>${esc((AREAS.find(a=>a[0]===t.area)||[0,t.area||''])[1])}${t.due_date?' · '+t.due_date:''}</span></div></div>`;
  sec.innerHTML=`<h2>أهم ٣ أولويات</h2>`+(top.length?top.map(row).join(''):empty('مفيش مهام مفتوحة. دوس + وضيف.'))+(rest.length?`<button class="add" id="prest" style="width:100%;padding:12px">${rest.length} مهمة أخرى ‹</button>`:'');
