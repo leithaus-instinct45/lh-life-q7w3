@@ -1,0 +1,32 @@
+/* Leithaus shell: 5 tabs (Today, Tasks, Habits, Work, Journal) + More page */
+(function(){
+const mk=(id,html)=>{const s=document.createElement('section');s.className='screen';s.id=id;s.innerHTML=html;$('main').appendChild(s);return s};
+// Tasks screen
+const tk=mk('tasks','<div class="hero"><small>المهام</small><h1>كل شيء في قائمة واحدة</h1><p>اضغط على المهمة لإنهائها</p></div>');
+const tsec=$('#tl').previousElementSibling;tk.append(tsec,$('#tl'));
+// Habits screen
+const hb=mk('habits','<div class="hero"><small>العادات</small><h1>عاداتك</h1><p>أي عادة تحافظ على السلسلة</p></div>');
+if($('#hb')){const sec=$('#hba').closest('.sec');hb.append(sec,$('#hsum'),$('#hb'))}
+else{hb.insertAdjacentHTML('beforeend','<div class="sec"><h2>العادات</h2><button class="add" id="hba">+ عادة</button></div><div id="hsum"></div><div id="hb"></div>');
+ $('#hba').onclick=()=>sheet('عادة جديدة',CFG.habits.fields({}),async o=>{CFG.habits.clean(o);o.position=HB.length;await ins('habits',o);hLoad()})}
+// Journal screen (step 4)
+mk('journal','<div class="hero"><small>اليوميات</small><h1>يومية الليلة</h1><p>قيد البناء: الخطوة ٤ بعد التقويم والتذكيرات</p></div><div class="card"><b>جاهزة قريبا</b><span>بطاقة اليوم وأسئلة لماذا والصور. لم تُبنَ بعد.</span></div>');
+// More screen: tiles on top
+const tiles=[['worship','العبادة','الصلوات والقرآن والأذكار'],['content','المحتوى','الأفكار والمسودات'],['learn','نتعلم','كتب ودورات']];
+const mt=document.createElement('div');mt.className='tiles';mt.innerHTML=tiles.map(t=>`<button class="tile" data-go="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
+$('#more').prepend(mt);
+// Work: shortcuts to content & learn
+const wt=document.createElement('div');wt.className='tiles';wt.innerHTML=tiles.slice(1).map(t=>`<button class="tile" data-go="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
+$('#work').prepend(wt);
+// Today: More link + prayer block opens worship
+const ml=document.createElement('button');ml.className='add';ml.style.cssText='display:block;width:100%;padding:12px;margin:14px 0 0';ml.textContent='المزيد ‹ العبادة · المحتوى · نتعلم · الفلوس';ml.dataset.go='more';$('#daily').appendChild(ml);
+const open=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad()};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){open(g.dataset.go);return}if(e.target.closest('#pr')&&!e.target.closest('button'))open('worship')});
+// Nav
+const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',habits:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>'};
+const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['work','الشغل'],['journal','اليوميات']];
+$('nav').innerHTML=N.map(n=>`<button data-s="${n[0]}"><svg viewBox="0 0 24 24">${IC[n[0]]}</svg>${n[1]}</button>`).join('');
+$$('nav button').forEach(b=>b.onclick=()=>open(b.dataset.s));
+const start=ls('lhTab');
+go(N.some(n=>n[0]===start)||['more','worship','content','learn'].includes(start)?start:'daily');
+})();
