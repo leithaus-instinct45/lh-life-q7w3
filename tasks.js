@@ -145,23 +145,6 @@ function menuFor(t){
     {t:'اختر يوما',f:()=>sheet('اختر اليوم',[{name:'d',label:'التاريخ',type:'date',val:addDays(TD(),1),req:1}],async o=>{await move(t,o.d);load()})}])},
   {t:t.wont_do_at?'رجّعها مهمة عادية':'لن أنفذها',f:async()=>{await upd('tasks',t.id,{wont_do_at:t.wont_do_at?null:new Date().toISOString(),pinned:false});log(t.id,'wontdo','');load()}},
   {t:'⏱ ابدأ تركيز',f:()=>focusPick(t)},
-  {t:'ربط بمهمة أب',f:()=>{
-    const cand=ALL.filter(x=>x.id!==t.id&&x.status!=='done'&&x.parent_id!==t.id).slice(0,9);
-    mmenu('اربطها بمهمة',[{t:'بدون مهمة أب',f:async()=>{await upd('tasks',t.id,{parent_id:null});log(t.id,'unparent','');load()}}]
-      .concat(cand.map(p=>({t:p.title.slice(0,28),f:async()=>{await upd('tasks',t.id,{parent_id:p.id});log(t.id,'parent',p.title.slice(0,40));load()}}))))}},
-  {t:'وسم',f:()=>sheet('الوسوم',[{name:'tags',label:'الوسوم (مسافة بين كل وسم)',val:(t.tags||[]).join(' ')}],async o=>{await upd('tasks',t.id,{tags:String(o.tags||'').split(/[ ,،]+/).filter(Boolean)});log(t.id,'tag','');load()})},
-  {t:'تحويل إلى ملاحظة',f:async()=>{
-    if(!confirm('تنقلها لملاحظاتك وتشيلها من المهام؟'))return;
-    const r=await sel('notes','select=*&order=updated_at.desc&limit=1');
-    const line='- '+t.title+(t.notes?' — '+t.notes:'');
-    if(r[0])await upd('notes',r[0].id,{body:(r[0].body?r[0].body+'\n':'')+line,updated_at:new Date().toISOString()});
-    else await ins('notes',{body:line});
-    await del('tasks',t.id);load();toast('اتنقلت للملاحظات')}},
-  {t:'سجل المهمة',f:()=>{
-    sel('task_activity','task_id=eq.'+t.id+'&select=*&order=at.desc&limit=30').then(a=>{
-      const f=$('#sf');$('#st').textContent='سجل المهمة';
-      f.innerHTML='<div class="dact" style="font-size:13px;line-height:2">'+(a.length?a.map(x=>`${ACT[x.kind]||x.kind}${x.detail?' · '+esc(x.detail):''} — ${new Date(x.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`).join('<br>'):'مفيش نشاط بعد')+'</div>';
-      f.onsubmit=e=>e.preventDefault();$('#sheet').classList.add('on')}).catch(e=>toast(e.message,1))}},
   {t:'تعديل',f:()=>sheet('تعديل',[{name:'title',label:'المهمة',req:1,val:t.title},{name:'area',label:'المجال',type:'select',opts:AREAS,val:t.area},{name:'due_date',label:'الموعد',type:'date',val:t.due_date||''}],async o=>{if(!o.due_date)o.due_date=null;await upd('tasks',t.id,o);load()})},
   {t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('tasks',t.id);load()}}}];
  mmenu2(t.title.slice(0,30),items)}
@@ -196,7 +179,7 @@ const PRIS=[[0,'عادية'],[1,'مهمة'],[2,'عالية'],[3,'عاجلة']];
 const REP=[[null,'بدون تكرار'],['daily','كل يوم'],['weekdays','أيام العمل'],['weekly','كل أسبوع'],['monthly','كل شهر']];
 const pName=v=>((PRIS.find(p=>p[0]===(v||0))||PRIS[0])[1]);
 const rName=v=>((REP.find(r=>r[0]===(v||null))||REP[0])[1]);
-const ACT={pin:'تثبيت',unpin:'إلغاء تثبيت',postpone:'تأجيل',done:'إنهاء',reopen:'إعادة فتح',wontdo:'لن أنفذها',sub:'مهمة فرعية',parent:'ربط بمهمة أب',unparent:'فك الربط',tag:'وسم',note:'تحويل إلى ملاحظة'};
+const ACT={pin:'تثبيت',unpin:'إلغاء تثبيت',postpone:'تأجيل',done:'إنهاء',reopen:'إعادة فتح',wontdo:'لن أنفذها',sub:'مهمة فرعية'};
 function nextBy(rule,d){const x=new Date((d||TD())+'T12:00');
  if(rule==='daily')x.setDate(x.getDate()+1);
  else if(rule==='weekdays'){do{x.setDate(x.getDate()+1)}while(x.getDay()===5||x.getDay()===6)}
@@ -232,6 +215,7 @@ async function detail(t){
   <button data-k="prio" class="${t.priority?'pri2':''}">${t.priority?'🔥 ':''}${pName(t.priority)}</button>
   <button data-k="rep">${t.repeat_rule?'🔁 ':''}${rName(t.repeat_rule)}</button>
   <button data-k="area">${esc(AR(t.area))}</button>
+  <button data-k="time">⏰ ${t.due_time?fmtT(t.due_time):'بدون وقت'}</button>
  </div>
  <label>الوسوم (مسافة بين كل وسم)<input id="dtags" value="${esc((t.tags||[]).join(' '))}" placeholder="عميل بيت · سريع"></label>
  <label>وصف<input id="dnotes" value="${esc(t.notes||'')}" placeholder="تفاصيل قصيرة"></label>
@@ -255,6 +239,7 @@ async function detail(t){
   if(k==='prio')mmenu('الأولوية',PRIS.map(p=>({t:p[1],f:async()=>{await save({priority:p[0]});detail(t)}})));
   if(k==='rep')mmenu('التكرار',REP.map(r=>({t:r[1],f:async()=>{await save({repeat_rule:r[0]});detail(t)}})));
   if(k==='area')mmenu('المجال',AREAS.map(a=>({t:a[1],f:async()=>{await save({area:a[0]});detail(t)}})));
+  if(k==='time')mmenu('الوقت',[{t:'بدون وقت',f:async()=>{await save({due_time:null});detail(t)}},{t:'اختر وقت',f:()=>sheet('الوقت',[{name:'tm',label:'الوقت',type:'time',val:(t.due_time||'').slice(0,5)}],async o=>{await save({due_time:o.tm||null});detail(t)})}]);
  });
  $('#dok').onclick=()=>$('#sheet').classList.remove('on');
  $('#darc').onclick=async()=>{await save({wont_do_at:new Date().toISOString(),pinned:false});log(t.id,'wontdo','');$('#sheet').classList.remove('on')};
