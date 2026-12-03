@@ -29,3 +29,91 @@ function settings(){const set=v=>{ls.set('lhTheme',v);applyTheme();settings()};m
   if(S)refreshAll();
 
 ;(function(){function greet(){const h=new Date().getHours();const g=h>=5&&h<12?'صباح الخير':h>=12&&h<17?'نهارك سعيد':h>=17&&h<22?'مساء الخير':'ليلة سعيدة';const e=document.querySelector('#daily .hero h1')||document.querySelector('.hero h1');if(e&&e.textContent.indexOf('يا محمد')>-1)e.textContent=g+' يا محمد'}greet();setInterval(greet,60000);document.addEventListener('visibilitychange',greet)})();
+
+
+/* ---- Notion one-way export (off by default) ---- */
+/* Leithaus: Notion one-way export to the "HQ ÙØ§Ø¨" page. OFF by default.
+   Token and page id live on this device only (localStorage), never in the repo.
+   One-way: Leithaus -> Notion. Nothing is ever read back or written to Notion's source. */
+(function(){
+const tk=()=>ls('lhNotionToken')||'';
+const pg=()=>ls('lhNotionParent')||'';
+const on=()=>ls('lhNotionOn')===1;
+const done=()=>ls('lhNotionDone')||{};
+const NV='2022-06-28';
+const clip=(s,n)=>{s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'â¦':s};
+function pageId(v){const m=String(v||'').trim().match(/([0-9a-f]{32})/i);if(m)return m[1];const t=String(v||'').trim();return /^[0-9a-f-]{32,36}$/i.test(t)?t.replace(/-/g,''):''}
+async function api(path,body){
+  if(!navigator.onLine)throw new Error('ÙÙÙØ´ ÙØª');
+  const r=await fetch('https://api.notion.com'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tk(),'Notion-Version':NV,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(clip(j.message||('Notion '+r.status),90));
+  return j;
+}
+const h3=t=>({object:'block',type:'heading_3',heading_3:{rich_text:[{type:'text',text:{content:clip(t,90)}}]}});
+const p=t=>({object:'block',type:'paragraph',paragraph:{rich_text:[{type:'text',text:{content:clip(t,180)}}]}});
+const AREA={life:'Ø­ÙØ§Ø©',work:'Ø´ØºÙ',content:'ÙØ­ØªÙÙ',study:'Ø¯Ø±Ø§Ø³Ø©',worship:'Ø¹Ø¨Ø§Ø¯Ø©'};
+function items(rows){
+  const d=done(),out=[];
+  const push=(key,blocks)=>{if(!d[key])out.push({key,blocks})};
+  (rows.tasks||[]).forEach(t=>push('task:'+t.id+':'+(t.done_at||t.created_at||''),[h3('â '+t.title),p([AREA[t.area]||t.area||'',t.status==='done'?'Ø®ÙØµØ§ÙØ©':'ÙÙØªÙØ­Ø©',t.due_date||'',t.due_time?('â° '+String(t.due_time).slice(0,5)):''].filter(Boolean).join(' Â· '))]));
+  (rows.notes||[]).forEach(n=>{if(clip(n.body,10))push('note:'+n.id+':'+(n.updated_at||''),[h3('ð ÙÙØ§Ø­Ø¸Ø©'),p(n.body)])});
+  (rows.journal||[]).forEach(j=>{if(!j.encrypted&&clip(j.body,10))push('journal:'+j.id+':'+(j.updated_at||''),[h3('ð '+j.day),p(j.body)])});
+  return out;
+}
+async function run(){
+  if(!on())return {skipped:true,sent:0};
+  if(!tk()||!pg())throw new Error('Notion ÙØ´ ÙØ±Ø¨ÙØ·');
+  const [tasks,notes,journal]=await Promise.all([
+    sel('tasks','select=*&limit=80').catch(()=>[]),
+    sel('notes','select=*&order=updated_at.desc&limit=3').catch(()=>[]),
+    sel('journal_days','select=*&order=day.desc&limit=7').catch(()=>[])
+  ]);
+  const list=items({tasks,notes,journal});
+  if(!list.length)return {sent:0};
+  const d=done();let sent=0;
+  for(let i=0;i<list.length;i+=20){
+    const chunk=list.slice(i,i+20);
+    await api('/v1/blocks/'+pg()+'/children',{children:chunk.flatMap(x=>x.blocks)});
+    chunk.forEach(x=>{d[x.key]=Date.now()});sent+=chunk.length;
+    ls.set('lhNotionDone',d);
+  }
+  ls.set('lhNotionLast',Date.now());
+  return {sent};
+}
+function state(){if(!on())return 'ÙØªÙÙÙ';return 'Ø´ØºØ§Ù'+(ls('lhNotionLast')?' Â· Ø¢Ø®Ø± ØªØµØ¯ÙØ± '+new Date(ls('lhNotionLast')).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'')}
+function connect(){
+  sheet('Notion â HQ ÙØ§Ø¨',[
+    {name:'token',label:'Integration Token',type:'password',val:tk()},
+    {name:'page',label:'ÙÙÙÙ Ø£Ù ID ØµÙØ­Ø© HQ ÙØ§Ø¨',val:pg()}
+  ],async o=>{
+    const id=pageId(o.page);
+    if(!o.token.trim()||!id)throw new Error('Ø§ÙØªÙÙÙ ÙØ§ÙÙ ID ÙØ·ÙÙØ¨ÙÙ');
+    ls.set('lhNotionToken',o.token.trim());ls.set('lhNotionParent',id);ls.set('lhNotionOn',1);
+    const r=await run();
+    toast(r.sent?('Ø§ØªØµØ¯ÙØ± '+r.sent+' Ø¹ÙØµØ± ÙÙ Notion'):'ÙÙÙØ´ Ø¬Ø¯ÙØ¯ ÙØªØµØ¯ÙØ±');
+  });
+}
+function setup(){
+  const it=[];
+  if(on()){
+    it.push({t:'ð¤ ØµØ¯ÙØ± Ø¯ÙÙÙØªÙ',f:()=>run().then(r=>toast(r.sent?('Ø§ØªØµØ¯ÙØ± '+r.sent+' Ø¹ÙØµØ±'):'ÙÙÙØ´ Ø¬Ø¯ÙØ¯')).catch(e=>toast(e.message,1))});
+    it.push({t:'âï¸ ØªØ¹Ø¯ÙÙ Ø§ÙØ±Ø¨Ø·',f:connect});
+    it.push({t:'â¸ Ø¥ÙÙØ§Ù Ø§ÙÙØ²Ø§ÙÙØ©',f:async()=>{ls.set('lhNotionOn',0);toast('Notion Ø§ØªÙÙÙ');gear()}});
+  }else it.push({t:'â¶ï¸ ØªØ´ØºÙÙ ÙØ±Ø¨Ø· Notion',f:connect});
+  it.push({t:'ÙØ³Ø­ Ø§ÙÙÙ Ø§ØªØµØ¯ÙØ± ÙØ¨Ù ÙØ¯Ù',f:async()=>{if(confirm('ÙÙØªØµØ¯ÙØ± ÙÙÙ ØªØ§ÙÙ ÙÙ Ø§ÙØ£ÙÙ. ØªÙÙÙØ')){ls.set('lhNotionDone',{});toast('Ø§ØªÙØ³Ø­')}}});
+  menu('Notion â HQ ÙØ§Ø¨ ('+state()+')',it);
+}
+function gear(){
+  const seg=[['auto','ØªÙÙØ§Ø¦Ù'],['light','ÙØ§ØªØ­'],['dark','ØºØ§ÙÙ']].map(x=>({t:x[1],on:TH()===x[0],f:()=>{ls.set('lhTheme',x[0]);applyTheme()}}));
+  const it=[];
+  if(on())it.push({t:'ð¤ ØµØ¯ÙØ± ÙÙ Notion Ø¯ÙÙÙØªÙ',f:()=>run().then(r=>toast(r.sent?('Ø§ØªØµØ¯ÙØ± '+r.sent+' Ø¹ÙØµØ±'):'ÙÙÙØ´ Ø¬Ø¯ÙØ¯')).catch(e=>toast(e.message,1))});
+  it.push({t:'ð¤ Notion (HQ ÙØ§Ø¨) â '+state(),f:setup});
+  it.push({t:'ØªØ³Ø¬ÙÙ Ø®Ø±ÙØ¬',danger:1,f:()=>logout()});
+  menu('Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª',it,seg);
+}
+(function(){const b=$('#gs');if(b)b.onclick=gear})();
+addEventListener('online',()=>{if(on()&&tk())run().catch(()=>{})});
+if(S&&on()&&tk())setTimeout(()=>run().catch(()=>{}),4000);
+window.NOTION={run,setup,state,connect};
+})();
