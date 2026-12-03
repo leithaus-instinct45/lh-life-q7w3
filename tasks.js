@@ -141,7 +141,7 @@ function dtCSS(){if($('#dtcss'))return;const s=document.createElement('style');s
 .dsub .srow .bx{width:20px;height:20px;border-radius:6px;border:1.5px solid #d9cdbd;display:grid;place-items:center;font-size:12px;color:#fff}
 .dsub .srow.on .bx{background:#16a34a;border-color:#16a34a}
 .dsub .srow.on span{text-decoration:line-through;opacity:.6}
-.dact{font-size:12.5px;color:#7a6a58;margin:10px 0;line-height:1.9}
+.dact{font-size:12.5px;color:#7a6a58;margin:10px 0;line-height:1.8;overflow-wrap:anywhere;text-align:right}
 .dbar{display:flex;gap:8px;margin-top:10px}
 .dbar button{flex:1}
 `;document.head.appendChild(s)}
@@ -215,7 +215,7 @@ $('#ta').onclick=()=>{
  const f=$('#sf');$('#st').textContent='مهمة جديدة';
  f.innerHTML=`<label>اكتب المهمة<input id="qt" placeholder="مثال: كلم العميل بكرة !مهم" autofocus></label>
  <div class="dchips" style="margin:6px 0 0"><button data-d="0">اليوم</button><button data-d="1">غدا</button><button data-d="7">الأسبوع</button><button data-p="2">مهمة</button><button data-r="daily">كل يوم</button></div>
- <div class="dact" id="qprev">بيفهم: بكرة · بعد ٣ أيام · الأحد · كل يوم · !مهم · شغل</div>
+ <div class="dact" id="qprev">بيفهم: بكرة · الأحد · كل يوم · !مهم</div>
  <button class="pri" id="qadd">إضافة</button>`;
  $('#sheet').classList.add('on');
  let dset=null,pset=null,rset=null;
