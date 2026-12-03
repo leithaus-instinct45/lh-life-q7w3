@@ -16,6 +16,12 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #sf .ml{display:block;width:100%;background:#fff!important;color:#241f1a!important;box-shadow:none!important;border:0;border-radius:0;border-bottom:1px solid #f0e9df;padding:13px 14px;font:inherit;font-size:14px;text-align:right}
 #sf .mlist .ml:last-child{border-bottom:0}
 #sf .mhint{font-size:11.5px;color:#9a8b78;margin:10px 2px 0;text-align:right}
+#sf .qgrp{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#sf .qgrp>span{font-size:12px;color:#8a7663}
+#sf .qch{font:inherit;font-size:12.5px;background:#fff;color:#241f1a;border:1.5px solid #e9dfd2;border-radius:999px;padding:7px 12px}
+#sf .qch.on{background:#F97316;color:#fff;border-color:#F97316}
+#sf .qtimein{font:inherit;font-size:13px;border:1.5px solid #e9dfd2;border-radius:12px;padding:6px 10px;background:#fff;color:#241f1a}
+#sf textarea{font:inherit;font-size:14px;border:1.5px solid #e9dfd2;border-radius:14px;padding:10px 12px;background:#fff;color:#241f1a;width:100%;box-sizing:border-box;resize:vertical}
 #tasks .ttime{display:inline-block;font-size:11.5px;color:#C2410C;background:#FFF1E6;border-radius:8px;padding:1px 6px;margin-inline-end:4px;vertical-align:middle}
 #tasks .lpill{flex:0 0 auto;font-size:11px;border-radius:999px;padding:3px 9px;align-self:center;margin-inline-start:4px;white-space:nowrap}
 #tasks .lpill.late{background:#FDECEC;color:#B3261E}
@@ -278,18 +284,46 @@ function parse(s){
 }
 $('#ta').onclick=()=>{
  const f=$('#sf');$('#st').textContent='مهمة جديدة';
- f.innerHTML=`<label>اكتب المهمة<input id="qt" placeholder="مثال: كلم العميل بكرة !مهم" autofocus></label>
- <div class="dchips" style="margin:6px 0 0"><button data-d="0">اليوم</button><button data-d="1">غدا</button><button data-d="7">الأسبوع</button><button data-p="2">مهمة</button><button data-r="daily">كل يوم</button></div>
- <div class="dact" id="qprev">بيفهم: بكرة · بعد ٣ أيام · الأحد · كل يوم · !مهم</div>
- <button class="pri" id="qadd" style="margin-top:8px">إضافة</button>`;
+ let st={date:null,time:null,pri:null,rep:null,area:null};
+ const DAYS=[[TD(),'اليوم'],[addDays(TD(),1),'غدا'],[addDays(TD(),7),'الأسبوع']];
+ const PRI=[[0,'عادي'],[2,'مهمة'],[3,'عالية'],[4,'عاجلة']];
+ const REP=[[null,'بدون تكرار'],['daily','كل يوم'],['weekly','كل أسبوع'],['monthly','كل شهر']];
+ const ARS=AREAS.map(a=>[a[0],a[1]]);
+ const chips=(k,arr)=>`<div class="dchips">${arr.map(([v,l])=>`<button type="button" class="qch" data-k="${k}" data-v="${v===null?'':v}">${l}</button>`).join('')}</div>`;
+ f.innerHTML=`<label>المهمة<input id="qt" placeholder="اكتب المهمة… مثال: كلم العميل الساعة ٦:٣٠ م" autofocus></label>
+ <div class="dact" id="qprev">بيفهم: بكرة · بعد ٣ أيام · الأحد · كل يوم · !مهم · شغل</div>
+ <div class="qgrp"><span>التاريخ</span>${chips('date',DAYS)}</div>
+ <div class="qgrp"><span>الوقت (اختياري)</span><div class="dchips"><input type="time" id="qtm" class="qtimein"><button type="button" class="qch on" id="qtnone">بدون وقت</button></div></div>
+ <div class="qgrp"><span>الأهمية</span>${chips('pri',PRI)}</div>
+ <div class="qgrp"><span>التكرار</span>${chips('rep',REP)}</div>
+ <div class="qgrp"><span>المجال</span>${chips('area',ARS)}</div>
+ <label>الوسوم<input id="qtag" placeholder="عميل · سريع"></label>
+ <label>وصف<input id="qnotes" placeholder="تفاصيل قصيرة"></label>
+ <label>خطوات (سطر لكل خطوة)<textarea id="qsteps" rows="2" placeholder="اجمع الأرقام&#10;اكتب الرد"></textarea></label>
+ <button class="pri" id="qadd" style="margin-top:10px">إضافة</button>`;
  $('#sheet').classList.add('on');
- let dset=null,pset=null,rset=null;
- const prev=()=>{const p=parse($('#qt').value);if(dset!==null)p.due_date=addDays(TD(),dset);if(pset)p.priority=pset;if(rset)p.repeat_rule=rset;
-  $('#qprev').textContent='📅 '+p.due_date+' · '+pName(p.priority)+' · '+rName(p.repeat_rule)+(p.title?' · '+p.title:'')};
+ const paint=()=>{f.querySelectorAll('.qch[data-k]').forEach(b=>{const k=b.dataset.k,v=b.dataset.v;b.classList.toggle('on',st[k]!==null&&String(st[k])===v)})};
+ const prev=()=>{const p=parse($('#qt').value);
+  const d=st.date||p.due_date,t=st.time||p.due_time,pr=st.pri!==null?st.pri:p.priority,rp=st.rep||p.repeat_rule,ar=st.area||p.area;
+  $('#qprev').textContent='📅 '+nm(d)+(t?' · ⏰ '+fmtT(t):' · بدون وقت')+' · '+(['','عادي','مهمة','عالية','عاجلة'][pr||0]||'عادي')+' · '+(rp?({daily:'كل يوم',weekly:'كل أسبوع',monthly:'كل شهر'}[rp]||rp):'بدون تكرار')+' · '+(AR(ar)||'')};
  $('#qt').oninput=prev;
- f.querySelectorAll('.dchips button').forEach(b=>b.onclick=()=>{if(b.dataset.d!==undefined)dset=+b.dataset.d;if(b.dataset.p)pset=+b.dataset.p;if(b.dataset.r)rset=b.dataset.r;b.classList.toggle('pri2');prev()});
- $('#qadd').onclick=async()=>{const p=parse($('#qt').value);if(dset!==null)p.due_date=addDays(TD(),dset);if(pset)p.priority=pset;if(rset)p.repeat_rule=rset;
+ f.querySelectorAll('.qch[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;st[k]=b.dataset.v===''?null:(k==='date'||k==='area'||k==='rep'?b.dataset.v:+b.dataset.v);paint();prev()});
+ $('#qtm').onchange=()=>{st.time=$('#qtm').value||null;$('#qtnone').classList.toggle('on',!st.time);prev()};
+ $('#qtnone').onclick=()=>{st.time=null;$('#qtm').value='';$('#qtnone').classList.add('on');prev()};
+ $('#qadd').onclick=async()=>{
+  const p=parse($('#qt').value);
   if(!p.title){toast('اكتب اسم المهمة',1);return}
-  p.status='todo';p.position=0;await ins('tasks',p);$('#sheet').classList.remove('on');load();if(window.prio)prio()};
+  const r0={title:p.title,due_date:st.date||p.due_date,due_time:st.time||p.due_time||null,
+   priority:st.pri!==null?st.pri:p.priority,repeat_rule:st.rep||p.repeat_rule,area:st.area||p.area,
+   tags:($('#qtag').value||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean),notes:($('#qnotes').value||'').trim()||null,
+   status:'todo',position:0};
+  try{
+   const r=await ins('tasks',r0);
+   const id=(r&&r[0]&&r[0].id)||null;
+   const steps=($('#qsteps').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+   if(id&&steps.length){for(let i=0;i<steps.length;i++){await ins('tasks',{title:steps[i],status:'todo',parent_id:id,area:r0.area,position:i})}}
+   $('#sheet').classList.remove('on');load();if(window.prio)prio();
+  }catch(e){toast(e.message,1)}
+ };
 };
 })();
