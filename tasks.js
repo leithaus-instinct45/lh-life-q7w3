@@ -17,6 +17,8 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #sf .mlist .ml:last-child{border-bottom:0}
 #sf .mhint{font-size:11.5px;color:#9a8b78;margin:10px 2px 0;text-align:right}
 #sf .qgrp{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+#sf #qadd{position:sticky;bottom:-6px;z-index:2}
+#sf .dchips{flex-wrap:wrap;gap:6px}
 #sf .qgrp>span{font-size:12px;color:#8a7663}
 #sf .qch{font:inherit;font-size:12.5px;background:#fff;color:#241f1a;border:1.5px solid #e9dfd2;border-radius:999px;padding:7px 12px}
 #sf .qch.on{background:#F97316;color:#fff;border-color:#F97316}
