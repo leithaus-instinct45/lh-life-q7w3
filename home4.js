@@ -203,8 +203,8 @@ function paintQr(){
   const q=quranState();
   const sig=q.p+'|'+q.n+'|'+q.t;
   if(el.dataset.k===sig)return;el.dataset.k=sig;
-  el.innerHTML='<div><div class="qn">ورد القرآن · صفحة '+AR(q.p)+'</div><div class="qs">واصل من آخر صفحة وقفت عندها · الهدف '+AR(q.t)+' صفحة النهارده</div></div>'
-   +'<div class="qb"><b>'+AR(q.n)+'</b><span>/ '+AR(q.t)+'</span><button class="qo" type="button">⋯</button></div>';
+  el.innerHTML='<div><div class="qn">ورد القرآن</div><div class="qs">واصل من صفحة '+AR(q.p)+' · هدف النهارده '+AR(q.t)+' صفحة</div></div>'
+   +'<div class="qb"><b>'+AR(q.n)+'</b><span>من '+AR(q.t)+'</span><button class="qo" type="button">⋯</button></div><i class="qbar"><i style="width:'+Math.min(100,Math.round((q.n/Math.max(1,q.t))*100))+'%"></i></i>';
   const o=el.querySelector('.qo');
   if(o)o.onclick=function(e){e.stopPropagation();
     sheet('ورد القرآن',[{name:'p',label:'الصفحة اللي هتبدأ منها',type:'number',val:q.p},{name:'t',label:'هدف النهارده (صفحات)',type:'number',val:q.t}],async function(v){
