@@ -30,11 +30,13 @@ function wMount(){
 let _wTries=0;
 async function wLoad(){
  let rows;
- try{rows=await Promise.all([times(),sel('prayer_log','log_date=eq.'+today()+'&select=*'),sel('adhkar_log','log_date=eq.'+today()+'&select=*'),sel('custom_adhkar','select=*&order=position.asc,created_at.asc')])}
+ try{rows=await Promise.all([times(),sel('prayer_log','log_date=eq.'+today()+'&select=*'),sel('adhkar_log','log_date=eq.'+today()+'&select=*'),sel('custom_adhkar','select=*&order=position.asc,created_at.asc')]);window.__lhOK=1}
  catch(e){ if(_wTries<8){_wTries++;setTimeout(wLoad,2500);return} rows=[null,[],[],[]] }
  _wTries=0;
  const [t,pl,ak,ca]=rows;
  WT=t;PL={};pl.forEach(r=>PL[r.prayer]=r);AK={};ak.forEach(r=>AK[r.item]=r.count);CA=ca;
+ window.__lhAK=function(){return AK};window.__lhPLs=function(){return PL};/* one source for اليوم and العبادات */
+ if(!pl.length&&!ak.length&&!window.__wSeen){window.__wSeen=1;window.__lhOK=0;setTimeout(wLoad,1500)}else window.__wSeen=1;
  if(!wtab){const h=new Date().getHours();wtab=h<12?'sabah':h<18?'salah':'masa'}
  wRender();wTick();
 }
