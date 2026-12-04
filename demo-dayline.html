@@ -138,7 +138,6 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 </style></head><body>
 <div id="app">
  <div class="hd"><h1>العبادات</h1><button class="mini" id="rep">تقرير اليوم</button><button class="tgl" id="tgl">☀️</button></div>
- <div id="hero"></div>
  <div class="prog" id="prog"></div>
  <div id="line" class="line"></div>
  <div id="cat" class="page"></div>
@@ -257,7 +256,6 @@ function render(){
  if(openIdx<0)openIdx=it.findIndex(x=>x.k!=='n'&&!x.done);
  const sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
- $('#hero').innerHTML=heroHTML();
  $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+FRAC(sc.total,MAX)+'</em></div>'
   +'<div><div class="prow2"><span>الصلوات</span><span>'+PAIR(AR(dp),AR(5))+'</span></div><div class="bar"><i style="width:'+(dp/5*100)+'%"></i></div></div>'
   +'<div><div class="prow2"><span>الأذكار</span><span>'+PAIR(AR(dc),AR(CATS.length))+'</span></div><div class="bar"><i style="width:'+(dc/CATS.length*100)+'%"></i></div></div>'
@@ -283,6 +281,7 @@ function render(){
      +'<div class="ask">'+p.n+' مسجّلة — فاضل '+(rest.length?rest.join(' · '):'حاجة صغيرة')+'</div>'
      +stepStrip(p,false)+'</div>';
     return '<div class="open big"><div class="t"><b>'+p.n+'</b><span class="tag tagtime" style="font-size:14px">'+p.t+'</span></div>'
+     +cdLine()
      +'<div class="ask">صلّيت '+p.n+'؟</div>'
      +'<div class="btns"><button class="btn" onclick="ans(\''+p.id+'\',true)">صلّيت</button><button class="btn gh" onclick="ans(\''+p.id+'\',false)">لسه</button></div>'
      +'<div class="chips" style="padding:0"><button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 في المسجد · ٢</button>'
