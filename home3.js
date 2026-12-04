@@ -271,21 +271,27 @@ function paintSky(au){
   let dots='',lab='';
   /* labels: one row; any label that would touch the previous one drops to a second row */
   const order=[0,1,2,3,4].sort(function(a,b){return pts[a][0]-pts[b][0]});
-  const edge=[-999,-999];let rows=1;
-  order.forEach(function(i){
-    const w=Math.max(PN[i][1].length*6.6,30)+3,x0=pts[i][0]-w/2;
-    let r=0;if(x0<edge[0]+2){r=1;rows=2}
-    edge[r]=pts[i][0]+w/2;
-    pts[i].row=r;
-  });
+  const LW=PN.map(function(x){return Math.max(x[1].length*6.9,32)+4});
+  pts.forEach(function(P){P.lx=P[0]});
+  for(let it=0;it<30;it++){
+    let moved=false;
+    for(let j=0;j<4;j++){
+      const a=order[j],b=order[j+1],need=(LW[a]+LW[b])/2+1,gap=pts[b].lx-pts[a].lx;
+      if(gap<need){const d=(need-gap)/2;pts[a].lx-=d;pts[b].lx+=d;moved=true}
+    }
+    pts[order[0]].lx=Math.max(20,pts[order[0]].lx);
+    pts[order[4]].lx=Math.min(W-18,pts[order[4]].lx);
+    if(!moved)break;
+  }
+  const rows=1;
   PN.forEach(function(x,i){
     const P=pts[i],passed=ms[i]<=nm;
     let cls='';const k=ymd(d)+x[0];
     if(passed&&nm-ms[i]<=4&&!pulsed[k]){cls='pulse';pulsed[k]=1;try{sessionStorage.setItem('lhPulse',JSON.stringify(pulsed))}catch(e){}}
     const nearSun=Math.abs(P[0]-q[0])<15;
     if(!nearSun)dots+='<circle class="'+cls+'" cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'" r="4.6" fill="'+(passed?glowC:(light?'#FFFFFF':'rgba(10,10,30,.55)'))+'" stroke="'+(passed?glowC:'var(--tx)')+'" stroke-width="1.6"/>';
-    const y=base+19+P.row*28;
-    lab+='<text class="pn'+(i===nxi?' nx':'')+'" x="'+P[0].toFixed(1)+'" y="'+y+'" text-anchor="middle">'+x[1]+'</text><text class="pt'+(i===nxi?' nx':'')+'" x="'+P[0].toFixed(1)+'" y="'+(y+13)+'" text-anchor="middle">'+fmt(ms[i])+'</text>';
+    const y=base+19, LX=(P.lx||P[0]).toFixed(1);
+    lab+='<text class="pn'+(i===nxi?' nx':'')+'" x="'+LX+'" y="'+y+'" text-anchor="middle">'+x[1]+'</text><text class="pt'+(i===nxi?' nx':'')+'" x="'+LX+'" y="'+(y+13)+'" text-anchor="middle">'+fmt(ms[i])+'</text>';
   });
   let body;
   if(moon){
