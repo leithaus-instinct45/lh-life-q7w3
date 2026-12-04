@@ -38,6 +38,8 @@ h1,b,strong{font-family:'Alexandria',system-ui,sans-serif;margin:0}
 html[data-theme=light] .chk{border-color:#d8c8bd}
 .prow.done .chk{background:var(--crimson);border-color:var(--crimson);color:#fff}
 .tag{font-size:10.5px;color:var(--mist);background:var(--tagbg);border-radius:999px;padding:2px 8px;margin-inline-start:4px}
+.tagtime{font-size:12px;font-weight:600;letter-spacing:.2px;padding:2px 9px}
+.prow.slim .tagtime{font-size:11.5px}
 .chip{border:1px solid var(--line);background:none;color:var(--mist);border-radius:999px;padding:6px 11px;font:inherit;font-size:11px;cursor:pointer}
 .chip.on{background:var(--crimson);color:#fff;border-color:transparent}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-inline-start:33px}
@@ -164,10 +166,10 @@ function render(){
   if(x.k==='p'){const p=x.p,sun=SUN.filter(s=>s[2]===p.id);
    if(x.done){const mos=S.m[p.id]?'\u{1F54C}':'';const sn=sun.filter(s=>S.m[s[0]]).length;
     return '<div class="card prow done slim"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
-     +'<div style="flex:1"><b>'+p.n+'<span class="tag">'+p.t+'</span></b></div>'
+     +'<div style="flex:1"><b>'+p.n+'<span class="tag tagtime">'+p.t+'</span></b></div>'
      +'<span class="slimnote">'+(mos?'\u0645\u0633\u062c\u062f ':'')+(sn?'\u00b7 \u0633\u0646\u0629 '+AR(sn):'')+'</span></div></div>'}
    return '<div class="card prow"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
-    +'<div style="flex:1"><b style="font-size:13px">'+p.n+'<span class="tag">'+p.t+'</span></b></div>'
+    +'<div style="flex:1"><b style="font-size:13px">'+p.n+'<span class="tag tagtime">'+p.t+'</span></b></div>'
     +'<button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 مسجد</button></div>'
     +(sun.length?'<div class="chips">'+sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>':'')+'</div>'}
   return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="openCat(\''+x.c.id+'\')"><div class="row">'
@@ -200,7 +202,7 @@ function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if(IDX+1<c.items.length){IDX++;drawCat();return}
  if(catDone(c)){toast(c.n+' تم ✓');render()}else{toast('كمّل الأذكار');drawCat()}}
 const ISO1=v=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+v+'</span>';
-const PAIR=(a,b)=>'<span style="display:inline-flex;direction:ltr;align-items:baseline;gap:4px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400">/</span>'+b+'</span>';
+const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px">من</span>'+b+'</span>';
 const ISO=v=>{const q=String(v).split(' / ');return q.length===2?PAIR(ISO1(q[0]),ISO1(q[1])):ISO1(v)};
 const FRAC=(v,mx)=>PAIR('<b style="font-family:\'Alexandria\'">'+NUM(v)+'</b>','<span style="color:var(--mist);font-weight:400">'+AR(mx)+'</span>');
 const warn=e=>'<div style="background:#9C1112;color:#fff;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.7">خطأ حسابي: '+e+'</div>';
