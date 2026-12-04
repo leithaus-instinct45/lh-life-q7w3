@@ -60,7 +60,7 @@ h2,h3,strong b{font-family:var(--lh-font-ar)}
 body,input,select,button{font-family:var(--lh-font-body)}
 /* ===== lines / surfaces ===== */
 .card,.tile,.sec{border-color:var(--lh-line)}
-body{background:var(--lh-bg);color:var(--lh-ink)}
+html{background:var(--lh-bg)}html,body{min-height:100vh;min-height:100dvh}body{background:var(--lh-bg);color:var(--lh-ink)}
 
 /* ===== remove invented colours: green, blue-gray, orange, beige ===== */
 #hala button b{color:var(--lh-ink)!important}
