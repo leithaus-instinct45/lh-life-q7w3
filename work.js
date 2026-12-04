@@ -4,7 +4,7 @@
   if(!SEC||!GRID) return;
   const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
   const host=document.createElement('div'); host.id='wdoor'; host.hidden=true; SEC.appendChild(host);
-  document.head.insertAdjacentHTML('beforeend','<style id="workcss2">#toast.wbottom{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}#wdoor .hero{margin:0 0 12px}#wdoor .wback{margin:0 0 10px}</style>');
+  document.head.insertAdjacentHTML('beforeend','<style id="workcss2">#toast.wbottom{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}#wdoor .hero{margin:0 0 12px}#wdoor .wback{margin:0 0 10px}</style>');
   let soonT=null;
 
   const showGrid=()=>{host.hidden=true;host.innerHTML='';GRID.hidden=false};
