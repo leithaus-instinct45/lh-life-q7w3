@@ -45,6 +45,9 @@ const css=`<style>
 #journal .score .sc{flex:1;text-align:right}
 #journal .score .sc b{display:block;font-size:15px;margin-bottom:3px}
 #journal .score .sc span{display:block;font-size:12px;color:#8a7663;line-height:1.7}
+
+#journal{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+@media (min-width:700px){#journal{padding-bottom:8px}}
 </style>`;
 jsc.insertAdjacentHTML('afterbegin',css);
 const sset=k=>{try{localStorage.setItem('lhJPin',k)}catch(e){}};
