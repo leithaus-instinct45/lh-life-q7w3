@@ -32,13 +32,15 @@ html[data-theme=light] #sdoors button{background:#fff}}
 #daily #dcp{display:none}
 #daily #strip{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px}
 #sunarc{margin:2px 0 10px;padding:6px 4px 2px}
-#sunarc svg{display:block;width:100%;height:auto;max-height:118px;overflow:visible}
+#sunarc svg{display:block;width:100%;height:auto;max-height:150px;overflow:visible;margin:0 auto}
+#sunarc .pl{font-size:12px;fill:var(--mist);font-family:inherit}
+#sunarc .pl.nx{fill:#FE7A2B;font-weight:700}
+#sunarc .pl.done{opacity:.6}
 #sunarc .sk{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round}
 #sunarc .sp{fill:none;stroke:#FE7A2B;stroke-width:2.6;stroke-linecap:round}
 #sunarc .hz{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
 #sunarc .pd{fill:var(--night,#0A0A0A);stroke:var(--mist);stroke-width:1.6}
 #sunarc .pd.done{fill:#FE7A2B;stroke:#FE7A2B}
-#sunarc .pd.nx{fill:var(--night,#0A0A0A);stroke:#FD361B;stroke-width:2.4}
 html[data-theme=light] #sunarc .pd{fill:#FAF4EE}
 #sunarc .sunx{fill:#FE9003;filter:drop-shadow(0 0 5px rgba(254,144,3,.8))}
 #sunarc .rise{fill:var(--mist)}
@@ -65,6 +67,7 @@ function timesToday(){try{return ls('lhPT'+today())}catch(e){return null}}
 function fmt(m){const h=Math.floor(m/60)%24,mi=m%60;return AR(h)+':'+AR(String(mi).padStart(2,'0'))}
 function left(d){const h=Math.floor(d/60),m=d%60;return 'باقي '+(h?AR(h)+' س ':'')+AR(m)+' د'}
 
+function ptu(u,rx,ry,cx,base){const x=cx+rx*(1-2*u);const k=Math.max(0,1-Math.pow((x-cx)/rx,2));return [x,base-ry*Math.sqrt(k)]}
 function pt(f,rx,ry,cx,base){const a=Math.PI*f;return [cx+rx*Math.cos(a),base-ry*Math.sin(a)]}
 function paintArc(){
   const host=$1('#daily');if(!host)return;
@@ -74,27 +77,28 @@ function paintArc(){
   if(fj==null||is==null||is<=fj){if(el)el.innerHTML='';return}
   if(!el){el=document.createElement('div');el.id='sunarc';const st=$1('#strip');if(st&&st.parentNode===host)host.insertBefore(el,st);else host.insertBefore(el,host.children[1]||null)}
   const now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  const W=340,cx=170,rx=148,ry=72,base=88;
-  const f=m=>Math.max(0,Math.min(1,(m-fj)/(is-fj)));
-  const p0=pt(0,rx,ry,cx,base),p1=pt(1,rx,ry,cx,base);
+  const W=340,cx=170,rx=140,ry=70,base=84;
+  const ms=PN.map(function(x){return mins(T[x[0]])});
+  if(ms.some(function(v){return v==null}))return;
+  /* five dots evenly along the arc; sun position interpolated between prayer times */
+  const slot=function(i){return i/4};
+  let sf;
+  if(nm<=ms[0])sf=0;else if(nm>=ms[4])sf=1;else{for(let i=0;i<4;i++){if(nm>=ms[i]&&nm<ms[i+1]){sf=slot(i)+(nm-ms[i])/(ms[i+1]-ms[i])*0.25;break}}}
+  const p0=ptu(0,rx,ry,cx,base),p1=ptu(1,rx,ry,cx,base);
   const d='M'+p0[0]+' '+p0[1]+' A '+rx+' '+ry+' 0 0 0 '+p1[0]+' '+p1[1];
-  const pct=(f(nm)*100).toFixed(1);
-  let nx=null,dots='';
-  PN.forEach(function(x){const m=mins(T[x[0]]);if(m==null)return;if(nx===null&&m>nm)nx={k:x[0],n:x[1],m:m}});
-  PN.forEach(function(x){const m=mins(T[x[0]]);if(m==null)return;const q=pt(f(m),rx,ry,cx,base);
-    const cls=(nx&&nx.k===x[0])?'nx':(m<=nm?'done':'');
-    dots+='<circle class="pd '+cls+'" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(cls==='nx'?6:4.5)+'"/>'});
-  const sr=mins(T.Sunrise);let rise='';
-  if(sr!=null){const q=pt(f(sr),rx,ry,cx,base);rise='<circle class="rise" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.6"/>'}
-  const inside=nm>=fj&&nm<=is;const sq=pt(f(nm),rx,ry,cx,base);
-  const sun=inside?'<circle class="sunx" cx="'+sq[0].toFixed(1)+'" cy="'+sq[1].toFixed(1)+'" r="8"/>':'<circle class="sunx" style="opacity:.35" cx="'+sq[0].toFixed(1)+'" cy="'+(base-1)+'" r="7"/>';
-  const names=PN.map(function(x){const m=mins(T[x[0]]);const c=(nx&&nx.k===x[0])?'nx':(m!=null&&m<=nm?'done':'');return '<span class="'+c+'">'+x[1]+'</span>'}).join('');
+  let nxi=-1;for(let i=0;i<5;i++){if(ms[i]>nm){nxi=i;break}}
+  let dots='',lab='';
+  PN.forEach(function(x,i){const q=ptu(slot(i),rx,ry,cx,base);
+    const cls=ms[i]<=nm?'done':'';
+    dots+='<circle class="pd '+cls+'" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.6"/>';
+    lab+='<text class="pl'+(i===nxi?' nx':(ms[i]<=nm?' done':''))+'" x="'+q[0].toFixed(1)+'" y="'+(base+19)+'" text-anchor="middle">'+x[1]+'</text>'});
+  const sq=ptu(sf,rx,ry,cx,base);const inside=nm>ms[0]&&nm<ms[4];
+  const sun='<circle class="sunx" style="opacity:'+(inside?1:.4)+'" cx="'+sq[0].toFixed(1)+'" cy="'+sq[1].toFixed(1)+'" r="8"/>';
   let line='';
-  if(nx)line='<div class="pnext">'+nx.n+' '+fmt(nx.m)+' <small>· '+left(nx.m-nm)+'</small></div>';
-  else{const f2=mins(T.Fajr);line='<div class="pnext"><small>خلصت صلوات النهارده</small></div>'}
-  el.innerHTML='<svg viewBox="0 0 '+W+' 100" aria-hidden="true"><line class="hz" x1="6" y1="'+base+'" x2="'+(W-6)+'" y2="'+base+'"/>'
-    +'<path class="sk" d="'+d+'"/><path class="sp" d="'+d+'" pathLength="100" stroke-dasharray="'+pct+' 100"/>'+rise+dots+sun+'</svg>'
-    +'<div class="pnames">'+names+'</div>'+line;
+  if(nxi>=0)line='<div class="pnext">'+PN[nxi][1]+' '+fmt(ms[nxi])+' <small>· '+left(ms[nxi]-nm)+'</small></div>';
+  else line='<div class="pnext"><small>خلصت صلوات النهارده</small></div>';
+  el.innerHTML='<svg viewBox="0 0 '+W+' 112" aria-hidden="true"><line class="hz" x1="6" y1="'+base+'" x2="'+(W-6)+'" y2="'+base+'"/>'
+    +'<path class="sk" d="'+d+'"/>'+(sf>0.001?'<path class="sp" d="M'+p0[0]+' '+p0[1]+' A '+rx+' '+ry+' 0 0 0 '+sq[0].toFixed(1)+' '+sq[1].toFixed(1)+'"/>':'')+''+dots+sun+lab+'</svg>'+line;
 }
 
 /* prayer alert: local reminders while the app can run; honest about limits in the status line */
@@ -194,7 +198,7 @@ function paintDoors(){
   d.querySelectorAll('button').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 }
 
-function all(){try{fixIcons()}catch(e){}try{arHabits()}catch(e){}try{paintDoors()}catch(e){}try{paintArc()}catch(e){}try{paintAlert()}catch(e){}}
+function all(){try{const tl=$1('#tall');if(tl&&tl.textContent.trim()!=='كل المهام ›')tl.textContent='كل المهام ›'}catch(e){}try{fixIcons()}catch(e){}try{arHabits()}catch(e){}try{paintDoors()}catch(e){}try{paintArc()}catch(e){}try{paintAlert()}catch(e){}}
 all();
 [600,1800,4000].forEach(ms=>setTimeout(all,ms));
 setInterval(function(){try{paintArc()}catch(e){}try{arHabits()}catch(e){}alertTick()},20000);
