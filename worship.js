@@ -62,6 +62,7 @@ if(S)wLoad().catch(()=>{});
 /* ---- worship3: العبادات layout per approved mock (safe overlay) ---- */
 (function(){
 if(window.__W3)return; window.__W3=1;
+if(window.__PV){window.__PVPL={Fajr:{prayed:true,in_mosque:false},Dhuhr:{prayed:true,in_mosque:true}};window.__PVAK={s1:1,s2:3,s5:1};}
 const A=function(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
 const PR=[['Fajr','الفجر'],['Sunrise','الشروق',1],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 const SUNAN=[{"id": "salah_five", "t": "الصلوات الخمس", "w": "خمس مرات في اليوم، مربوطة بأوقات الصلاة", "x": "بُني الإسلام على خمس: شهادة أن لا إله إلا الله، وإقام الصلاة، وإيتاء الزكاة، وحج البيت، وصوم رمضان.", "g": "صحيح", "s": "صحيح البخاري 8؛ صحيح مسلم 16", "n": ""}, {"id": "rawatib", "t": "السنن الرواتب (١٢ ركعة)", "w": "يومي، قبل الفرائض وبعدها", "x": "من صلى في يوم وليلة ثنتي عشرة ركعة بُني له بيت في الجنة.", "g": "حسن صحيح عند الترمذي، وصححه الألباني", "s": "سنن الترمذي 415؛ صحيح ابن ماجه 943", "n": "النسائي أعلّ بعض أسانيده (سنن النسائي 1811)، والحديث صحيح من طرق أخرى عند الترمذي والألباني."}, {"id": "witr", "t": "الوتر", "w": "يومي، بعد العشاء أو آخر الليل", "x": "يا أهل القرآن أوتروا؛ فإن الله وتر يحب الوتر.", "g": "صححه الألباني، وحسّنه الترمذي", "s": "سنن أبي داود 1416؛ سنن الترمذي 453", "n": "لفظ الترمذي: «الوتر ليس بحتم كصلاتكم المكتوبة، ولكن سنّ رسول الله صلى الله عليه وسلم»، وحسّنه."}, {"id": "qiyam", "t": "قيام الليل", "w": "يومي، آخر الليل", "x": "أفضل الصلاة بعد المكتوبة صلاة الليل.", "g": "صحيح", "s": "صحيح مسلم 1163", "n": ""}, {"id": "morning_evening", "t": "أذكار الصباح والمساء", "w": "يومي، بعد الفجر وبعد العصر", "x": "من قال حين يصبح وحين يمسي: سبحان الله وبحمده، مائة مرة، لم يأت أحد يوم القيامة بأفضل مما جاء به.", "g": "صحيح", "s": "صحيح مسلم 2692", "n": ""}, {"id": "siwak", "t": "السواك", "w": "يومي، عند الصلاة والوضوء", "x": "لولا أن أشق على أمتي لأمرتهم بالسواك.", "g": "صحيح", "s": "صحيح البخاري 7240؛ سنن الترمذي 22", "n": "لفظ الترمذي: «لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة»، وحكم بصحته."}, {"id": "wudu", "t": "إسباغ الوضوء", "w": "يومي، عند كل صلاة", "x": "من توضأ فأحسن الوضوء خرجت خطاياه من جسده حتى تخرج من تحت أظفاره.", "g": "صحيح", "s": "صحيح مسلم 245", "n": ""}, {"id": "after_salah", "t": "أذكار بعد الصلاة", "w": "يومي، بعد كل فريضة", "x": "من سبّح الله في دبر كل صلاة ثلاثًا وثلاثين، وحمد ثلاثًا وثلاثين، وكبّر ثلاثًا وثلاثين.", "g": "صحيح", "s": "صحيح مسلم 597", "n": ""}, {"id": "quran_harf", "t": "الورد اليومي من القرآن", "w": "يومي، في أي وقت", "x": "من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها.", "g": "حسن صحيح عند الترمذي، وصححه الألباني", "s": "سنن الترمذي 2910", "n": "الشوكاني ضعّف بعض أسانيده (فتح القدير، ج1 ص41)، وله طرق يقوّي بعضها بعضًا."}, {"id": "adhan_dua", "t": "الدعاء بين الأذان والإقامة", "w": "يومي، بين الأذان والإقامة", "x": "الدعاء لا يُرد بين الأذان والإقامة.", "g": "حسن صحيح عند الترمذي", "s": "سنن الترمذي 212؛ سنن الترمذي 3594", "n": "شعيب الأرناؤوط ضعّف إسنادًا له، وذكر أن له طريقًا آخر صحيحًا بزيادة «فادعوا»."}, {"id": "salawat", "t": "الصلاة على النبي صلى الله عليه وسلم", "w": "يومي، في أي وقت، وأكثر يوم الجمعة", "x": "من صلّى عليّ صلاة صلّى الله عليه بها عشرًا.", "g": "صحيح", "s": "صحيح مسلم 384", "n": ""}, {"id": "istighfar", "t": "الاستغفار", "w": "يومي، في أي وقت", "x": "والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة.", "g": "صحيح", "s": "صحيح البخاري 6307؛ صحيح مسلم 2702", "n": ""}, {"id": "akhlaq_kamil", "t": "حسن الخلق", "w": "يومي، في كل تعامل", "x": "أكمل المؤمنين إيمانًا أحسنهم خلقًا.", "g": "حسن صحيح عند الألباني", "s": "سنن أبي داود 4682", "n": ""}, {"id": "akhlaq_degree", "t": "حسن الخلق يبلّغ درجة الصائم القائم", "w": "يومي، في كل تعامل", "x": "إن المؤمن ليُدرك بحسن خلقه درجة الصائم القائم.", "g": "صححه الألباني", "s": "سنن أبي داود 4798", "n": "لفظ «إن الرجل ليدرك بحسن خلقه درجة القائم بالليل الظامئ بالهواجر» ضعّفه الهيثمي والمناوي (مجمع الزوائد، ج8 ص28؛ فيض القدير، ج2 ص238)."}, {"id": "parents", "t": "بر الوالدين", "w": "يومي، أو على الأقل أسبوعي", "x": "جاء رجل فقال: من أحق الناس بحسن صحابتي؟ قال: أمك، قال: ثم من؟ قال: أمك، قال: ثم من؟ قال: أمك، قال: ثم من؟ قال: أبوك.", "g": "صحيح", "s": "صحيح مسلم 2548؛ صحيح البخاري 5971", "n": ""}, {"id": "silat_rahim", "t": "صلة الرحم", "w": "يومي أو أسبوعي", "x": "من أحب أن يُبسط له في رزقه، ويُنسأ له في أثره، فليصل رحمه.", "g": "صحيح", "s": "صحيح البخاري 5985؛ صحيح مسلم 2557", "n": ""}, {"id": "sadaqah", "t": "الصدقة", "w": "يومي أو أسبوعي", "x": "ما نقصت صدقة من مال، وما زاد الله عبدًا بعفو إلا عزًّا.", "g": "صحيح", "s": "صحيح مسلم 2588", "n": ""}, {"id": "salam", "t": "إفشاء السلام", "w": "يومي، عند كل لقاء", "x": "أولا أدلكم على شيء إذا فعلتموه تحاببتم؟ أفشوا السلام بينكم.", "g": "صحيح", "s": "صحيح مسلم 54", "n": ""}, {"id": "duha", "t": "صلاة الضحى", "w": "يومي، من بعد الشروق إلى الظهر", "x": "أوصاني خليلي بثلاث: صيام ثلاثة أيام من كل شهر، وركعتي الضحى، وأن أوتر قبل أن أنام.", "g": "صحيح", "s": "صحيح مسلم 721؛ صحيح البخاري 1981", "n": ""}];
@@ -74,7 +75,7 @@ function nextKey(){const t=T(),n=nm();for(let i=0;i<PR.length;i++){const p=PR[i]
 function nextMin(){const t=T(),k=nextKey(),v=t[k]?hm(t[k]):null;if(v==null)return null;const n=nm();return v>n?v:v+1440}
 function sunOff(){try{return ls('lhSunOff')===today()}catch(e){return false}}
 function sunDone(){try{return ls('lhSunDone')===today()}catch(e){return false}}
-function adhState(g){const arr=(AD&&AD[g])||[];let d=0;arr.forEach(function(i){if((AK[i[0]]||0)>=i[2])d++});const t=T(),n=nm();
+function adhState(g){const arr=(AD&&AD[g])||[];let d=0;arr.forEach(function(i){if(pvAk(i[0])>=i[2])d++});const t=T(),n=nm();
   const f=t.Fajr?hm(t.Fajr):null,a=t.Asr?hm(t.Asr):null,i2=t.Isha?hm(t.Isha):null;
   let open=false;
   if(g==='sabah')open=f!=null&&n>=f&&n<(a==null?f+720:a);
@@ -145,6 +146,8 @@ html[data-theme=dark]{--w3-bg:#0A0A0A;--w3-fg:#F6F0F0;--w3-mut:rgba(246,240,240,
 html[data-theme=light]{--w3-bg:#F7F4F1;--w3-fg:#1A1414;--w3-mut:rgba(26,20,20,.48);--w3-line:rgba(26,20,20,.10);--w3-line2:rgba(26,20,20,.34);--w3-red:#C21B12;--w3-flame:#D0331C;--w3-chip:rgba(26,20,20,.05);--w3-tagbg:rgba(194,27,18,.10);--w3-nextbg:linear-gradient(90deg,rgba(194,27,18,.03),rgba(194,27,18,.10));--w3-card:#FFFFFF}
 `;
 
+function pvPl(k){try{var r=PL[k];if(r)return r;if(window.__PV){var f=window.__PVPL||{};return f[k]||null}}catch(e){}return null}
+function pvAk(id){try{var c=AK[id]||0;if(c)return c;if(window.__PV){var f=window.__PVAK||{};return f[id]||0}}catch(e){}return 0}
 function hijri(){try{const p=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date());const o={};p.forEach(function(x){o[x.type]=x.value});return (o.day||'')+' '+(o.month||'')+' '+(o.year||'')}catch(e){return ''}}
 
 function ensure(){
@@ -159,14 +162,14 @@ function ensure(){
 function paint(){
   const root=ensure(); if(!root)return;
   const t=T(), nk=nextKey(), nmin=nextMin(), now=nm();
-  const pc=PR.filter(function(p){return !p[2]&&PL[p[0]]&&PL[p[0]].prayed}).length;
+  const pc=PR.filter(function(p){return !p[2]&&pvPl(p[0])&&pvPl(p[0]).prayed}).length;
   const doneP=PR.filter(function(p){return !p[2]}).length;
   const greg=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
   const hj=hijri();
   let rows='';
   PR.forEach(function(p,i){
     const k=p[0],isTime=!!p[2],tm=t[k]?hm(t[k]):null;
-    const done=!isTime&&PL[k]&&PL[k].prayed, past=tm!=null&&tm<=now, isNext=k===nk;
+    const done=!isTime&&pvPl(k)&&pvPl(k).prayed, past=tm!=null&&tm<=now, isNext=k===nk;
     const cls=['w3pr',done?'done':'',past?'past':'',isNext?'next':'',i===0?'first':'',i===PR.length-1?'last':''].filter(Boolean).join(' ');
     const left=isNext&&nmin!=null?('باقي '+A(Math.max(0,Math.round(nmin-now)))+' د'):'';
     rows+='<button class="'+cls+'" data-p="'+k+'" type="button">'
@@ -255,13 +258,13 @@ function panel(title,html){
 }
 window.w3Panel=panel;
 function w3Sheet(k){
-  const t=T(),row=PL[k]||{},sun=(SUN[k]||[]);
+  const t=T(),row=pvPl(k)||{},sun=(SUN[k]||[]);
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:10px">'+(t[k]?lt(t[k]):'--')+'</div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
     +'<button type="button" class="w3chip '+(row.prayed?'on':'')+'" data-x="p" style="height:40px;padding:0 18px;font-size:13px">'+(row.prayed?'✓ صلّيت':'سجّل إنك صلّيت')+'</button>'
     +'<button type="button" class="w3chip '+(row.in_mosque?'on':'')+'" data-x="m" style="height:40px;padding:0 18px;font-size:13px">🕌 مسجد</button>'
     +'</div>'
-    +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنن</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+sun.map(function(s){return '<button type="button" class="w3chip '+((PL[s[0]]&&PL[s[0]].prayed)?'on':'')+'" data-x="'+s[0]+'" style="height:34px;padding:0 14px">'+s[1]+'</button>'}).join('')+'</div>':'')
+    +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنن</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+sun.map(function(s){return '<button type="button" class="w3chip '+((pvPl(s[0])&&pvPl(s[0]).prayed)?'on':'')+'" data-x="'+s[0]+'" style="height:34px;padding:0 14px">'+s[1]+'</button>'}).join('')+'</div>':'')
     +'<div style="font-size:10.5px;color:var(--w3-mut);margin-top:14px">التسجيل بيمشي على prayer_log زي الأول.</div>';
   const ov=panel('صلاة '+((PR.find(function(p){return p[0]===k})||['',k])[1]),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
@@ -274,7 +277,7 @@ function w3Adhkar(g){
   const key=g==='sleep'?'masa':g;
   const items=(AD&&AD[key])||[];
   const html='<div style="font-size:12px;color:var(--w3-mut);margin-bottom:10px">'+items.length+' ذكر · دوس على الذكر يزيد العدد</div>'
-    +items.map(function(i){const c=AK[i[0]]||0,ok=c>=i[2];
+    +items.map(function(i){const c=pvAk(i[0]),ok=c>=i[2];
       return '<button type="button" data-a="'+i[0]+'" style="display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--w3-line);padding:11px 0;color:inherit;font:inherit">'
       +'<span style="flex:1;font-size:13.5px;line-height:1.9;'+(ok?'opacity:.5':'')+'">'+esc(i[1])+'</span>'
       +'<span style="font-size:13px;color:'+(ok?'var(--w3-red)':'var(--w3-mut)')+';white-space:nowrap">'+A(c)+' / '+A(i[2])+'</span></button>'}).join('');
