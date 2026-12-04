@@ -44,21 +44,17 @@ function rest(b){const l=String(b||'').split('\n').map(x=>x.trim()).filter(Boole
 function tagsOf(n){const t=n.tags;if(!t)return [];if(Array.isArray(t))return t.filter(Boolean);return String(t).split(',').map(x=>x.trim()).filter(Boolean)}
 function render(){
  const g=document.getElementById('ngrid');if(!g)return;
- let r=ALL.filter(n=>n.pinned).concat(ALL.filter(n=>!n.pinned));
+ let r=ALL.slice();
  if(Q){r=r.filter(n=>norm(n.body).includes(Q)||norm(n.title).includes(Q)||tagsOf(n).some(t=>norm(t).includes(Q)))}
  g.innerHTML=r.length?r.map(n=>{
   const tg=tagsOf(n);
   return '<article class="ncard'+(n.pinned?' pin':'')+'" data-id="'+n.id+'">'
-   +'<button class="npin'+(n.pinned?' on':'')+'" type="button" data-pin="'+n.id+'" aria-label="تثبيت">'+(n.pinned?'★':'☆')+'</button>'
    +'<b class="nt">'+esc(n.title||firstLine(n.body))+'</b>'
    +(rest(n.body)?'<span class="nb">'+esc(rest(n.body))+'</span>':'')
    +(tg.length?'<span class="ntags">'+tg.map(t=>'<i class="tg">'+esc(t)+'</i>').join('')+'</span>':'')
    +'</article>'
  }).join(''):'<div class="nempty">'+(Q?'مفيش ملاحظة فيها «'+esc(Q)+'».':'مفيش ملاحظات لسه. دوس + ملاحظة واكتب أي حاجة.')+'</div>';
  $$('#ngrid .ncard').forEach(el=>el.onclick=()=>open(el.dataset.id));
- $$('#ngrid [data-pin]').forEach(b=>b.onclick=async e=>{e.stopPropagation();
-  const n=ALL.find(x=>x.id===b.dataset.pin);if(!n)return;
-  try{await upd('notes',n.id,{pinned:!n.pinned,updated_at:new Date().toISOString()});n.pinned=!n.pinned;render()}catch(x){toast(x.message,1)}});
 }
 async function load(){
  try{ALL=await sel('notes','select=*&order=updated_at.desc&limit=200')}catch(e){ALL=[]}
@@ -70,7 +66,7 @@ function open(id){
  const w=document.createElement('div');w.className='nwrap';
  w.innerHTML='<div class="nsheet"><input class="ntt" id="ntt" placeholder="عنوان" value="'+esc(n?(n.title||firstLine(n.body)):'')+'">'
   +'<textarea id="nbd" placeholder="اكتب هنا…">'+esc(n?(n.body||''):'')+'</textarea>'
-  +'<input class="ntg" id="ntg" placeholder="وسوم بفاصلة: شغل، أفكار" value="'+esc(n?tagsOf(n).join('، '):'')+'">'
+ 
   +'<div class="nact"><button class="nprim" id="nok" type="button">تم</button>'
   +(n?'<button class="ndel" id="ndel" type="button">امسح</button>':'')
   +'</div></div>';
@@ -81,15 +77,14 @@ function open(id){
  async function save(){
   const title=document.getElementById('ntt').value.trim();
   const body=document.getElementById('nbd').value;
-  const tg=document.getElementById('ntg').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
   if(!title&&!body.trim())return;
   try{
-   if(n){await upd('notes',n.id,{title:title,body:body,tags:tg,updated_at:new Date().toISOString()})}
-   else{const r=await ins('notes',{title:title,body:body,tags:tg,pinned:false,updated_at:new Date().toISOString()});n=r&&r[0]?r[0]:null}
+   if(n){await upd('notes',n.id,{title:title,body:body,updated_at:new Date().toISOString()})}
+   else{const r=await ins('notes',{title:title,body:body,updated_at:new Date().toISOString()});n=r&&r[0]?r[0]:null}
   }catch(e){toast(e.message,1)}
  }
  const deb=()=>{clearTimeout(timer);timer=setTimeout(save,800)};
- ['ntt','nbd','ntg'].forEach(k=>{const el=document.getElementById(k);if(el)el.addEventListener('input',deb)});
+ ['ntt','nbd'].forEach(k=>{const el=document.getElementById(k);if(el)el.addEventListener('input',deb)});
  async function close(){clearTimeout(timer);await save();w.remove();load()}
  document.getElementById('nok').onclick=close;
  const dl=document.getElementById('ndel');
