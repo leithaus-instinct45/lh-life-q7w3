@@ -342,7 +342,13 @@ function aDone(g){const it=aItems(g);if(!it.length)return false;for(let i=0;i<it
 function nodeTime(c){
   const t=T();
   if(c.kind==='a')return c.id==='sabah'?(t.Fajr||null):(c.id==='masa'?(t.Asr||null):(t.Isha||null));
+  if(c.id==='Duha')return t.Sunrise||null;
   return t[c.id]||null;
+}
+function nodeSub(c){
+  if(c.kind==='a')return c.id==='sabah'?'بعد الفجر':(c.id==='masa'?'بعد العصر':'بعد العشاء');
+  if(c.id==='Witr')return 'بعد العشاء';
+  return null;
 }
 function _ad(){let done=0,tot=0;['sabah','masa','salah'].forEach(function(g){aItems(g).forEach(function(i){tot++;if(pvAk(i[0])>=i[2])done++})});return {done:done,tot:tot}}
 function _q(){try{return quranState()}catch(e){return {n:0,t:4}}}
@@ -357,7 +363,7 @@ function chainModel(){
     let st='ahead';
     if(done)st='done';
     else if(!nowSet&&mins!=null&&mins<=n){st='now';nowSet=true}
-    return {id:c.id,kind:c.kind,label:c.label,time:tm,state:st,pts:1};
+    return {id:c.id,kind:c.kind,label:c.label,time:tm,sub:nodeSub(c),state:st,pts:1};
   });
 }
 window.lhChain=function(){const m=chainModel();return {nodes:m,done:m.filter(x=>x.state==='done').length,total:m.length}};
@@ -399,7 +405,7 @@ function paint(){
     const st=c.state==='done'?'تم':(c.state==='now'?'دلوقتي':'');
     rows+='<button type="button" class="w3cn '+c.state+'" data-n="'+c.id+'" data-k="'+c.kind+'">'
       +'<span class="nm">'+c.label+'</span>'
-      +(c.time?'<span class="tm">'+lt(c.time)+'</span>':'')
+      +(c.sub?'<span class="tm">'+c.sub+'</span>':(c.time?'<span class="tm">'+lt(c.time)+'</span>':''))
       +(st?'<span class="st">'+st+'</span>':'')
       +'<span class="pt">+'+A(1)+'</span>'
       +'</button>';
