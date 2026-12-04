@@ -779,6 +779,7 @@ function paint(){
   const greg=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
   const hj=hijri();
   const model=chainModel();
+  if(!window.__lhOK){root.innerHTML='<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div><div class="w3pts"><span>حسنات النهارده</span><b>…</b></div><div class="w3chain"><div style="text-align:center;padding:28px;color:var(--w3-mut);font-size:15px">…</div></div>';return}
   const doneN=model.filter(function(x){return x.state==='done'}).length;
   const SU=typeof todaySunan==='function'?todaySunan():null;
   const sdone=sunDone(), soff=sunOff();
