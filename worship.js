@@ -748,8 +748,8 @@ const CCSS=`
 @media (min-width:1000px) and (orientation:landscape){#w3sess .txt{font-size:23px;line-height:2.15}#w3sess[data-len="m"] .txt{font-size:20px}}
 
 /* ==== v48: scrollbars, clean card edges ==== */
-#w3sess[data-len] .body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:start;gap:16px;padding:10px 0 14px;overflow:hidden}
-#w3sess .tcol{justify-self:stretch;align-self:start;flex:none;height:auto;max-height:100%}
+#w3sess[data-len] .body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:16px;padding:10px 0 14px;overflow:hidden}
+#w3sess .tcol{justify-self:stretch;align-self:center;flex:none;height:auto;max-height:100%}
 #w3sess .ring{justify-self:center;align-self:center;margin:0}
 @media (min-width:700px) and (orientation:portrait){#w3sess[data-len] .body{padding:2vh 0;gap:20px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess[data-len] .body{padding:14px 0;gap:20px}}
