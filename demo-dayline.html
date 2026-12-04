@@ -28,6 +28,12 @@ h1,b,strong{font-family:'Alexandria',system-ui,sans-serif;margin:0}
 .prow{transition:all .35s cubic-bezier(0.05,0.7,0.1,1.0)}
 .prow .row{display:flex;align-items:center;gap:9px}
 .prow.done{opacity:.62}
+.prow.slim{padding:7px 12px}
+.prow.slim .row{gap:8px}
+.prow.slim .chk{width:19px;height:19px;font-size:10px}
+.prow.slim b{font-size:12.5px;font-weight:500}
+.prow.slim .tag{font-size:10.5px;padding:2px 7px}
+.slimnote{font-size:10.5px;color:var(--mist)}
 .chk{width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.22);background:none;color:transparent;font-size:11px;flex:none;cursor:pointer}
 html[data-theme=light] .chk{border-color:#d8c8bd}
 .prow.done .chk{background:var(--crimson);border-color:var(--crimson);color:#fff}
@@ -144,7 +150,11 @@ function render(){
     +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">بعدين</button></div></div>';
   }
   if(x.k==='p'){const p=x.p,sun=SUN.filter(s=>s[2]===p.id);
-   return '<div class="card prow '+(x.done?'done':'')+'"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">✓</button>'
+   if(x.done){const mos=S.m[p.id]?'\u{1F54C}':'';const sn=sun.filter(s=>S.m[s[0]]).length;
+    return '<div class="card prow done slim"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
+     +'<div style="flex:1"><b>'+p.n+'<span class="tag">'+p.t+'</span></b></div>'
+     +'<span class="slimnote">'+(mos?'\u0645\u0633\u062c\u062f ':'')+(sn?'\u00b7 \u0633\u0646\u0629 '+AR(sn):'')+'</span></div></div>'}
+   return '<div class="card prow"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
     +'<div style="flex:1"><b style="font-size:13px">'+p.n+'<span class="tag">'+p.t+'</span></b></div>'
     +'<button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 مسجد</button></div>'
     +(sun.length?'<div class="chips">'+sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>':'')+'</div>'}
