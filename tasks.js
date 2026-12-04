@@ -23,6 +23,19 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #sf .qch{font:inherit;font-size:12.5px;background:#fff;color:#241f1a;border:1.5px solid #e9dfd2;border-radius:999px;padding:7px 12px}
 #sf .qch.on{background:#F97316;color:#fff;border-color:#F97316}
 #sf .qtimein{font:inherit;font-size:13px;border:1.5px solid #e9dfd2;border-radius:12px;padding:6px 10px;background:#fff;color:#241f1a}
+.t12{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.t12 select{font:inherit;font-size:14px;border:1.5px solid #e9dfd2;border-radius:12px;padding:7px 9px;background:#fff;color:#241f1a;cursor:pointer}
+.t12c{color:#8a7a6d;font-weight:700}
+.t12ap{font:inherit;font-size:13px;border:1.5px solid #e9dfd2;background:#fff;color:#4a3a34;border-radius:11px;padding:7px 11px;cursor:pointer;min-width:36px}
+.t12ap.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent;color:#fff;font-weight:700}
+.t12lab{font-size:12px;color:#8a7a6d;margin-top:7px}
+.qtshow{font-size:12px;color:#8a7a6d;margin-top:7px}
+.t12wrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:flex;align-items:center;justify-content:center;padding:18px}
+.t12box{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:18px;direction:rtl;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.t12box h3{margin:0 0 14px;font-size:16px}
+.t12row{display:flex;gap:8px;margin-top:16px}
+.t12ok{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#FD361B,#FE9003);cursor:pointer}
+.t12no{flex:1;border:1.5px solid #e9dfd2;background:#fff;border-radius:14px;padding:12px;font:inherit;color:#4a3a34;cursor:pointer}
 #sf textarea{font:inherit;font-size:14px;border:1.5px solid #e9dfd2;border-radius:14px;padding:10px 12px;background:#fff;color:#241f1a;width:100%;box-sizing:border-box;resize:vertical}
 #tasks .ttime{display:inline-block;font-size:11.5px;color:#C2410C;background:#FFF1E6;border-radius:8px;padding:1px 6px;margin-inline-end:4px;vertical-align:middle}
 #tasks .lpill{flex:0 0 auto;font-size:11px;border-radius:999px;padding:3px 9px;align-self:center;margin-inline-start:4px;white-space:nowrap}
@@ -258,7 +271,7 @@ async function detail(t){
   if(k==='prio')mmenu('الأولوية',PRIS.map(p=>({t:p[1],f:async()=>{await save({priority:p[0]});detail(t)}})));
   if(k==='rep')mmenu('التكرار',REP.map(r=>({t:r[1],f:async()=>{await save({repeat_rule:r[0]});detail(t)}})));
   if(k==='area')mmenu('المجال',AREAS.map(a=>({t:a[1],f:async()=>{await save({area:a[0]});detail(t)}})));
-  if(k==='time')mmenu('الوقت',[{t:'بدون وقت',f:async()=>{await save({due_time:null});detail(t)}},{t:'اختر وقت',f:()=>sheet('الوقت',[{name:'tm',label:'الوقت',type:'time',val:(t.due_time||'').slice(0,5)}],async o=>{await save({due_time:o.tm||null});detail(t)})}]);
+  if(k==='time')mmenu('الوقت',[{t:'بدون وقت',f:async()=>{await save({due_time:null});detail(t)}},{t:'اختر وقت',f:()=>timeModal(t.due_time?String(t.due_time).slice(0,5):'',async v=>{await save({due_time:v||null});detail(t)})}]);
  });
  $('#dok').onclick=()=>$('#sheet').classList.remove('on');
  $('#darc').onclick=async()=>{await save({wont_do_at:new Date().toISOString(),pinned:false});log(t.id,'wontdo','');$('#sheet').classList.remove('on')};
@@ -271,6 +284,30 @@ const ARDIG={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧'
 const enDig=v=>String(v||'').replace(/[٠-٩]/g,d=>ARDIG[d]);
 const toAr=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function fmtT(v){if(!v)return '';const p=String(v).split(':');let h=+p[0],m=p[1]||'00';const ap=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return toAr(hh)+':'+toAr(m)+' '+ap}
+const H12=[1,2,3,4,5,6,7,8,9,10,11,12];
+function t12parts(v){if(!v)return{h:9,m:0,ap:'am'};const p=String(v).split(':');let h=+p[0];const m=+(p[1]||0);const ap=h<12?'am':'pm';let hh=h%12;if(hh===0)hh=12;return{h:hh,m:m,ap:ap}}
+function t12val(h,m,ap){const H=(h%12)+(ap==='pm'?12:0);return String(H).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function t12HTML(p,val){const q=t12parts(val);let ms=[0,5,10,15,20,25,30,35,40,45,50,55];if(ms.indexOf(q.m)<0){ms.push(q.m);ms.sort((a,b)=>a-b)}
+ return '<div class="t12" id="'+p+'">'
+ +'<select class="t12h" aria-label="الساعة">'+H12.map(h=>'<option value="'+h+'"'+(h===q.h?' selected':'')+'>'+toAr(h)+'</option>').join('')+'</select>'
+ +'<span class="t12c">:</span>'
+ +'<select class="t12m" aria-label="الدقيقة">'+ms.map(m=>'<option value="'+m+'"'+(m===q.m?' selected':'')+'>'+toAr(String(m).padStart(2,'0'))+'</option>').join('')+'</select>'
+ +'<button type="button" class="t12ap'+(q.ap==='am'?' on':'')+'" data-ap="am">ص</button>'
+ +'<button type="button" class="t12ap'+(q.ap==='pm'?' on':'')+'" data-ap="pm">م</button>'
+ +'</div>'}
+function t12Read(el){const h=+el.querySelector('.t12h').value;const m=+el.querySelector('.t12m').value;const b=el.querySelector('.t12ap.on');return t12val(h,m,b?b.dataset.ap:'am')}
+function t12Bind(el,onChange){el.querySelectorAll('select').forEach(s=>s.onchange=onChange);el.querySelectorAll('.t12ap').forEach(b=>b.onclick=()=>{el.querySelectorAll('.t12ap').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(onChange)onChange()})}
+function timeModal(val,cb){const w=document.createElement('div');w.className='t12wrap';
+ w.innerHTML='<div class="t12box"><h3>الوقت</h3><div id="t12m"></div><div class="t12lab" id="t12lab"></div><div class="t12row"><button class="t12ok" type="button">تم</button><button class="t12no" type="button">بدون وقت</button></div></div>';
+ document.body.appendChild(w);
+ const host=w.querySelector('#t12m');host.innerHTML=t12HTML('t12x',val);
+ const el=w.querySelector('#t12x');const lab=w.querySelector('#t12lab');
+ const upd=()=>{lab.textContent='الوقت: '+fmtT(t12Read(el))};
+ lab.textContent=val?('الوقت: '+fmtT(val)):'من غير وقت';
+ t12Bind(el,upd);
+ w.addEventListener('click',e=>{if(e.target===w){w.remove();cb(null)}});
+ w.querySelector('.t12ok').onclick=()=>{const v=t12Read(el);w.remove();cb(v)};
+ w.querySelector('.t12no').onclick=()=>{w.remove();cb(null)}}
 function parseTime(x){
  let m=x.match(/الساعة\s*([0-9٠-٩]{1,2})(?::([0-9٠-٩]{2}))?\s*(ص|م|صباحا|مساء)?/);
  if(!m)m=x.match(/(?:^|\s)([0-9٠-٩]{1,2}):([0-9٠-٩]{2})\s*(ص|م)?/);
@@ -316,7 +353,7 @@ $('#ta').onclick=()=>{
  f.innerHTML=`<label>المهمة<input id="qt" placeholder="اكتب المهمة… مثال: كلم العميل الساعة ٦:٣٠ م" autofocus></label>
  <div class="dact" id="qprev">بيفهم: بكرة · بعد ٣ أيام · الأحد · كل يوم · !مهم · شغل</div>
  <div class="qgrp"><span>التاريخ</span>${chips('date',DAYS)}</div>
- <div class="qgrp"><span>الوقت (اختياري)</span><div class="dchips"><input type="time" id="qtm" class="qtimein"><button type="button" class="qch on" id="qtnone">بدون وقت</button></div></div>
+ <div class="qgrp"><span>الوقت (اختياري)</span><div class="dchips">${t12HTML('qt12','')}<button type="button" class="qch on" id="qtnone">بدون وقت</button></div><div class="qtshow" id="qtshow">من غير وقت — اختار الساعة والصبح أو بالليل</div></div>
  <div class="qgrp"><span>الأهمية</span>${chips('pri',PRI)}</div>
  <div class="qgrp"><span>التكرار</span>${chips('rep',REP)}</div>
  <div class="qgrp"><span>المجال</span>${chips('area',ARS)}</div>
@@ -331,8 +368,10 @@ $('#ta').onclick=()=>{
   $('#qprev').textContent='📅 '+nm(d)+(t?' · ⏰ '+fmtT(t):' · بدون وقت')+' · '+(['','عادي','مهمة','عالية','عاجلة'][pr||0]||'عادي')+' · '+(rp?({daily:'كل يوم',weekly:'كل أسبوع',monthly:'كل شهر'}[rp]||rp):'بدون تكرار')+' · '+(AR(ar)||'')};
  $('#qt').oninput=prev;
  f.querySelectorAll('.qch[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;st[k]=b.dataset.v===''?null:(k==='date'||k==='area'||k==='rep'?b.dataset.v:+b.dataset.v);paint();prev()});
- $('#qtm').onchange=()=>{st.time=$('#qtm').value||null;$('#qtnone').classList.toggle('on',!st.time);prev()};
- $('#qtnone').onclick=()=>{st.time=null;$('#qtm').value='';$('#qtnone').classList.add('on');prev()};
+ const t12el=document.getElementById('qt12');
+ const syncT12=()=>{st.time=t12Read(t12el);document.getElementById('qtnone').classList.remove('on');document.getElementById('qtshow').textContent='الوقت: '+fmtT(st.time);prev()};
+ t12Bind(t12el,syncT12);
+ $('#qtnone').onclick=()=>{st.time=null;$('#qtnone').classList.add('on');document.getElementById('qtshow').textContent='من غير وقت — اختار الساعة والصبح أو بالليل';prev()};
  $('#qadd').onclick=async()=>{
   const p=parse($('#qt').value);
   if(!p.title){toast('اكتب اسم المهمة',1);return}
