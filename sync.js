@@ -79,7 +79,7 @@ window.SYNC=async function(method,path,body,extra){await ready;const {t,p}=parse
  return write(method,path,body,extra)};
 async function pullTable(t){try{const r=await net('GET',t+'?select=*&limit=1000','','return=representation');if(r.ok)T[t]=await r.json();else delete T[t];if(!T[t])T[t]=[];saveT(t)}catch(e){T[t]=T[t]||[]}}
 /* ---- status pill ---- */
-let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);left:10px;z-index:40;font:600 11px Alexandria,sans-serif;padding:4px 11px;border-radius:99px;background:#2A1C19;border:1px solid #4a3a36;color:#F6F0F0;display:none;pointer-events:auto;cursor:pointer';pill.onclick=function(){try{flush()}catch(e){}};document.body.appendChild(pill)}
+let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);left:10px;z-index:40;font:600 11px Alexandria,sans-serif;padding:4px 11px;border-radius:99px;background:#2A1C19;border:1px solid #4a3a36;color:#F6F0F0;display:none;pointer-events:auto;cursor:pointer';pill.onclick=function(){try{flush()}catch(e){}};document.body.appendChild(pill)}
  const n=OB.length;if(!n){pill.style.display='none';return}
  const stuck=navigator.onLine&&lastSync&&(Date.now()-lastSync>15000);
  pill.style.display='block';
