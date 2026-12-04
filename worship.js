@@ -636,7 +636,7 @@ const CCSS=`
 /* ==== v40: structure fixes on the current look; the new surface waits for approval ==== */
 #w3sess{background:var(--night)}
 #w3sess .topglass,#w3sess .endbar{background:var(--card);border:1px solid #2a1c19;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-#w3sess .tcol{background:var(--card);border:1px solid #2a1c19;box-shadow:none;color:var(--snow);border-radius:20px;width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center}
+#w3sess .tcol{background:var(--card);border:1px solid #2a1c19;box-shadow:none;color:var(--snow);border-radius:20px;width:100%;flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center}
 #w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-weight:500;color:var(--snow);font-size:28px;line-height:2.2}
 #w3sess[data-len="m"] .txt{font-size:20px;line-height:1.95}
 #w3sess[data-len="l"] .txt{font-size:17px;line-height:1.9}
