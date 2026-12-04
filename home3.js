@@ -24,7 +24,7 @@ CSS+=`
 #sdoors button.door:before{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--a)}
 #sdoors .di{grid-row:1/3;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--a);background:rgba(var(--ar),.14)}
 #sdoors .dn{font-size:14.5px;font-weight:700;color:var(--snow);align-self:end}
-#sdoors .ds{font-size:12px;color:var(--a);font-weight:600;line-height:1.5;align-self:start;overflow:hidden;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#sdoors .ds{font-size:12px;color:var(--a);font-weight:600;line-height:1.5;align-self:start;overflow:hidden;min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 #sdoors .ds.mut{color:var(--mist);font-weight:400}
 #sdoors button.door:active{background:rgba(var(--ar),.1)}
 #daily .dsec,#daily #tl3,#daily #dfoot{display:none!important}
@@ -54,10 +54,6 @@ nav button[data-s=tasks].on svg,nav button[data-s=habits].on svg,nav button[data
 @media(min-width:1100px){
 #daily.on{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:30px;align-items:start;grid-auto-flow:row}
 #daily>.dhead{grid-column:1/-1}
-#daily>#sky{grid-column:1;grid-row:2}
-#daily>#strip{grid-column:1;grid-row:3}
-#daily>#sdoors{grid-column:1;grid-row:4;margin-top:14px}
-#daily>#agenda{grid-column:2;grid-row:2/span 4}
 #daily>#dfoot{display:none!important}
 #daily>#nx{display:none}
 #agenda .ah{margin-top:0}
@@ -102,7 +98,7 @@ function states(){
   const wd=w.filter(function(t){return t.due_date}).sort(function(a,b){return a.due_date.localeCompare(b.due_date)})[0];
   o.work=wd?(wd.title+' · '+dlab(wd.due_date)):(w.length?AR(w.length)+' شغل مفتوح من غير موعد':'مفيش شغل مفتوح');
   const p=nextPrayer();
-  o.worship=!p?'—':p.done?'خلصت صلوات النهارده':(p.name+(p.tm?' بكرة ':' ')+fmt(p.m)+' · '+leftTxt(p.left));
+  o.worship=!p?'—':p.done?'خلصت صلوات النهارده':(p.name+(p.tm?' بكرة ':' ')+fmt(p.m));
   const h=habitsTxt();o.habits=h?h+' النهارده':'—';
   let un=false;try{un=sessionStorage.getItem('lhJUnlock')==='1'}catch(e){}
   o.journal=un?'مفتوحة':'مقفولة';
@@ -128,7 +124,7 @@ function paintAgenda(){
   const rank=function(t){return (t.due_date&&t.due_date<today?0:1)};
   const sorted=T.slice().sort(function(x,y){return rank(x)-rank(y)||(y.pinned?1:0)-(x.pinned?1:0)||(x.due_date||'9999').localeCompare(y.due_date||'9999')});
   const G=[['اليوم','النهارده',function(t){return t.due_date&&t.due_date<=today}],['بكرة','بكرة',function(t){return t.due_date===tom}],['الأسبوع','الأسبوع',function(t){return t.due_date&&t.due_date>tom&&t.due_date<=wk}],['بعد كده','بعد كده',function(t){return !t.due_date||t.due_date>wk}]];
-  const cap=isPhone()?3:10;let left=cap,html='';const shown={};
+  const cap=isPhone()?3:(window.innerWidth>=1100?2:6);let left=cap,html='';const shown={};
   G.forEach(function(g,gi){
     const items=sorted.filter(function(t){if(shown[t.id])return false;return g[2](t)});
     items.forEach(function(t){shown[t.id]=1});
@@ -164,17 +160,19 @@ function paintHero(){
 /* ===== sky arc ===== */
 const SKYCSS=`
 #sunarc{display:none!important}
-#sky{position:relative;border-radius:24px;overflow:hidden;margin:2px 0 10px;padding:10px 8px 8px;transition:background 1.2s cubic-bezier(.05,.7,.1,1);--tx:#fff;--tm:rgba(255,255,255,.72)}
-#sky.lt{--tx:#2b190f;--tm:rgba(43,25,15,.68)}
-#sky svg{display:block;width:100%;height:auto;overflow:visible}
+#sky{position:relative;overflow:hidden;margin:0 -20px 4px;padding:6px 12px 20px;transition:background 1.2s cubic-bezier(.05,.7,.1,1);--tx:#fff;--tm:rgba(255,255,255,.74)}
+#sky.lt{--tx:#2b190f;--tm:rgba(43,25,15,.7)}
+#sky svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
 #sky text{font-family:inherit}
-#sky .pn{font-size:11.5px;font-weight:600;fill:var(--tm)}
-#sky .pt{font-size:10.5px;fill:var(--tm);opacity:.9}
+#sky .pn{font-size:11px;font-weight:600;fill:var(--tm)}
+#sky .pt{font-size:10px;fill:var(--tm);opacity:.92}
 #sky .pn.nx{fill:var(--tx);font-weight:800}
 #sky .pt.nx{fill:var(--tx);opacity:1;font-weight:700}
-#sky .nm{font-size:14px;font-weight:700;fill:var(--tx);text-anchor:middle}
-#sky .bg{font-size:42px;font-weight:800;fill:var(--tx);text-anchor:middle;letter-spacing:-.5px}
-#sky .bs{font-size:15px;font-weight:600;fill:var(--tm)}
+#sky .skt{text-align:center;margin-top:4px;color:var(--tx);direction:rtl}
+#sky .skn{font-size:15px;font-weight:700;opacity:.92}
+#sky .skb{display:flex;align-items:baseline;justify-content:center;gap:8px;line-height:1.05;margin-top:2px}
+#sky .skb small{font-size:16px;font-weight:600;color:var(--tm)}
+#sky .skb b{font-size:36px;font-weight:800;letter-spacing:0;word-spacing:.22em;white-space:nowrap}
 #sky .halo{transform-box:fill-box;transform-origin:center;animation:breathe 5s ease-in-out infinite alternate}
 @keyframes breathe{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.1)}}
 #sky .tw{animation:tw 6s ease-in-out infinite alternate}
@@ -184,7 +182,20 @@ const SKYCSS=`
 #sky .pulse{transform-box:fill-box;transform-origin:center;animation:pls 1.6s cubic-bezier(.05,.7,.1,1) 1}
 @keyframes pls{0%{transform:scale(1)}35%{transform:scale(2.4)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#sky .halo,#sky .tw,#sky .pulse{animation:none}}
-@media(min-width:700px){#sky{padding:14px 14px 10px}#sky svg{max-width:400px;margin:0 auto}#sdoors button.door{min-height:62px;padding:10px 14px 10px 12px}#sdoors .di{width:38px;height:38px}}
+#sdoors{display:grid!important}
+@media(min-width:1100px){
+#daily.on{grid-template-rows:auto auto 1fr}
+#daily>#sky{grid-column:1/-1!important;grid-row:2!important}
+#daily>#agenda{grid-column:1!important;grid-row:3!important}
+#daily>#strip{grid-column:2!important;grid-row:3!important;align-self:start}
+#daily>#sdoors{grid-column:2!important;grid-row:3!important;margin-top:56px!important;align-self:start}
+#sdoors button.door{min-height:68px!important}
+#daily>#sdoors{margin-top:42px!important}
+#sdoors button.door{min-height:60px!important}
+#sky{display:flex!important;align-items:center;justify-content:center;gap:56px;padding:6px 40px 12px}
+#sky svg{width:400px;max-width:400px;margin:0}
+#sky .skt{margin:0;min-width:240px}
+}
 `;
 document.head.insertAdjacentHTML('beforeend','<style id="home3sky">'+SKYCSS+'</style>');
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
@@ -216,53 +227,53 @@ function paintSky(au){
   if(!T||mins(T.Fajr)==null||mins(T.Isha)==null){if(el)el.style.display='none';const o=$1('#sunarc');if(o)o.style.setProperty('display','block','important');return}
   if(!el){el=document.createElement('div');el.id='sky';const st=$1('#strip');if(st&&st.parentNode===host)host.insertBefore(el,st);else host.insertBefore(el,host.children[1]||null)}
   el.style.display='';
+  try{const mn=$1('main'),cs=getComputedStyle(mn);el.style.marginLeft=(-parseFloat(cs.paddingLeft)||0)+'px';el.style.marginRight=(-parseFloat(cs.paddingRight)||0)+'px'}catch(e){}
   const ms=PN.map(function(x){return mins(T[x[0]])});
   if(ms.some(function(v){return v==null})||ms[4]<=ms[0])return;
   const fj=ms[0],is=ms[4],mg=ms[3];
-  const W=340,H=172,cx=170,rx=150,ry=98,base=118;
+  const W=340,cx=170,rx=146,ry=84,base=100;
   const K=skyKeys(T);const sk=skyAt(K,nm);
   const L=(lum(sk.top)+lum(sk.bot))/2;const light=L>0.42;
   el.className=light?'lt':'';
   el.style.background='linear-gradient(180deg,'+rgbs(sk.top)+' 0%,'+rgbs(sk.bot)+' 100%)';
   const night=nm<fj||nm>=is;const moon=nm>=mg||nm<fj;
-  /* position: sun by real time Fajr..Maghrib; moon continues to Isha, then crosses back through the night */
   let u;
   if(nm>=fj&&nm<is)u=(nm-fj)/(is-fj);
   else{const n2=nm>=is?nm:nm+1440;const len=fj+1440-is;u=1-(n2-is)/len}
   u=Math.max(0,Math.min(1,u));
-  skyU=u;skyNight=(nm>=is||nm<fj);
+  skyU=u;skyNight=night;
   if(au!=null)u=au;
   const dark=L<0.22;
   const glowC=dark?(night?'#B8C8FF':'#FFC36B'):'#FF7A2B';
-  const aheadC=light?'rgba(60,30,10,.16)':'rgba(255,255,255,.2)';
+  const aheadC=light?'rgba(60,30,10,.18)':'rgba(255,255,255,.22)';
   const p0=ptu(0,rx,ry,cx,base),p1=ptu(1,rx,ry,cx,base);
   const arc=function(a,b){return 'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A '+rx+' '+ry+' 0 0 0 '+b[0].toFixed(1)+' '+b[1].toFixed(1)};
-  const us=moon&&nm>=is||nm<fj?null:u;
-  /* traversed part: from the Fajr end to the sun by day; by night from the Isha end to the moon */
-  let trav='';
   const q=ptu(u,rx,ry,cx,base);
-  if(night&&nm>=is||nm<fj){trav=arc(p1,q)} else {trav=arc(p0,q)}
-  /* stars */
+  const trav=night?arc(p1,q):arc(p0,q);
   let stars='';
   const so=L<0.06?1:L<0.22?(0.22-L)/0.16:0;
-  if(so>0.02)stars='<g opacity="'+so.toFixed(2)+'">'+STARS.map(function(s){return '<circle class="tw'+(s[3]>1?' tw'+s[3]:'')+'" cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#fff"/>'}).join('')+'</g>';
-  /* prayers: proportional by real time */
+  if(so>0.02)stars='<g opacity="'+so.toFixed(2)+'">'+STARS.map(function(s){return '<circle class="tw'+(s[3]>1?' tw'+s[3]:'')+'" cx="'+s[0]+'" cy="'+(s[1]*0.9)+'" r="'+s[2]+'" fill="#fff"/>'}).join('')+'</g>';
   const pulsed=(function(){try{return JSON.parse(sessionStorage.getItem('lhPulse')||'{}')}catch(e){return {}}})();
   let nxi=-1;for(let i=0;i<5;i++){if(ms[i]>nm){nxi=i;break}}
-  let dots='',lab='';
   const pts=PN.map(function(x,i){return ptu((ms[i]-fj)/(is-fj),rx,ry,cx,base)});
+  let dots='',lab='';
+  /* labels: one row; any label that would touch the previous one drops to a second row */
+  const order=[0,1,2,3,4].sort(function(a,b){return pts[a][0]-pts[b][0]});
+  const edge=[-999,-999];let rows=1;
+  order.forEach(function(i){
+    const w=Math.max(PN[i][1].length*6.6,30)+3,x0=pts[i][0]-w/2;
+    let r=0;if(x0<edge[0]+2){r=1;rows=2}
+    edge[r]=pts[i][0]+w/2;
+    pts[i].row=r;
+  });
   PN.forEach(function(x,i){
     const P=pts[i],passed=ms[i]<=nm;
     let cls='';const k=ymd(d)+x[0];
-    if(passed&&nm-ms[i]<=4&&!pulsed[k]){cls=' pulse';pulsed[k]=1;try{sessionStorage.setItem('lhPulse',JSON.stringify(pulsed))}catch(e){}}
-    dots+='<circle class="'+cls.trim()+'" cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'" r="'+(i===nxi?6:4.8)+'" fill="'+(passed?glowC:(light?'#fff':'rgba(10,10,30,.6)'))+'" stroke="'+(passed?glowC:'var(--tx)')+'" stroke-width="1.7"/>'+(i===nxi?'<circle cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'" r="10" fill="none" stroke="var(--tx)" stroke-opacity=".55" stroke-width="1.2"/>':'');
-    let lx=P[0],an='middle';
-    const close=Math.abs(pts[4][0]-pts[3][0])<38;
-    if(close&&i===3)lx+=14;
-    if(close&&i===4){lx=P[0]+1}
-    lab+='<text class="pn'+(i===nxi?' nx':'')+'" x="'+lx.toFixed(1)+'" y="'+(base+21)+'" text-anchor="'+an+'">'+x[1]+'</text><text class="pt'+(i===nxi?' nx':'')+'" x="'+lx.toFixed(1)+'" y="'+(base+35)+'" text-anchor="'+an+'">'+fmt(ms[i])+'</text>';
+    if(passed&&nm-ms[i]<=4&&!pulsed[k]){cls='pulse';pulsed[k]=1;try{sessionStorage.setItem('lhPulse',JSON.stringify(pulsed))}catch(e){}}
+    dots+='<circle class="'+cls+'" cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'" r="4.6" fill="'+(passed?glowC:(light?'#fff':'rgba(10,10,30,.55)'))+'" stroke="'+(passed?glowC:'var(--tx)')+'" stroke-width="1.6"/>';
+    const y=base+19+P.row*28;
+    lab+='<text class="pn'+(i===nxi?' nx':'')+'" x="'+P[0].toFixed(1)+'" y="'+y+'" text-anchor="middle">'+x[1]+'</text><text class="pt'+(i===nxi?' nx':'')+'" x="'+P[0].toFixed(1)+'" y="'+(y+13)+'" text-anchor="middle">'+fmt(ms[i])+'</text>';
   });
-  /* body: sun by day, moon after Maghrib */
   let body;
   if(moon){
     body='<circle class="halo" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="24" fill="url(#hm)"/>'
@@ -271,25 +282,23 @@ function paintSky(au){
     body='<circle class="halo" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="26" fill="url(#hs)"/>'
      +'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="9" fill="url(#sc)"/>';
   }
-  /* next prayer + big countdown inside the arc */
-  let nmTxt,bigTxt,pre='باقي';
-  if(nxi>=0){nmTxt=PN[nxi][1]+' '+fmt(ms[nxi]);const n=ms[nxi]-nm;bigTxt=(Math.floor(n/60)?AR(Math.floor(n/60))+' س ':'')+AR(n%60)+' د'}
-  else{const n=fj+1440-nm;nmTxt='الفجر بكرة '+fmt(fj);bigTxt=(Math.floor(n/60)?AR(Math.floor(n/60))+' س ':'')+AR(n%60)+' د'}
+  let nmTxt,bigTxt;
+  const dur=function(n){return (Math.floor(n/60)?AR(Math.floor(n/60))+' س ':'')+AR(n%60)+' د'};
+  if(nxi>=0){nmTxt=PN[nxi][1]+' '+fmt(ms[nxi]);bigTxt=dur(ms[nxi]-nm)}
+  else{nmTxt='الفجر بكرة '+fmt(fj);bigTxt=dur(fj+1440-nm)}
+  const H=base+19+(rows-1)*28+22;
   const defs='<defs><radialGradient id="hs"><stop offset="0" stop-color="#FFC24D" stop-opacity=".75"/><stop offset="1" stop-color="#FFC24D" stop-opacity="0"/></radialGradient>'
    +'<radialGradient id="hm"><stop offset="0" stop-color="#B8C8FF" stop-opacity=".6"/><stop offset="1" stop-color="#B8C8FF" stop-opacity="0"/></radialGradient>'
    +'<radialGradient id="sc" cx=".4" cy=".35"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#FF8A2B"/></radialGradient>'
    +'<filter id="gl" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
-  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(nmTxt+' '+pre+' '+bigTxt)+'">'+defs+stars
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(nmTxt+' باقي '+bigTxt)+'">'+defs+stars
    +'<line x1="4" y1="'+base+'" x2="'+(W-4)+'" y2="'+base+'" stroke="'+aheadC+'" stroke-width="1" stroke-dasharray="3 5"/>'
    +'<path d="'+arc(p0,p1)+'" fill="none" stroke="'+aheadC+'" stroke-width="3" stroke-linecap="round"/>'
    +'<path d="'+trav+'" fill="none" stroke="'+glowC+'" stroke-width="9" stroke-linecap="round" opacity=".55" filter="url(#gl)"/>'
    +'<path d="'+trav+'" fill="none" stroke="'+glowC+'" stroke-width="3.2" stroke-linecap="round"/>'
-   +dots+body
-   +'<text class="nm" x="'+cx+'" y="'+(base-66)+'">'+esc(nmTxt)+'</text>'
-   +'<text class="bg" x="'+cx+'" y="'+(base-22)+'"><tspan class="bs" dx="0">'+pre+' </tspan>'+bigTxt+'</text>'
-   +lab+'</svg>';
+   +dots+body+lab+'</svg>'
+   +'<div class="skt"><div class="skn">'+esc(nmTxt)+'</div><div class="skb"><small>باقي</small><b>'+bigTxt+'</b></div></div>';
 }
-
 function skyIntro(){
   if(skyDone)return;const dd=$1('#daily');if(!dd||!dd.classList.contains('on')||!$1('#sky')||$1('#sky').style.display==='none'||skyU==null)return;
   skyDone=true;
