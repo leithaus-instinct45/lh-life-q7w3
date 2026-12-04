@@ -233,7 +233,7 @@ function paintHero4(){
   if(nxt&&nxt.m!=null)parts.push(nxt.n+' '+fmt(nxt.m));
   parts.push('ورد '+AR(q.n)+'/'+AR(q.t));
   const txt=parts.join(' · ');
-  $$('.hero p').forEach(function(e){if(e.textContent!==txt)e.textContent=txt});
+  $$('.hero p').forEach(function(e){if(e.closest('#worship'))return;if(e.textContent!==txt)e.textContent=txt});
 }
 
 function paintAll(){
