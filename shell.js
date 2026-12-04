@@ -159,7 +159,7 @@ nav .nb.on{display:block}
 nav .nb[data-k=tasks]{background:#FD361B;color:#fff}
 nav .nb[data-k=worship]{background:#1d1512;color:#FFB020;border:1px solid rgba(255,176,32,.35)}
 nav .nb[data-k=daily]{background:#1d1512;color:#d9c9be;border:1px solid #3a2a26}
-#navplus{width:50px;height:50px;flex:none;margin:0 8px;border-radius:50%;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);box-shadow:0 6px 18px rgba(253,54,27,.4);display:grid;place-items:center;cursor:pointer;padding:0}
+#navplus{width:50px;height:50px;flex:none;margin:0 8px;border-radius:50%;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);box-shadow:0 6px 18px rgba(253,54,27,.4);display:grid!important;place-items:center;cursor:pointer;padding:0;opacity:1!important;visibility:visible!important;transform:none!important;position:relative;z-index:2}
 #navplus svg{width:22px;height:22px}
 @media (max-width:699px){#navplus{display:none}.fab{bottom:calc(env(safe-area-inset-bottom) + 130px)!important}}
 @media (min-width:700px){
