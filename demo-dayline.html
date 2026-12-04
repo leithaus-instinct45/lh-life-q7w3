@@ -103,6 +103,21 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .rings .r i{font-style:normal;font-size:10.5px;color:var(--mist)}
 .naskbox{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .note{font-size:10px;color:var(--mist);line-height:1.7;margin-top:6px}
+.steps{display:flex;gap:6px;margin-top:10px}
+.stp{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:8px 6px;font-size:10.5px;color:var(--mist);background:transparent;font-family:inherit}
+.stp.on{border-color:var(--crimson);color:var(--snow)}
+.stp i{width:7px;height:7px;border-radius:999px;border:1.5px solid var(--line);display:block;flex:0 0 auto}
+.stp.on i{background:var(--crimson);border-color:var(--crimson)}
+.stp em{font-style:normal;font-size:9px;opacity:.75}
+.steps.mini{gap:4px;margin-top:0;flex:0 0 auto}
+.steps.mini .stp{flex:0 0 auto;padding:0;border:0;gap:0}
+.steps.mini .stp i{width:6px;height:6px;border-width:1.2px}
+.head{font-size:15.5px;font-weight:600;line-height:1.95;margin:2px 0 10px;color:var(--snow)}
+.head b{font-weight:700}
+.miss{font-size:12.5px;line-height:1.95;color:var(--snow)}
+.miss b{color:var(--sun);font-weight:700}
+.week{font-size:12px;line-height:1.9;color:var(--mist)}
+.week b{color:var(--snow);font-weight:700}
 </style></head><body>
 <div id="app">
  <div class="hd"><h1>العبادات</h1><button class="mini" id="rep">تقرير اليوم</button><button class="tgl" id="tgl">☀️</button></div>
@@ -118,10 +133,31 @@ const $=s=>document.querySelector(s);
 const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص',hm:'05:04'},{id:'Dhuhr',n:'الضهر',t:'١١:٤٥ ص',hm:'11:45'},{id:'Asr',n:'العصر',t:'٢:٣٦ م',hm:'14:36'},{id:'Maghrib',n:'المغرب',t:'٤:٥٥ م',hm:'16:55'},{id:'Isha',n:'العشاء',t:'٦:١٧ م',hm:'18:17'}];
 const TASKS=[{id:'tk1',n:'مراجعة عرض العملاء',t:'٣:١٠ م',after:'Asr'},{id:'tk2',n:'مكالمة أحمد',t:'٧:٠٠ م',after:'Maghrib'}];
 const SUN=[['Fajr_sunnah','سنة الفجر','Fajr'],['Dhuhr_before','قبلية الضهر','Dhuhr'],['Dhuhr_after','بعدية الضهر','Dhuhr'],['Maghrib_after','بعدية المغرب','Maghrib'],['Isha_after','بعدية العشاء','Isha'],['Witr','الوتر',null],['Duha','الضحى',null],['Qiyam','قيام الليل',null]];
-const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',items:[1,1,33,1]},
- {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',items:[1,1,33]},
- {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',items:[1,33]}];
+const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',from:'05:04',to:'11:45',items:[1,1,33,1]},
+ {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',from:'14:36',to:'16:55',items:[1,1,33]},
+ {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',from:'18:17',to:'23:59',items:[1,33]}];
 const POST=[{id:'pFajr',n:'أذكار بعد الفجر',items:[1,1,1]},{id:'pDhuhr',n:'أذكار بعد الضهر',items:[1,1,1]},{id:'pAsr',n:'أذكار بعد العصر',items:[1,1,1]},{id:'pMaghrib',n:'أذكار بعد المغرب',items:[1,1,1]},{id:'pIsha',n:'أذكار بعد العشاء',items:[1,1,1]}];
+const POSTMAP={Fajr:'pFajr',Dhuhr:'pDhuhr',Asr:'pAsr',Maghrib:'pMaghrib',Isha:'pIsha'};
+const postSet=pid=>POST.find(x=>x.id===POSTMAP[pid]);
+const postDone=pid=>{const x=postSet(pid);return x?allDone(x):true};
+const stepsOf=p=>{const sun=SUN.filter(s=>s[2]===p.id);const out=[];
+ out.push({k:'p',n:'الفرض',pts:PRAYER_PTS,done:S.p[p.id]===true});
+ out.push({k:'m',n:'المسجد',pts:MASJID_PTS,done:!!S.m[p.id],opt:true});
+ if(sun.length)out.push({k:'s',n:'السنة',pts:sun.length*SUNNAH_PTS,done:sun.every(x=>S.m[x[0]]===true)});
+ out.push({k:'a',n:'أذكار بعد الصلاة',pts:0,done:postDone(p.id)});
+ return out};
+const unitDone=p=>stepsOf(p).every(st=>st.opt||st.done);
+function stepStrip(p,mini){const st=stepsOf(p);
+ return '<div class="steps'+(mini?' mini':'')+'">'+st.map(x=>'<button class="stp '+(x.done?'on':'')+'"'
+  +(mini?' onclick="event.stopPropagation();prayerSheet(\''+p.id+'\')"':' onclick="stepTap(\''+p.id+'\',\''+x.k+'\')"')+'>'
+  +'<i></i>'+(mini?'':'<b style="font-weight:500">'+x.n+'</b>'+(x.pts?'<em>'+AR(x.pts)+'</em>':''))+'</button>').join('')+'</div>'}
+function stepTap(pid,k){const p=P.find(x=>x.id===pid);
+ if(k==='p'){S.p[pid]=S.p[pid]===true?undefined:true;if(S.p[pid]!==true&&S.m[pid])S.m[pid]=false}
+ else if(k==='m'){S.m[pid]=!S.m[pid];if(S.m[pid])S.p[pid]=true}
+ else if(k==='s'){const sun=SUN.filter(s=>s[2]===pid);const all=sun.every(x=>S.m[x[0]]===true);
+  sun.forEach(x=>{S.m[x[0]]=!all});if(!all)S.p[pid]=true}
+ else if(k==='a'){S.p[pid]=true;openPost(pid);return}
+ save();render();if(SK&&SK[0]==='p')paintPrayer()}
 const PRAYER_PTS=4,MASJID_PTS=2,SUNNAH_PTS=1,CAT_PTS=2,IMPACT_PTS=2,IMPACT_CAP=3;
 const PARTMAX=()=>[P.length*PRAYER_PTS,P.length*MASJID_PTS,SUN.length*SUNNAH_PTS,CATS.length*CAT_PTS,IMPACT_CAP*IMPACT_PTS];
 const MAX=PARTMAX().reduce((a,b)=>a+b,0);
@@ -136,7 +172,7 @@ function assertScore(L){
 }
 const KEY='lh_demo_dayline_v3';
 let S=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.p)return r}catch(e){}return{p:{},m:{},c:{},impact:0,t:{},nk:{},hist:{Duha:2,Witr:9,Qiyam:3}}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{S.days=S.days||{};S.days[dkey()]=snap();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const catDone=c=>{const st=S.c[c.id]||{};return c.items.every((t,i)=>(st[i]||0)>=t)};
 const catFrac=c=>{const st=S.c[c.id]||{};const got=c.items.reduce((a,t,i)=>a+Math.min(1,(st[i]||0)/t),0);return got/c.items.length};
 function score(){
@@ -155,7 +191,7 @@ function score(){
  if(L.err)console.error('SCORE ASSERT',L.err,L);
  return L;
 }
-function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}));
+function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,fard:S.p[p.id]===true,unit:unitDone(p),done:unitDone(p),ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}));
  TASKS.filter(k=>k.after===p.id).forEach(k=>o.push({k:'t',tk:k,n:k.n,t:k.t,done:!!(S.t&&S.t[k.id])}))});return o}
 const NAWS=[{id:'Duha',n:'الضحى',w:'الشروق ← الضهر',from:'06:36',to:'11:45',ask:'صلّيت الضحى؟',nudge:'ساعة بعد الشروق',after:'Fajr'},
  {id:'Witr',n:'الوتر',w:'بعد العشاء ← الفجر',from:'18:17',to:'05:04',ask:'صلّيت الوتر؟',nudge:'بعد العشاء وقبل النوم',after:'Isha'},
@@ -178,8 +214,8 @@ function tapTask(id){S.t=S.t||{};S.t[id]=!S.t[id];save();render()}
 function render(){
  const it=items();
  const d0=new Date(),nm0=d0.getHours()*60+d0.getMinutes();
- let openIdx=it.findIndex(x=>x.k==='p'&&!x.done&&hm2(x.p.hm)<=nm0);
- if(openIdx<0)openIdx=it.findIndex(x=>x.k==='p'&&!x.done);
+ let openIdx=it.findIndex(x=>x.k==='p'&&!x.fard&&hm2(x.p.hm)<=nm0);
+ if(openIdx<0)openIdx=it.findIndex(x=>x.k==='p'&&!x.fard);
  if(openIdx<0)openIdx=it.findIndex(x=>x.k!=='n'&&!x.done);
  const sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
@@ -203,6 +239,10 @@ function render(){
   if(i===openIdx){
    if(x.k==='p'){const p=x.p;
     const sun=SUN.filter(s=>s[2]===p.id);
+    const rest=stepsOf(p).filter(st=>!st.opt&&!st.done).map(st=>st.n);
+    if(S.p[p.id]===true)return '<div class="open big"><div class="t"><b>'+p.n+'</b><span class="tag tagtime" style="font-size:14px">'+p.t+'</span></div>'
+     +'<div class="ask">'+p.n+' مسجّلة — فاضل '+(rest.length?rest.join(' · '):'حاجة صغيرة')+'</div>'
+     +stepStrip(p,false)+'</div>';
     return '<div class="open big"><div class="t"><b>'+p.n+'</b><span class="tag tagtime" style="font-size:14px">'+p.t+'</span></div>'
      +cdLine()
      +'<div class="ask">صلّيت '+p.n+'؟</div>'
@@ -214,10 +254,13 @@ function render(){
     +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">بعدين</button></div></div>';
   }
   if(x.k==='p'){const p=x.p,sun=SUN.filter(s=>s[2]===p.id);
-   if(x.done){const mos=S.m[p.id]?'\u{1F54C}':'';const sn=sun.filter(s=>S.m[s[0]]).length;
+   if(x.unit){const mos=S.m[p.id]?'\u{1F54C}':'';const sn=sun.filter(s=>S.m[s[0]]).length;
     return '<div class="card prow done slim"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
      +'<div style="flex:1" onclick="prayerSheet(\''+p.id+'\')"><b>'+p.n+'<span class="tag tagtime">'+p.t+'</span></b></div>'
-     +'<span class="slimnote">'+(mos?'\u0645\u0633\u062c\u062f ':'')+(sn?'\u00b7 \u0633\u0646\u0629 '+AR(sn):'')+'</span></div></div>'}
+     +'<span class="slimnote">'+(mos?'\u0645\u0633\u062c\u062f ':'')+(sn?'\u00b7 \u0633\u0646\u0629 '+AR(sn):'')+'\u00b7 \u0623\u0630\u0643\u0627\u0631</span></div></div>'}
+   if(x.fard)return '<div class="card prow"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
+    +'<div style="flex:1" onclick="prayerSheet(\''+p.id+'\')"><b style="font-size:13px">'+p.n+'<span class="tag tagtime">'+p.t+'</span></b></div>'
+    +stepStrip(p,true)+'</div></div>'
    return '<div class="card prow"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">\u2713</button>'
     +'<div style="flex:1" onclick="prayerSheet(\''+p.id+'\')"><b style="font-size:13px">'+p.n+'<span class="tag tagtime">'+p.t+'</span></b></div>'
     +'<button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 مسجد</button></div>'
@@ -265,6 +308,42 @@ const ISO1=v=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block"
 const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px">من</span>'+b+'</span>';
 const ISO=v=>{const q=String(v).split(' / ');return q.length===2?PAIR(ISO1(q[0]),ISO1(q[1])):ISO1(v)};
 const FRAC=(v,mx)=>PAIR('<b class="naskh" style="font-size:14px;font-weight:600">'+NUM(v)+'</b>','<span class="naskh" style="color:var(--mist);font-weight:400;font-size:13px">'+AR(mx)+'</span>');
+const PTS=n=>n===1?'نقطة':(n===2?'نقطتين':AR(n)+' نقط');
+const dkey=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const snap=()=>JSON.parse(JSON.stringify({p:S.p,m:S.m,c:S.c,impact:S.impact||0}));
+const scoreOf=st=>{const old=S;S=JSON.parse(JSON.stringify(st));NOASSERT=true;const r=score().total;NOASSERT=false;S=old;return r};
+function seedDays(){if(S.days)return;S.days={};const pat=[[0,1,0,0],[1,1,0,1],[1,0,0,0],[0,1,0,0],[1,1,1,1],[1,1,0,1]];
+ for(let i=6;i>=1;i--){const d=new Date();d.setDate(d.getDate()-i);const q=pat[6-i];
+  const p={},m={},c={};
+  P.forEach((pp,j)=>{if(j<q[0]*5)p[pp.id]=true;if(j<q[1]*5)m[pp.id]=true});
+  SUN.forEach((ss,j)=>{if(j<q[2]*4)m[ss[0]]=true});
+  CATS.forEach((cc,j)=>{if(j<q[3]*2){const o={};cc.items.forEach((t,k)=>{o[k]=t});c[cc.id]=o}});
+  S.days[dkey(d)]={p:p,m:m,c:c,impact:q[3]?1:0}}
+ save()}
+function headLine(){const sc=score();const left=Math.max(0,MAX-sc.total);
+ return '<div class="head">'+(left>0?'يومك <b class="naskh">'+NUM(sc.total)+'</b> من '+AR(MAX)+'، وباقي <b class="naskh">'+NUM(left)+'</b>':'يومك <b class="naskh">'+NUM(sc.total)+'</b> من '+AR(MAX)+'، قفلت كل حاجة')+'</div>'}
+function missLine(){const now=new Date(),nm=now.getHours()*60+now.getMinutes();const cands=[];
+ P.forEach((p,i)=>{if(S.p[p.id]===true)return;const nxt=P[i+1]?hm2(P[i+1].hm):hm2(P[0].hm)+1440;
+  const ok=nm>=hm2(p.hm)&&nm<nxt;const v=PRAYER_PTS+(S.m[p.id]===true?0:MASJID_PTS);
+  cands.push({n:p.n+(S.m[p.id]===true?'':' في المسجد'),v:v,ok:ok})});
+ SUN.forEach(ss=>{if(S.m[ss[0]]===true)return;const w=NAWS.find(x=>x.id===ss[0]);let ok=false;
+  if(w){const f=hm2(w.from),t=hm2(w.to);ok=f<t?(nm>=f&&nm<t):(nm>=f||nm<t)}
+  else{const pp=P.find(x=>x.id===ss[2]);ok=pp?(nm>=hm2(pp.hm)):false}
+  cands.push({n:ss[1],v:SUNNAH_PTS,ok:ok})});
+ CATS.forEach(c=>{if(catDone(c))return;const f=hm2(c.from),t=hm2(c.to);const ok=nm>=f&&nm<t;
+  cands.push({n:c.n,v:Math.max(1,Math.round(CAT_PTS*(1-catFrac(c)))),ok:ok})});
+ if((S.impact||0)<IMPACT_CAP)cands.push({n:'أثر تسيبه في حد',v:IMPACT_PTS,ok:true});
+ if(!cands.length)return '<div class="card"><div class="miss">مفيش حاجة فاتتك النهاردة ✓</div></div>';
+ cands.sort((a,b)=>(b.ok-a.ok)||(b.v-a.v));
+ const m=cands[0];
+ return '<div class="card"><div class="miss">اللي فاتك: <b>'+m.n+'</b> — بـ '+PTS(m.v)+(m.ok?'، ولسه تقدر':'')+'</div></div>'}
+function weekLine(){const tot=score().total;let sum=0,n=0,yd=null;
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);
+  if(i===0){sum+=tot;n++;continue}
+  const st=S.days&&S.days[k];if(st){const t=scoreOf(st);sum+=t;n++;if(i===1)yd=t}}
+ const avg=n?sum/n:0;
+ const dir=yd===null?'':(tot>yd?'أعلى من امبارح':(tot<yd?'أقل من امبارح':'زي امبارح'));
+ return '<div class="card"><div class="week">آخر '+AR(n)+' أيام: متوسط <b class="naskh">'+NUM(avg)+'</b> من '+AR(MAX)+(dir?' · '+dir:'')+'</div></div>'}
 function ring(v,mx,label){const pct=Math.max(0,Math.min(1,mx?v/mx:0));const R=25,C=2*Math.PI*R;
  return '<div class="r"><div style="position:relative;width:62px;height:62px">'
  +'<svg width="62" height="62" style="transform:rotate(-90deg)"><circle cx="31" cy="31" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="5"/>'
@@ -286,9 +365,12 @@ function report(){
  $('#line').style.display='none';$('#cat').classList.add('on');
  $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>تقرير اليوم</b><em>'+FRAC(sc.total,MAX)+'</em></div>'
   +(sc.err?warn(sc.err):'')
+  +headLine()
   +'<div class="rings">'+ring(P.filter(p=>S.p[p.id]===true).length,5,'الصلوات')+ring(SUN.filter(s=>S.m[s[0]]===true).length,SUN.length,'السنن')+ring(CATS.filter(c=>catDone(c)).length,CATS.length,'الأذكار')+'</div>'
+  +missLine()
   +'<div class="card">'+lines.map(l=>'<div class="trow"><span>'+l[0]+'<em style="font-style:normal;color:var(--mist);font-size:10px"> '+l[3]+'</em></span><b>'+FRAC(l[1],l[2])+'</b></div>').join('')
   +'<div class="trow" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span style="font-weight:700">الإجمالي</span><b style="color:var(--sun);font-size:14px">'+FRAC(sc.total,MAX)+'</b></div></div>'
+  +weekLine()
   +'<div class="card"><div class="trow"><span>صلّيت</span><b>'+ISO(AR(P.filter(p=>S.p[p.id]===true).length)+' / '+AR(5))+'</b></div>'
   +'<div class="trow"><span>السنن</span><b>'+ISO(AR(SUN.filter(s=>S.m[s[0]]===true).length)+' / '+AR(SUN.length))+'</b></div>'
   +'<div class="trow"><span>الأذكار</span><b>'+ISO(AR(CATS.filter(c=>catDone(c)).length)+' / '+AR(CATS.length))+'</b></div>'
@@ -327,6 +409,7 @@ function selfTest(){
 }
 let TT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1500)}
 $('#tgl').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='light'?'dark':'light';$('#tgl').textContent=h.dataset.theme==='light'?'🌙':'☀️';try{localStorage.setItem('lh_demo_theme',h.dataset.theme)}catch(e){}};
+seedDays();
 $('#rep').onclick=report;
 try{const th=localStorage.getItem('lh_demo_theme');if(th){document.documentElement.dataset.theme=th;$('#tgl').textContent=th==='light'?'🌙':'☀️'}}catch(e){}
 Object.assign(window,{ans,tapM,openCat,nextDhikr,render,toast,report,selfTest,impact});
@@ -343,10 +426,8 @@ let SK=null;
 function prayerSheet(id){SK=['p',id];paintPrayer();}
 function paintPrayer(){const id=SK[1],p=P.find(x=>x.id===id),sun=SUN.filter(s=>s[2]===id);
  openSheet('<div class="shd"><b>'+p.n+'</b><span class="tag tagtime">'+p.t+'</span></div>'+cdLine()
-  +srow(S.p[id]===true,'الفرض','sheetTap(\'p\',\''+id+'\')')
-  +srow(!!S.m[id],'في المسجد','sheetTap(\'m\',\''+id+'\')')
-  +sun.map(s=>srow(!!S.m[s[0]],s[1],'sheetTap(\'m\',\''+s[0]+'\')')).join('')
-  +'<button class="srow" style="margin-top:2px" onclick="openPost(\''+id+'\')"><span>أذكار بعد الصلاة</span><b>‹</b></button>'
+  +stepStrip(p,false)
+  +'<button class="srow" style="margin-top:10px" onclick="openPost(\''+id+'\')"><span>أذكار بعد الصلاة'+(sun.length?'':' · مفيش سنة')+'</span><b>‹</b></button>'
   +'<button class="btn" style="width:100%;margin-top:10px" onclick="closeSheet()">حفظ</button>');}
 function openPost(pid){const m={Fajr:'pFajr',Dhuhr:'pDhuhr',Asr:'pAsr',Maghrib:'pMaghrib',Isha:'pIsha'};
  const set=POST.find(x=>x.id===m[pid]);if(!set)return;
@@ -363,7 +444,7 @@ function paintAthkar(){const c=AK;if(!c)return;const st=S.c[c.id]||{};const tot=
   +'<button class="btn gh" style="width:100%;margin-top:8px" onclick="closeSheet()">تم</button>');}
 function athkarTap(){const c=AK,st=S.c[c.id]||{};st[AI]=Math.min(c.items[AI],(st[AI]||0)+1);S.c[c.id]=st;save();
  if(st[AI]>=c.items[AI]&&AI<c.items.length-1)AI++;paintAthkar();render();}
-Object.assign(window,{openSheet,closeSheet,prayerSheet,sheetTap,athkarSheet,athkarTap,tapTask,nextAdhan,askKeep});
+Object.assign(window,{openSheet,closeSheet,prayerSheet,sheetTap,stepTap,stepStrip,athkarSheet,athkarTap,tapTask,nextAdhan,askKeep});
 
 render();
 </script></body></html>
