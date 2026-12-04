@@ -467,7 +467,7 @@ function w3Sheet(k){
     +'<button type="button" class="w3chip '+(done&&inM?'on':'')+'" data-x="mosque" style="flex:1;height:44px;font-size:13.5px">في المسجد</button>'
     +'</div>'
     +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنة صليتها؟</div><div style="display:flex;gap:8px;margin-top:8px">'
-      +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+sun[0][1]+' · صليتها</button>'
+      +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+String(sun[0][1]).split('·')[0].trim()+' صليتها</button>'
       +'<button type="button" class="w3chip" data-x="no" style="flex:1;height:38px;font-size:12.5px">لا</button></div>':'');
   const ov=panel('صلاة '+((PR.find(function(p){return p[0]===k})||['',k])[1]),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
