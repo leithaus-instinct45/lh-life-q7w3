@@ -129,7 +129,7 @@ function render(){
    const label=st==='done'?'تم ✓':st==='open'?'معلّق':st==='past'?'فاتت':'لسه مجاش';
    const col=st==='done'?'var(--sun)':'var(--mist)';
    const extra=st==='open'?'<div class="ask">'+w.ask+'</div><div class="btns"><button class="btn" onclick="tapM(\''+w.id+'\')">أيوه</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">لسه</button></div>':'';
-   return '<div class="card prow '+(st==='done'?'done':'')+'"><div class="row"><button class="chk" onclick="tapM(\''+w.id+'\')">✓</button><div style="flex:1"><b style="font-size:13px">'+w.n+'<span class="tag">'+w.t+'</span></b></div><span style="font-size:11px;color:'+col+'">'+label+'</span></div>'+extra+'</div>'}
+   return '<div class="card prow '+(st==='done'?'done':'')+'"><div class="row"><button class="chk" onclick="tapM(\''+w.id+'\')">✓</button><div style="flex:1"><b style="font-size:13px">'+w.n+'<span class="tag">'+w.w+'</span></b></div><span style="font-size:11px;color:'+col+'">'+label+'</span></div>'+extra+'</div>'}
   if(i===openIdx){
    if(x.k==='p'){const p=x.p;
     const sun=SUN.filter(s=>s[2]===p.id);
