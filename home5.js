@@ -29,6 +29,10 @@ html[data-theme=light] #t3 .c i{border-color:#9b8f89}
 #t3 .w b{color:var(--sun,#FE9003);margin-inline-end:6px}
 #daily>#strip{margin-bottom:10px!important}
 #daily>#qr{margin-bottom:10px!important}
+#qr{grid-template-rows:auto auto}
+#qr .qbar{grid-column:1/-1;display:block;height:3px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
+#qr .qbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FD361B,#FE9003);transition:width .5s cubic-bezier(0.05,0.7,0.1,1.0)}
+html[data-theme=light] #qr .qbar{background:rgba(0,0,0,.07)}
 #daily>#win{margin-bottom:10px!important}
 #win{min-height:0!important}
 #t3 .w{display:block;line-height:1.7}
