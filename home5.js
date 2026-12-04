@@ -80,8 +80,8 @@ function paint(){
     const wk=t3.querySelector('.w');if(wk)wk.onclick=()=>{go('work')};
   }
   let hb='—',hs='—';
-  try{if(typeof HB!=='undefined'&&HB.length){const n=HB.filter(h=>hDone(h,dback(0))).length;hb=AR(n)+'/'+AR(HB.length);const best=HB.reduce((m,h)=>Math.max(m,hStreak(h)),0);hs=best?AR(best)+' يوم':'٠'}}catch(e){}
-  const wh='<i>الصلوات<b>'+(PRN==null?'—':AR(PRN)+'/٥')+'</b></i><i>العادات<b>'+hb+'</b></i><i>أطول سلسلة<b>'+hs+'</b></i>';
+  try{if(typeof HB!=='undefined'&&HB.length){const n=HB.filter(h=>hDone(h,dback(0))).length;hb=AR(n)+' من '+AR(HB.length);const best=HB.reduce((m,h)=>Math.max(m,hStreak(h)),0);hs=best?AR(best)+' يوم':'٠'}}catch(e){}
+  const wh='<i>الصلوات<b>'+(PRN==null?'—':AR(PRN)+' من ٥')+'</b></i><i>العادات<b>'+hb+'</b></i><i>أطول سلسلة<b>'+hs+'</b></i>';
   if(w.dataset.k!==wh){w.dataset.k=wh;w.innerHTML=wh}
   paintNow(d);
   order(d);
