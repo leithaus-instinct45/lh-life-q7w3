@@ -85,7 +85,7 @@ function catProg(c){const st=S.c[c.id]||{};return c.items.filter((it,i)=>(st[i]|
 function items(){const out=[];
  P.forEach(p=>{out.push({k:'p',id:p.id,n:p.n,t:p.t,done:!!S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>out.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),prog:catProg(c),tot:c.items.length}))});
  return out}
-function pct(){const dn=items().filter(x=>x.done).length;return Math.round(dn/items().length*100)}
+function pct(){const dp=P.filter(p=>S.p[p.id]).length;const dc=CATS.filter(c=>catDone(c)).length;return Math.round((dp+dc)/(P.length+CATS.length)*100)}
 function render(){
  const it=items();const openIdx=it.findIndex(x=>!x.done);
  const doneP=it.filter(x=>x.k==='p'&&x.done).length, doneC=it.filter(x=>x.k==='c'&&x.done).length;
