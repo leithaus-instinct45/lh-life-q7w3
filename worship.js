@@ -408,6 +408,9 @@ const CCSS=`
   #worship.w3 .w3rail b.done{background:var(--w3-red);border-color:var(--w3-red)}
 }
 @media (max-width:699px){#worship.w3 .w3rail{display:none}}
+/* keep the rest of the app exactly as it was before the web fonts loaded */
+html body{font-family:Alexandria,system-ui,sans-serif}
+#worship.w3,#w3root,#w3sess{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
 #w3sess{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:radial-gradient(120% 55% at 100% 0%,rgba(253,54,27,.26),rgba(254,96,23,.10) 42%,transparent 68%),var(--w3-bg);color:var(--w3-fg);padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
 #w3sess .top{display:flex;align-items:flex-start;gap:10px}
 #w3sess .top .tt{flex:1;text-align:center}
@@ -420,7 +423,7 @@ const CCSS=`
 #w3sess .bar i.f{background:linear-gradient(270deg,#FFD9B0,#FF9B31)}
 #w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:0}
 #w3sess .tcol{display:flex;flex-direction:column;align-items:center;gap:14px}
-#w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-size:27px;line-height:2.15;max-width:620px;font-weight:500}
+#w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-size:28px;line-height:2.2;max-width:620px;font-weight:500}
 #w3sess .hint{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.55);letter-spacing:0}
 #w3sess .ring{margin-top:6px}
 #w3sess .ring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
