@@ -100,11 +100,31 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
   <div id="tl"></div>
  </section>
  <section class="screen" id="work">
+<style>
+#wgrid{max-width:864px}
+#wgrid .wgh{position:relative;padding:0 0 16px}
+#wgrid .wgt{font-size:26px;font-weight:700;line-height:1.3}
+#wgrid .wgs{color:var(--mist);font-size:12.5px;margin-top:6px}
+#wgrid .wgg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+#wgrid .wcard{position:relative;background:var(--card);border:1px solid #241a17;border-radius:16px;padding:15px;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;text-align:right;font-family:inherit;color:var(--snow);cursor:pointer}
+#wgrid .wcard:active{transform:scale(.985)}
+#wgrid .wci{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--sun);background:rgba(253,54,27,.10);border:1px solid rgba(253,54,27,.18);margin-bottom:11px}
+#wgrid .wci svg{width:17px;height:17px}
+#wgrid .wcard b{font-size:13.5px;font-weight:600;line-height:1.5}
+#wgrid .wcl{color:var(--mist);font-size:11.5px;margin-top:5px;line-height:1.6}
+@media (max-width:700px){#wgrid .wgg{grid-template-columns:repeat(2,1fr);gap:10px}#wgrid .wcard{min-height:104px;padding:13px}#wgrid .wgt{font-size:22px}}
+</style>
+  <div id="wgrid">
+   <div class="wgh"><div class="wgt">الشغل</div><div class="wgs">ستة أبواب. كل باب بيفتح لوحده.</div></div>
+   <div class="wgg"><button class="wcard" data-door="clients" type="button"><span class="wci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2"></path><path d="M3 13h18"></path></svg></span><b>العملاء</b><span class="wcl">العملاء ومراحل الـ 5D</span></button><button class="wcard" data-door="content" type="button"><span class="wci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8 15l3-3 2 2 3-4"></path></svg></span><b>المحتوى والنشر</b><span class="wcl">خطة المحتوى والمسودات</span></button><button class="wcard" data-door="team" type="button"><span class="wci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"></circle><path d="M3.5 20a5.5 5.5 0 0111 0"></path><circle cx="17" cy="10" r="2.4"></circle><path d="M14.6 20a4.6 4.6 0 016.4-4.2"></path></svg></span><b>الفريق و Notion</b><span class="wcl">الفريق و Notion · HQ لاب</span></button><button class="wcard" data-door="money" type="button"><span class="wci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10h18"></path><circle cx="17" cy="14.5" r="1.3"></circle></svg></span><b>الفلوس</b><span class="wcl">الشهر ده: دخل · مصاريف · صافي</span></button><button class="wcard" data-door="cal" type="button"><span class="wci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span><b>المواعيد</b><span class="wcl">مواعيد ومهام ليها تاريخ</span></button><button class="wcard" data-door="learn" type="button"><span class="wci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 016.5 4H19v14H6.5A2.5 2.5 0 004 20.5z"></path><path d="M8 8h7"></path></svg></span><b>تعلّم الشغل</b><span class="wcl">الكورسات والكتب</span></button></div>
+  </div>
+  <div id="wold" hidden>
   <div class="hero"><small>الشركة</small><h1>Leithaus</h1><p>تشخيص الأول، بعدين الحل.</p></div>
   <div class="stats" id="cs" style="grid-template-columns:1fr 1fr"></div>
   <div class="sec"><h2>العملاء</h2><button class="add" id="ca">+ عميل</button></div>
   <div id="cl"></div>
   <h2>الـ 5D</h2><div class="card"><div class="steps"><i class="s">D1</i><i class="s">D2</i><i class="s">D3</i><i class="s">D4</i><i class="s">D5</i></div><span>تشخيص · فك · تصميم · تشغيل · توسّع</span></div>
+ </div>
  </section>
  <section class="screen" id="content">
   <div class="hero"><small>المحتوى</small><h1>Leithaus على السوشيال</h1><p>Instagram · Facebook · LinkedIn</p></div>
@@ -137,7 +157,7 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 <script src="v2.js?v=30"></script>
 <script src="worship.js?v=30"></script>
 <script src="habits.js?v=30"></script>
-<script src="shell.js?v=41"></script>
+<script src="shell.js?v=42"></script>
 <script src="today.js?v=30"></script>
 <script src="tasks.js?v=30"></script>
 <script src="journal.js?v=37"></script>
