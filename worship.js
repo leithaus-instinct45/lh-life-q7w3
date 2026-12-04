@@ -223,6 +223,11 @@ function paint(){
     +'<div class="w3sec"><h2>سنة اليوم</h2><span class="ln"></span><span class="cnt">واحدة في المرة</span></div>'
     +sun
     +'<button class="w3rep" id="w3rep" type="button"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="tx"><b>تقرير اليوم</b><span>'+A(pc)+' صلوات · '+A(ad.done)+' أذكار · '+(sdone?'سنة واحدة':'بدون سنة')+'</span></span><span style="color:var(--w3-mut)">‹</span></button>';
+  try{
+    root.querySelectorAll('.w3sec h2').forEach(function(h){h.style.setProperty('color','var(--w3-mut)','important')});
+    root.querySelectorAll('.w3pr .th i').forEach(function(d){d.style.setProperty('width','6px','important');d.style.setProperty('height','6px','important');d.style.setProperty('border-radius','50%','important')});
+    root.querySelectorAll('.w3pr.next .th i').forEach(function(d){d.style.setProperty('width','10px','important');d.style.setProperty('height','10px','important');d.style.setProperty('background','transparent','important');d.style.setProperty('border','2px solid var(--w3-red)','important')});
+  }catch(e){}
   root.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){w3Sheet(b.dataset.p)}});
   root.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){w3Adhkar(b.dataset.g)}});
   root.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){
