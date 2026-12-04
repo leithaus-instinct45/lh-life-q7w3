@@ -81,7 +81,7 @@ async function habitsPeek(){
   const done=new Set(lg.map(x=>x.habit_id));
   let byH={};try{const lg2=await sel('habit_logs','log_date=gte.'+addDays(TD(),-60)+'&select=habit_id,log_date&limit=500');lg2.forEach(r=>{(byH[r.habit_id]=byH[r.habit_id]||new Set()).add(r.log_date)})}catch(e){}
   const strk=id=>{const st=byH[id]||new Set();let n=0,d=TD();if(!st.has(d))d=addDays(TD(),-1);while(st.has(d)){n++;d=addDays(d,-1)}return n};
-  const rows=hs.map(x=>`<div class="card row hpk" data-go="habits" style="cursor:pointer"><div class="chk ${done.has(x.id)?'on':''}" style="pointer-events:none">${done.has(x.id)?'✓':''}</div><div style="flex:1"><b>${esc(x.name)}</b><span>${done.has(x.id)?'تم':'لسه'}${strk(x.id)?' · 🔥 '+toAr(strk(x.id))+' يوم':''}</span></div></div>`).join('');
+  const rows=hs.map(x=>`<div class="card row hpk" data-go="habits" style="cursor:pointer"><div class="chk ${done.has(x.id)?'on':''}" style="pointer-events:none">${done.has(x.id)?'✓':''}</div><div style="flex:1"><b>${esc(window.lhHN?window.lhHN(x.name):x.name)}</b><span>${done.has(x.id)?'تم':'لسه'}${strk(x.id)?' · 🔥 '+toAr(strk(x.id))+' يوم':''}</span></div></div>`).join('');
   return `<h2>عادات اليوم</h2>`+rows+`<button class="add" data-go="habits" style="width:100%;margin-top:6px">كل العادات</button>`;
  }catch(e){return ''}
 }
