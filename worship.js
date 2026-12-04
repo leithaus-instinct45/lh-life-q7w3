@@ -711,6 +711,12 @@ const CCSS=`
 #w3sess .endbar .back,#w3sess .endbar .next{background:transparent;border:1px solid #3a2a26;color:var(--snow)}
 #w3sess .endbar .fin{background:linear-gradient(135deg,#FD361B,#FE9003);border:0;color:#fff}
 @media (min-width:700px) and (orientation:landscape){#w3sess .body{grid-template-columns:minmax(0,1fr) auto}}
+
+/* ==== v45: the per-length body padding was moving the counter ==== */
+#w3sess[data-len] .body{padding:18px 0;gap:18px}
+@media (min-width:700px) and (orientation:portrait){#w3sess[data-len] .body{padding:2vh 40px 3vh;gap:22px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess[data-len] .body{padding:0 40px;gap:40px}}
+@media (min-width:1000px) and (orientation:landscape){#w3sess[data-len] .body{gap:64px}}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
