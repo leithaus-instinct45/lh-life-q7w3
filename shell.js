@@ -32,6 +32,33 @@ const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19
 const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['work','الشغل'],['journal','اليوميات']];
 $('nav').innerHTML=N.map(n=>`<button data-s="${n[0]}"><svg viewBox="0 0 24 24">${IC[n[0]]}</svg>${n[1]}</button>`).join('');
 $$('nav button').forEach(b=>b.onclick=()=>open(b.dataset.s));
+
+// Desktop/tablet section rail (>=1000px): one nav, two groups
+const RSCSS=`<style>
+.railsec{display:none}
+@media (min-width:1000px){
+ #app{flex-direction:row!important}
+ nav{width:248px!important;align-items:stretch!important;gap:4px!important;padding:calc(env(safe-area-inset-top) + 22px) 12px 22px!important;border-inline-end:0!important;border-inline-start:1px solid #eadfd6!important}
+ nav>button{justify-content:flex-start!important;flex-direction:row!important;gap:10px!important;padding:12px 14px!important;text-align:start!important}
+ nav>button svg{width:20px;height:20px;flex:none}
+ .railsec{display:flex;flex-direction:column;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid #eadfd6}
+ .railsec>b{font-size:11px;color:#9c8b78;font-weight:600;margin:0 4px 2px}
+ .railsec button{display:block;width:100%;text-align:start;background:#fffdfa;border:1px solid #efe3d4;border-radius:14px;padding:10px 12px;font-family:inherit;cursor:pointer}
+ .railsec button:hover{border-color:#f8d4a4;background:#fff6ea}
+ .railsec button b{display:block;font-size:13.5px;color:#2a1c19;font-weight:800}
+ .railsec button span{display:block;font-size:11px;color:#9c8b78;margin-top:2px;line-height:1.5}
+ .railsec button.soon{opacity:.55;cursor:default}
+}
+</style>`;
+document.head.insertAdjacentHTML('beforeend',RSCSS);
+const RS=[['worship','العبادة','الصلوات والقرآن والأذكار',0],['learn','نتعلم','كتب ودورات',0],['content','المحتوى','الأفكار والمسودات',0],['money','الفلوس','الدخل والمصروف',1],['notes','الملاحظات','كل اللي بتكتبه',1]];
+const rs=document.createElement('div');rs.className='railsec';
+rs.innerHTML='<b>الأقسام</b>'+RS.map(r=>r[3]
+ ?`<button class="soon" data-soon="${r[0]}"><b>${r[1]}</b><span>${r[2]} · قريباً</span></button>`
+ :`<button data-go="${r[0]}"><b>${r[1]}</b><span>${r[2]}</span></button>`).join('');
+$('nav').appendChild(rs);
+document.addEventListener('click',e=>{const s2=e.target.closest('[data-soon]');if(s2){e.preventDefault();e.stopPropagation();toast('القسم ده هيتعمل بعد كده');return true}},true);
+
 const start=ls('lhTab');
 go(N.some(n=>n[0]===start)||['more','worship','content','learn'].includes(start)?start:'daily');
 })();
