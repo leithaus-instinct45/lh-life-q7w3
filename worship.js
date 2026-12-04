@@ -84,7 +84,8 @@ function adhState(g){const arr=(AD&&AD[g])||[];let d=0;arr.forEach(function(i){i
   return {done:arr.length>0&&d===arr.length,d:d,t:arr.length,open:open}}
 
 const CSS=`
-#worship.w3{padding:0 16px 120px;background:radial-gradient(120% 55% at 100% 0%,rgba(255,155,49,.10),transparent 62%),linear-gradient(180deg,var(--w3-bg),var(--w3-bg))}
+#worship.w3{padding:0 16px 120px;background:radial-gradient(120% 55% at 100% 0%,rgba(255,155,49,.16),transparent 64%),radial-gradient(95% 45% at 0% 0%,rgba(253,54,27,.07),transparent 62%),linear-gradient(180deg,var(--w3-bg),var(--w3-bg))}
+@media (min-width:700px){#worship.w3{max-width:560px;margin:0 auto;padding-left:0;padding-right:0}}
 #worship.w3 .w3date{font-size:11px;line-height:1.6;text-align:center;color:var(--w3-mut);margin:2px 0 8px}
 #worship.w3 .w3strip{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:0 0 6px;color:var(--w3-fg)}
 #worship.w3 .w3strip i{width:7px;height:7px;border-radius:50%;background:var(--w3-red);box-shadow:0 0 9px var(--w3-red);flex:none}
@@ -96,7 +97,8 @@ const CSS=`
 #worship.w3 .w3sec h2{margin:0;font-size:12.5px;font-weight:600;color:var(--w3-mut)!important;font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
 #worship.w3 .w3sec .ln{flex:1;height:1px;background:var(--w3-line)}
 #worship.w3 .w3sec .cnt{font-size:11px;color:var(--w3-mut)}
-#worship.w3 .w3plist{position:relative}
+#worship.w3 .w3plist{position:relative;background:radial-gradient(150% 90% at 100% 0%,rgba(255,155,49,.13),rgba(255,155,49,.03) 45%,transparent 72%);border-radius:20px;padding:4px 10px;margin:0 -10px}
+#worship.w3 .w3pr.next{box-shadow:inset 0 0 0 1px rgba(254,96,23,.18),inset -2px 0 0 0 rgba(254,96,23,.55),0 0 26px rgba(254,96,23,.10)!important}
 #worship.w3 .w3pr{position:relative;display:flex;align-items:stretch;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:right;padding:13px 0 13px 4px;border-bottom:1px solid var(--w3-line);border-radius:0}
 #worship.w3 .w3pr .nm{font-size:17px;font-weight:600;align-self:center}
 #worship.w3 .w3pr .tm{align-self:center;margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
@@ -137,7 +139,13 @@ const CSS=`
 #worship.w3 .w3sun .btns{display:flex;gap:10px;margin-top:14px}
 #worship.w3 .w3sun .btns .pri{flex:1;height:44px;border-radius:999px;border:0;background:var(--w3-red);color:#fff;font-size:15px;font-weight:600;font-family:inherit}
 #worship.w3 .w3sun .btns .gh{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--w3-line2);background:transparent;color:var(--w3-fg);font-size:13px;font-family:inherit}
-#worship.w3 .w3sun .note{text-align:center;font-size:10.5px;color:var(--w3-mut);margin-top:10px}
+#worship.w3 .w3sun .note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--w3-mut);margin-top:12px}
+#worship.w3 .w3sun .gh2{background:none;border:0;padding:0;color:var(--w3-mut);font-family:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+#worship.w3 .w3sun .w3hd2{display:flex;align-items:flex-start;gap:10px}
+#worship.w3 .w3sun .w3hd2 .tt{flex:1;min-width:0}
+#worship.w3 .w3sun .w3hd2 .tt b{display:block;font-size:19px;font-weight:700;color:var(--w3-flame);font-family:'Alexandria',sans-serif;line-height:1.5}
+#worship.w3 .w3sun .w3hd2 .tt span{display:block;font-size:11.5px;color:var(--w3-mut);margin-top:2px}
+#worship.w3 .w3sun .w3hd2 .w3chip{flex:none;height:30px;padding:0 13px;font-size:11.5px}
 #worship.w3 .w3rep{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--w3-line);background:var(--w3-card);color:inherit;font:inherit;text-align:right}
 #worship.w3 .w3rep .ic{width:34px;height:34px;border-radius:10px;background:var(--w3-chip);display:flex;align-items:center;justify-content:center;flex:none;color:var(--w3-mut)}
 #worship.w3 .w3rep .tx{flex:1}
@@ -215,12 +223,12 @@ function paint(){
   const sun=off
     ? '<div class="w3sun" style="text-align:center;padding:18px"><span style="font-size:12px;color:var(--w3-mut)">مش النهارده · السنة ترجع بكره إن شاء الله</span></div>'
     : '<div class="w3sun" id="w3sc">'
-      +'<div class="w3hd"><b>'+SU.t+'</b><span>'+SU.w+'</span></div>'
+      +'<div class="w3hd2"><div class="tt"><b>'+SU.t+'</b><span>'+SU.w+'</span></div>'
+      +(sdone?'<span class="w3chip on">تمّت ✓</span>':'<button class="w3chip" id="w3sd" type="button">صلّيتها</button>')+'</div>'
       +'<p class="txt">«'+SU.x+'»</p>'
       +'<div class="meta"><span class="w3g">'+A(SU.g)+'</span><span class="w3s">'+A(SU.s)+'</span></div>'
       +'<div class="w3more" id="w3more" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--w3-line);font-size:12px;line-height:1.9;color:var(--w3-mut)">'+A(SU.n?SU.n:'المصدر: '+SU.s)+'</div>'
-      +'<div class="btns">'+(sdone?'<button class="pri" type="button" disabled style="opacity:.75">تمّت النهارده ✓</button>':'<button class="pri" id="w3sd" type="button">صلّيتها</button>')+'<button class="gh" id="w3so" type="button">خفّف عني</button></div>'
-      +'<div class="note">تذكير واحد في اليوم · تقدر تقول «مش النهارده»</div></div>';
+      +'<div class="note"><span>تذكير واحد في اليوم</span><button class="gh2" id="w3so" type="button">مش النهارده</button></div></div>';
   const askList=PR.filter(function(p){return !p[2]&&t[p[0]]&&hm(t[p[0]])<=now&&!(pvPl(p[0])&&pvPl(p[0]).prayed)});
   const askK=askList.length?askList[0][0]:null;
   const askHtml=askK?('<div class="w3ask"><span class="q">صلّيت '+(PR.find(function(p){return p[0]===askK})||['',''])[1]+'؟</span><span class="tm">'+lt(t[askK])+'</span>'
@@ -276,7 +284,9 @@ function panel(title,html){
   let nh=0;try{const nb=document.querySelector('nav');if(nb){const r=nb.getBoundingClientRect();if(r.top>innerHeight*0.45&&r.height<260)nh=Math.round(innerHeight-r.top)}}catch(e){}
   ov.style.paddingBottom=(nh+8)+'px';
   const mh=Math.max(220,Math.round(innerHeight-nh-30));
-  ov.innerHTML='<div class="w3pn" style="width:100%;max-width:520px;padding:12px 18px calc(16px + env(safe-area-inset-bottom));max-height:'+mh+'px;overflow:auto;-webkit-overflow-scrolling:touch">'
+  const dark=document.documentElement.getAttribute('data-theme')!=='light';
+  const bg=dark?'#150F0D':'#FFFCF9', bd=dark?'#2C1B18':'#EBDCD2';
+  ov.innerHTML='<div class="w3pn" style="width:100%;max-width:520px;background:'+bg+'!important;border:1px solid '+bd+';border-bottom:0;box-shadow:0 -18px 44px rgba(0,0,0,.55);padding:12px 18px calc(16px + env(safe-area-inset-bottom));max-height:'+mh+'px;overflow:auto;-webkit-overflow-scrolling:touch">'
     +'<div class="w3grab"></div>'
     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:16px">'+title+'</b><button type="button" id="w3x" style="background:none;border:0;color:var(--w3-mut);font-size:22px;line-height:1;padding:0 2px">×</button></div>'+html+'</div>';
   const x=document.getElementById('w3x');if(x)x.onclick=function(){ov.remove()};
