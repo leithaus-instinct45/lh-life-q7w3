@@ -100,7 +100,7 @@ const CSS=`
 #worship.w3 .w3pr .nm{font-size:17px;font-weight:600;align-self:center}
 #worship.w3 .w3pr .tm{align-self:center;margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #worship.w3 .w3pr .th{position:relative;width:16px;align-self:stretch;flex:none;display:flex;align-items:center;justify-content:center}
-#worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:1px;background:var(--w3-line2);border-radius:2px}#worship.w3 .w3pr .th{border:0!important;background:none!important}
+#worship.w3 .w3pr .th:before{content:'';position:absolute;top:-14px;bottom:-14px;width:1px;background:var(--w3-line2);border-radius:2px}#worship.w3 .w3pr .th{border:0!important;background:none!important}
 #worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--w3-line2);box-shadow:0 0 0 2.5px var(--w3-bg)}
 #worship.w3 .w3pr.past .th i{background:#FD361B;box-shadow:0 0 0 2.5px var(--w3-bg),0 0 8px rgba(253,54,27,.55)}
 #worship.w3 .w3pr.past .th:before{background:linear-gradient(180deg,#FF9B31,#FE9003,#FD361B,#9C1112);box-shadow:0 0 7px rgba(254,96,23,.35)}
@@ -175,8 +175,8 @@ function paint(){
     rows+='<button class="'+cls+'" data-p="'+k+'" type="button">'
       +'<span class="nm">'+p[1]+'</span>'
       +(left?'<span class="tm" style="font-size:11.5px">'+left+'</span>':'')
-      +(isNext?'<span class="tag">الجاي</span>':'')
       +'<span class="tm">'+(tm!=null?lt(t[k]):'--')+'</span>'
+      +(isNext?'<span class="tag">الجاي</span>':'')
       +'<span class="th"><i></i></span></button>';
   });
   const G=[['sabah','أذكار الصباح','بعد الفجر'],['masa','أذكار المساء','بعد العصر'],['sleep','أذكار النوم','بعد العشاء']];
