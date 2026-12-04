@@ -7,7 +7,7 @@ const pad=n=>String(n).padStart(2,'0');
 const td=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const CSS=`
 #daily>#sdoors{display:none!important}
-#daily>#line,#daily>#win,#daily>#strip,#daily>#qr,#daily>#t3,#daily>#wins{grid-row:auto!important;grid-column:1/-1!important}
+#daily>#line,#daily>#win,#daily>#strip,#daily>#qr,#daily>#now,#daily>#t3,#daily>#wins{grid-row:auto!important;grid-column:1/-1!important}
 #daily>#line{margin:0 0 12px!important}
 #daily>#t3{margin:0 0 10px}
 #daily>#wins{margin:0 0 110px}
@@ -25,6 +25,16 @@ html[data-theme=light] #t3 .c i{border-color:#9b8f89}
 #t3 .m.late{color:var(--lh-accent,#FD361B)}
 #t3 .w{margin-top:8px;padding:11px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(254,144,3,.10),rgba(254,144,3,.03));border:1px solid rgba(254,144,3,.28);font-size:13px;cursor:pointer}
 #t3 .w b{color:var(--sun,#FE9003);margin-inline-end:6px}
+#daily>#strip{margin-bottom:10px!important}
+#daily>#qr{margin-bottom:10px!important}
+#daily>#win{margin-bottom:10px!important}
+#win{min-height:0!important}
+#t3 .w{display:block;line-height:1.7}
+#now{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:24px;background:linear-gradient(160deg,rgba(254,144,3,.12),rgba(254,144,3,.03));border:1px solid rgba(254,144,3,.30);margin:0 0 10px}
+#now[hidden]{display:none}
+#now .nt{flex:1;min-width:0}#now .nt b{display:block;font-size:12px;color:var(--sun,#FE9003);letter-spacing:.3px;margin-bottom:2px}
+#now .nt span{display:block;font-size:15px;line-height:1.6}
+#now button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--lh-crimson,#9C1112);color:#F6F0F0;cursor:pointer;flex:none}
 #wins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #wins i{font-style:normal;font-size:12.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#2a1c19);background:var(--card,rgba(255,255,255,.04));color:var(--snow)}
 #wins i b{color:var(--sun,#FE9003);margin-inline-start:4px}`;
@@ -63,10 +73,29 @@ function paint(){
   try{if(typeof HB!=='undefined'&&HB.length){const n=HB.filter(h=>hDone(h,dback(0))).length;hb=AR(n)+'/'+AR(HB.length);const best=HB.reduce((m,h)=>Math.max(m,hStreak(h)),0);hs=best?AR(best)+' يوم':'٠'}}catch(e){}
   const wh='<i>الصلوات<b>'+(PRN==null?'—':AR(PRN)+'/٥')+'</b></i><i>العادات<b>'+hb+'</b></i><i>أطول سلسلة<b>'+hs+'</b></i>';
   if(w.dataset.k!==wh){w.dataset.k=wh;w.innerHTML=wh}
+  paintNow(d);
   order(d);
 }
+function paintNow(d){
+  let n=$1('#now');if(!n){n=document.createElement('div');n.id='now';d.appendChild(n)}
+  let T=null;try{T=ls.get('lhPT'+td())}catch(e){}
+  const mm=v=>{if(!v)return null;const a=String(v).slice(0,5).split(':');return +a[0]*60+ +a[1]};
+  const nd=new Date(),nm=nd.getHours()*60+nd.getMinutes();
+  const P=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+  let tip=null,go2=null,btn='',ttl='',txt='';
+  if(T){for(const p of P){const m=mm(T[p[0]]);if(m!=null&&m>nm&&m-nm<=30){ttl='جهّز للصلاة';txt=p[1]+' بعد '+AR(m-nm)+' دقيقة. اتوضّا وخد نفس.';btn='العبادات';go2='worship';break}}}
+  if(!go2){const late=ROWS.filter(t=>t.due_date&&t.due_date<td()).length;
+    if(late){ttl='متأخرة عليك';txt=AR(late)+(late===1?' مهمة فاتت':' مهام فاتت')+'، خلّصها أو أجّلها.';btn='المهام';go2='tasks'}}
+  if(!go2&&nm>=21*60){ttl='اقفل يومك';txt='دقيقة تكتب فيها يومك قبل النوم.';btn='اليوميات';go2='journal'}
+  if(!go2&&nm>=17*60&&typeof HB!=='undefined'&&HB.length){const left=HB.length-HB.filter(h=>hDone(h,dback(0))).length;
+    if(left>HB.length/2){ttl='العادات';txt='باقي '+AR(left)+' عادة النهارده. واحدة واحدة.';btn='العادات';go2='habits'}}
+  const k=ttl+txt+btn;
+  if(!go2){n.hidden=true;n.dataset.k='';return}
+  n.hidden=false;
+  if(n.dataset.k!==k){n.dataset.k=k;n.innerHTML='<div class="nt"><b>'+ttl+'</b><span>'+txt+'</span></div><button type="button">'+btn+'</button>';n.querySelector('button').onclick=()=>go(go2)}
+}
 function order(d){
-  const ids=['line','win','strip','qr','t3','wins'];
+  const ids=['line','win','strip','qr','now','t3','wins'];
   const els=ids.map(id=>document.getElementById(id)).filter(e=>e&&e.parentNode===d);
   const cur=Array.prototype.filter.call(d.children,c=>ids.indexOf(c.id)>=0);
   if(cur.length===els.length&&cur.every((e,i)=>e===els[i]))return;
