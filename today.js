@@ -72,8 +72,8 @@ function paintStrip(){
  const p=prayer(),w=waterN(),h=habitsN(),ov=OPEN.filter(isOver).length;
  strip.innerHTML=
   '<button class="dchip" type="button" id="dcp">'+svg('moon')+'<b>'+esc(p?p.name:'الصلاة')+'</b><span>'+(p&&p.mins!=null?leftTxt(p.mins):'')+'</span></button>'
-  +'<button class="dchip" type="button" id="dcw">'+svg('drop')+'<b dir="ltr">'+ARn(w)+'/٨</b></button>'
-  +'<button class="dchip" type="button" id="dch">'+svg('heart')+'<b dir="ltr">'+(h?ARn(h.d)+'/'+ARn(h.t):'—')+'</b></button>'
+  +'<button class="dchip" type="button" id="dcw">'+svg('drop')+'<b>'+ARn(w)+' من ٨</b></button>'
+  +'<button class="dchip" type="button" id="dch">'+svg('heart')+'<b>'+(h?ARn(h.d)+' من '+ARn(h.t):'—')+'</b></button>'
   +'<button class="dchip'+(ov?' hot':'')+'" type="button" id="dco">'+svg('tasks')+'<b>'+ARn(ov)+'</b><span>متأخرة</span></button>';
  const a=$('#dcp');if(a)a.onclick=()=>go('worship');
  const b=$('#dcw');if(b)b.onclick=waterSheet;
