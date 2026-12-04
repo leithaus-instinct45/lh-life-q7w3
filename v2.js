@@ -33,18 +33,19 @@ function settings(){const set=v=>{ls.set('lhTheme',v);applyTheme();settings()};m
 /* ---- Notion one-way export (off by default) ---- */
 /* Leithaus: Notion one-way export to the "HQ لاب" page. OFF by default.
    Token and page id live on this device only (localStorage), never in the repo.
-   One-way: Leithaus -> Notion. Nothing is ever read back or written to Notion's source. */
+   Journal entries are excluded unless the owner turns them on explicitly. */
 (function(){
 const tk=()=>ls('lhNotionToken')||'';
 const pg=()=>ls('lhNotionParent')||'';
 const on=()=>ls('lhNotionOn')===1;
+const jOn=()=>ls('lhNotionJournal')===1;
 const done=()=>ls('lhNotionDone')||{};
 const NV='2022-06-28';
 const clip=(s,n)=>{s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
 function pageId(v){const m=String(v||'').trim().match(/([0-9a-f]{32})/i);if(m)return m[1];const t=String(v||'').trim();return /^[0-9a-f-]{32,36}$/i.test(t)?t.replace(/-/g,''):''}
-async function api(path,body){
+async function api(path,body,token){
   if(!navigator.onLine)throw new Error('مفيش نت');
-  const r=await fetch('https://api.notion.com'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tk(),'Notion-Version':NV,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const r=await fetch('https://api.notion.com'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(token||tk()),'Notion-Version':NV,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(clip(j.message||('Notion '+r.status),90));
   return j;
@@ -54,44 +55,68 @@ const p=t=>({object:'block',type:'paragraph',paragraph:{rich_text:[{type:'text',
 const AREA={life:'حياة',work:'شغل',content:'محتوى',study:'دراسة',worship:'عبادة'};
 function items(rows){
   const d=done(),out=[];
-  const push=(key,blocks)=>{if(!d[key])out.push({key,blocks})};
-  (rows.tasks||[]).forEach(t=>push('task:'+t.id+':'+(t.done_at||t.created_at||''),[h3('☑ '+t.title),p([AREA[t.area]||t.area||'',t.status==='done'?'خلصانة':'مفتوحة',t.due_date||'',t.due_time?('⏰ '+String(t.due_time).slice(0,5)):''].filter(Boolean).join(' · '))]));
-  (rows.notes||[]).forEach(n=>{if(clip(n.body,10))push('note:'+n.id+':'+(n.updated_at||''),[h3('📝 ملاحظة'),p(n.body)])});
-  (rows.journal||[]).forEach(j=>{if(!j.encrypted&&clip(j.body,10))push('journal:'+j.id+':'+(j.updated_at||''),[h3('📖 '+j.day),p(j.body)])});
+  const push=(key,title,blocks)=>{if(!d[key])out.push({key,title,blocks})};
+  (rows.tasks||[]).forEach(t=>push('task:'+t.id+':'+(t.done_at||t.created_at||''),'☑ '+t.title,[h3('☑ '+t.title),p([AREA[t.area]||t.area||'',t.status==='done'?'خلصانة':'مفتوحة',t.due_date||'',t.due_time?('⏰ '+String(t.due_time).slice(0,5)):''].filter(Boolean).join(' · '))]));
+  (rows.notes||[]).forEach(n=>{if(clip(n.body,10))push('note:'+n.id+':'+(n.updated_at||''),'📝 ملاحظة',[h3('📝 ملاحظة'),p(n.body)])});
+  (rows.journal||[]).forEach(j=>{if(jOn()&&!j.encrypted&&clip(j.body,10))push('journal:'+j.id+':'+(j.updated_at||''),'📖 '+j.day,[h3('📖 '+j.day),p(j.body)])});
   return out;
 }
 async function run(){
   if(!on())return {skipped:true,sent:0};
   if(!tk()||!pg())throw new Error('Notion مش مربوط');
-  const [tasks,notes,journal]=await Promise.all([
-    sel('tasks','select=*&limit=80').catch(()=>[]),
-    sel('notes','select=*&order=updated_at.desc&limit=3').catch(()=>[]),
-    sel('journal_days','select=*&order=day.desc&limit=7').catch(()=>[])
-  ]);
-  const list=items({tasks,notes,journal});
-  if(!list.length)return {sent:0};
-  const d=done();let sent=0;
-  for(let i=0;i<list.length;i+=20){
-    const chunk=list.slice(i,i+20);
-    await api('/v1/blocks/'+pg()+'/children',{children:chunk.flatMap(x=>x.blocks)});
-    chunk.forEach(x=>{d[x.key]=Date.now()});sent+=chunk.length;
-    ls.set('lhNotionDone',d);
+  const want=[sel('tasks','select=*&limit=80').catch(()=>[]),sel('notes','select=*&order=updated_at.desc&limit=3').catch(()=>[])];
+  if(jOn())want.push(sel('journal_days','select=*&order=day.desc&limit=7').catch(()=>[]));
+  const [tasks,notes,journal]=await Promise.all(want);
+  const list=items({tasks,notes,journal:journal||[]});
+  if(!list.length)return {sent:0,how:'none'};
+  const d=done();let how='append';
+  try{
+    const all=list.flatMap(x=>x.blocks);
+    for(let i=0;i<all.length;i+=90)await api('/v1/blocks/'+pg()+'/children',{children:all.slice(i,i+90)});
+  }catch(e){
+    if(!/invalid_request_url|Invalid request URL/.test(e.message))throw e;
+    how='pages';
+    for(const it of list)await api('/v1/pages',{parent:{page_id:pg()},properties:{title:{title:[{type:'text',text:{content:clip(it.title,80)}}]}},children:it.blocks.slice(1)});
   }
+  list.forEach(x=>{d[x.key]=Date.now()});ls.set('lhNotionDone',d);
   ls.set('lhNotionLast',Date.now());
-  return {sent};
+  return {sent:list.length,how};
 }
-function state(){if(!on())return 'متوقف';return 'شغال'+(ls('lhNotionLast')?' · آخر تصدير '+new Date(ls('lhNotionLast')).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'')}
+function state(){if(!on())return 'متوقف';return 'شغال'+(jOn()?' · اليوميات مفتوحة':'')+(ls('lhNotionLast')?' · آخر تصدير '+new Date(ls('lhNotionLast')).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'')}
+function ask(title,body,okTxt,ok){
+  const f=$('#sf');$('#st').textContent=title;
+  f.innerHTML='<div style="text-align:start;line-height:1.7;font-size:14px;margin-bottom:12px">'+body+'</div><button type="button" class="pri" id="nk1">'+okTxt+'</button><button type="button" class="pri" id="nk2" style="background:#3a2a25">إلغاء</button>';
+  f.onsubmit=e=>e.preventDefault();$('#sheet').classList.add('on');
+  $('#nk1').onclick=async()=>{$('#sheet').classList.remove('on');try{await ok()}catch(e){toast(e.message,1)}};
+  $('#nk2').onclick=()=>$('#sheet').classList.remove('on');
+}
+async function verifyPage(token,id){
+  if(!navigator.onLine)throw new Error('مفيش نت');
+  const r=await fetch('https://api.notion.com/v1/pages/'+id,{headers:{Authorization:'Bearer '+token,'Notion-Version':NV}});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401)throw new Error('التوكن غلط أو منتهي');
+  if(!r.ok)throw new Error(clip(j.message||('Notion '+r.status),90));
+  let title='';
+  try{Object.values(j.properties||{}).forEach(v=>{if(!title&&v.type==='title'&&v.title)title=v.title.map(t=>t.plain_text).join('')})}catch(e){}
+  return {id,title:title||'صفحة بدون عنوان',url:j.url||('https://notion.so/'+id)};
+}
 function connect(){
-  sheet('Notion — HQ لاب',[
-    {name:'token',label:'Integration Token',type:'password',val:tk()},
-    {name:'page',label:'لينك أو ID صفحة HQ لاب',val:pg()}
+  sheet('ربط Notion — HQ لاب',[
+    {name:'token',label:'Integration Token (secret_...)',type:'password',val:tk()},
+    {name:'page',label:'لينك صفحة HQ لاب',val:pg()}
   ],async o=>{
-    const id=pageId(o.page);
-    if(!o.token.trim()||!id)throw new Error('التوكن والـ ID مطلوبين');
-    ls.set('lhNotionToken',o.token.trim());ls.set('lhNotionParent',id);ls.set('lhNotionOn',1);
-    const r=await run();
-    toast(r.sent?('اتصدّر '+r.sent+' عنصر لـ Notion'):'مفيش جديد يتصدّر');
+    const t=o.token.trim(),id=pageId(o.page);
+    if(!t||!id)throw new Error('التوكن واللينك مطلوبين');
+    const info=await verifyPage(t,id);
+    setTimeout(()=>ask('هيتكتب في',('<b>'+esc(info.title)+'</b><br><span style="opacity:.7;font-size:12px;word-break:break-all">'+esc(info.url)+'</span><br><br>مفيش أي حاجة اتكتبت لحد دلوقتي.'),'✅ أيوه، اكتب هنا',async()=>{
+      ls.set('lhNotionToken',t);ls.set('lhNotionParent',info.id);ls.set('lhNotionOn',1);
+      const r=await run();toast(r.sent?('اتصدّر '+r.sent+' عنصر'):'مفيش جديد يتصدّر');
+    }),300);
   });
+}
+function journalToggle(){
+  if(jOn()){ls.set('lhNotionJournal',0);toast('اليوميات مقفولة');gear();return}
+  ask('تصدير اليوميات؟','قفل اليوميات على الجهاز بيقفل الشاشة بس، ومش بيشفّر النص.<br>لو فتحت التصدير، اليوميات هتتكتب في Notion كنص عادي تقدر تقراه من هناك.','✅ عارف، افتحها',async()=>{ls.set('lhNotionJournal',1);toast('اليوميات هتتصدّر المرة الجاية');gear()});
 }
 function setup(){
   const it=[];
@@ -100,6 +125,7 @@ function setup(){
     it.push({t:'✏️ تعديل الربط',f:connect});
     it.push({t:'⏸ إيقاف المزامنة',f:async()=>{ls.set('lhNotionOn',0);toast('Notion اتوقف');gear()}});
   }else it.push({t:'▶️ تشغيل وربط Notion',f:connect});
+  it.push({t:jOn()?'📖 اليوميات: مفتوحة':'📖 اليوميات: مقفولة',f:journalToggle});
   it.push({t:'مسح اللي اتصدّر قبل كده',f:async()=>{if(confirm('هيتصدّر كله تاني من الأول. تكمل؟')){ls.set('lhNotionDone',{});toast('اتمسح')}}});
   menu('Notion — HQ لاب ('+state()+')',it);
 }
@@ -114,5 +140,5 @@ function gear(){
 (function(){const b=$('#gs');if(b)b.onclick=gear})();
 addEventListener('online',()=>{if(on()&&tk())run().catch(()=>{})});
 if(S&&on()&&tk())setTimeout(()=>run().catch(()=>{}),4000);
-window.NOTION={run,setup,state,connect};
+window.NOTION={run,setup,state,connect,verifyPage};
 })();
