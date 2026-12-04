@@ -681,6 +681,23 @@ const CCSS=`
   #w3sess .tcol{justify-self:end;max-width:520px}
 }
 @media (min-width:1000px) and (orientation:landscape){#w3sess .body{gap:64px}#w3sess .tcol{max-width:600px}}
+
+/* ==== v43: the simple version. warm field, paper card, clear type, obvious buttons ==== */
+#w3sess{background:linear-gradient(180deg,#0F0A09 0%,#170E0C 46%,#201311 100%)}
+#w3sess .topglass,#w3sess .endbar{background:#140D0B;border:1px solid #2a1c19;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#w3sess .tcol{background:#F7F1E9;border:1px solid rgba(0,0,0,.05);color:#1E1512;box-shadow:0 18px 44px rgba(0,0,0,.42)}
+#w3sess .txt{font-family:'Alexandria',sans-serif;font-weight:300;color:#1E1512;font-size:21px;line-height:2.05}
+#w3sess[data-len="m"] .txt{font-size:19px;line-height:2}
+#w3sess[data-len="l"] .txt{font-size:17px;line-height:1.95}
+#w3sess[data-len="xl"] .txt{font-size:16px;line-height:1.9}
+#w3sess .hint{color:rgba(30,21,18,.45)}
+#w3sess .ring .in b{color:var(--sun)}
+#w3sess .ring .in span{color:var(--mist)}
+#w3sess .endbar .back,#w3sess .endbar .next{height:44px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--snow);font-size:13px}
+#w3sess .endbar .fin{height:44px;border-radius:16px;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);color:#fff;font-size:13.5px;font-weight:700}
+@media (min-width:700px) and (orientation:portrait){#w3sess .txt{font-size:22px;line-height:2.1}#w3sess[data-len="m"] .txt{font-size:20px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess .txt{font-size:19px;line-height:1.95}#w3sess[data-len="m"] .txt{font-size:17.5px}}
+@media (min-width:1000px) and (orientation:landscape){#w3sess .txt{font-size:23px;line-height:2.1}#w3sess[data-len="m"] .txt{font-size:20px}#w3sess .endbar .back,#w3sess .endbar .next,#w3sess .endbar .fin{height:48px;font-size:14px}}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
