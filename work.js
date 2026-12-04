@@ -1,4 +1,4 @@
-/* الشغل — six doors, one page each. Door: العملاء */
+/* الشغل v2 — ستة أبواب، صفحة لكل باب، ولوحة النهارده جنبها على الكمبيوتر وفوقها على الآيباد */
 (()=>{
   const SEC=document.getElementById('work'), GRID=document.getElementById('wgrid');
   if(!SEC||!GRID) return;
@@ -38,9 +38,29 @@
     }catch(e){}
   }
 
+  // لوحة النهارده: مهام الشغل المفتوحة، بيانات حقيقية
+  const wrap=document.createElement('div'); wrap.className='wwrap';
+  GRID.parentNode.insertBefore(wrap,GRID); wrap.appendChild(GRID);
+  const p=document.createElement('div'); p.className='wpanel'; p.id='wpanel';
+  p.innerHTML='<h4>النهارده في الشغل</h4><div id="wpitems"><div class="wempty">…</div></div>';
+  wrap.insertBefore(p,GRID);
+  async function paintPanel(){
+    const el=p.querySelector('#wpitems'); if(!el) return;
+    let r=[];
+    try{ r=await sel('tasks','area=eq.work&status=neq.archived&select=title,status,due_date,position&order=position.asc,created_at.desc&limit=40'); }catch(e){}
+    const op=r.filter(t=>t.status!=='done').slice(0,4);
+    const td=today();
+    el.innerHTML=op.length?op.map(t=>'<div class="it'+(t.due_date&&t.due_date<=td?' hot':'')+'"><i></i><div>'+esc(t.title)+(t.due_date?'<span class="mt">'+esc(t.due_date)+'</span>':'')+'</div></div>').join(''):'<div class="wempty">مفيش حاجة مفتوحة في الشغل.</div>';
+  }
+  paintPanel();
+  if(typeof window.refreshAll==='function'){const orf=window.refreshAll;window.refreshAll=function(){orf();paintPanel()}}
+
   GRID.querySelectorAll('.wcard').forEach(c=>c.onclick=()=>{
     const d=c.dataset.door;
     if(d==='clients'){clients();return;}
+    if(d==='money'){go('money');return;}
+    if(d==='content'){go('content');return;}
+    if(d==='learn'){go('learn');return;}
     toast('الباب ده بيتوصل في الخطوة الجاية');
   });
 
