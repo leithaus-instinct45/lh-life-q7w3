@@ -274,7 +274,7 @@ function capOpen(){
   const bt=document.getElementById('capsave');if(bt)bt.disabled=true;
   try{
    if(type==='task'){await ins('tasks',{title:t,area:'life'});toast('بقت مهمة');if(window.paintToday)window.paintToday();if(window.dTasks)dTasks()}
-   else if(type==='note'){await ins('notes',{title:'',body:t,tags:[],pinned:false,updated_at:new Date().toISOString()});toast('اتحفظت في الملاحظات');if(window.notesReload)window.notesReload()}
+   else if(type==='note'){await ins('notes',{title:'',body:t,updated_at:new Date().toISOString()});toast('اتحفظت في الملاحظات');if(window.notesReload)window.notesReload()}
    else if(type==='habit'){const pos=(typeof HB!=='undefined'&&HB)?HB.length:0;await ins('habits',{name:t,kind:'check',target:1,active:true,archived:false,position:pos});toast('بقت عادة');if(window.hLoad)hLoad()}
    else if(type==='money'){const amt=numOf(t);const lab=t.replace(/[\u0660-\u0669\d.,\u066B\u066C]+/g,'').trim()||t;await ins('money_entries',{kind:'expense',amount:amt,label:lab,entry_date:new Date().toISOString().slice(0,10)});toast(amt?('اتسجل مصروف '+amt):'اتسجل مصروف من غير مبلغ')}
    else{await ins('inbox',{body:t});toast('اتحفظ في الـ Inbox')}
