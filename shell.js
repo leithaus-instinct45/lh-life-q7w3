@@ -84,6 +84,15 @@ html[data-theme=light] .wpanel{border-color:#eadfd6}
 html[data-theme=light] .cchip{border-color:#eadfd6}
 html[data-theme=light] .cap{background:#FAF4EE;color:#1a1210;border-color:#eadfd6}
 html[data-theme=light] .cap input{background:#fff;border-color:#e2d3c8;color:#1a1210}
+
+/* six destinations: rail keeps 116px, items spread down the full height */
+@media (min-width:700px){
+ nav{justify-content:space-evenly!important;gap:0!important;padding-top:calc(env(safe-area-inset-top) + 14px)!important;padding-bottom:14px!important}
+ nav button{padding:8px 0!important;flex:none!important}
+}
+nav button{font-size:9.5px;letter-spacing:0}
+nav svg{width:21px;height:21px}
+nav{padding-inline:4px}
 `;
 function css(){if(document.getElementById('v44css'))return;const s=document.createElement('style');s.id='v44css';s.textContent=CSS;document.head.appendChild(s)}
 
@@ -98,10 +107,6 @@ else{hb.insertAdjacentHTML('beforeend','<div class="sec"><h2>العادات</h2>
  $('#hba').onclick=()=>sheet('عادة جديدة',CFG.habits.fields({}),async o=>{CFG.habits.clean(o);o.position=HB.length;await ins('habits',o);hLoad()})}
 // اليوميات
 mk('journal','<div class="hero"><small>اليوميات</small><h1>يومية الليلة</h1><p>قيد البناء: الخطوة ٤ بعد التقويم والتذكيرات</p></div><div class="card"><b>جاهزة قريبا</b><span>بطاقة اليوم وأسئلة لماذا والصور. لم تُبنَ بعد.</span></div>');
-// المهام والعادات (صفحة بطاقتين)
-mk('th','<div class="hero"><small>المهام والعادات</small><h1>المهام والعادات</h1><p>يومك فيه حاجتين: اللي لازم تعمله، واللي بتحافظ عليه.</p></div><div class="cardgrid">'
- +dcard('tasks','المهام','كل المهام في قائمة واحدة')
- +dcard('habits','العادات','أي عادة تحافظ على السلسلة')+'</div>');
 
 // المزيد: انقل الفلوس والملاحظات والخروج لصفحاتهم، وبعدها ابني شبكة البطاقات
 const more=$('#more');
@@ -126,15 +131,15 @@ more.innerHTML='<div class="hero"><small>المزيد</small><h1>المزيد</h
  +'<a class="dlink" href="https://leithaus-instinct45.github.io/ld-x7q4k9/" target="_blank" rel="noopener">Leithaus Daily ‹</a>';
 
 /* ---- nav ---- */
-const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',th:SV.tasks,journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-const N=[['daily','اليوم'],['th','المهام والعادات'],['journal','اليوميات'],['more','المزيد']];
+const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',tasks:SV.tasks,habits:SV.habits,worship:SV.worship,journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['worship','العبادات'],['journal','اليوميات'],['more','المزيد']];
 $('nav').innerHTML=N.map(n=>`<button data-s="${n[0]}" type="button"><svg viewBox="0 0 24 24">${IC[n[0]]}</svg>${n[1]}</button>`).join('');
 const scr=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad();if(id==='inbox')paintInbox()};
 $$('nav button').forEach(b=>b.onclick=()=>scr(b.dataset.s));
 $$('[data-open]').forEach(b=>b.onclick=()=>scr(b.dataset.open));
 // الشغل: البطاقة تفتح صفحة الشغل
 // (المزيد → الشغل → البطاقات، والشغل فيه شبكة الأبواب)
-const PARENT={tasks:'th',habits:'th',worship:'more',content:'more',learn:'more',money:'more',notes:'more',settings:'more',inbox:'more'};
+const PARENT={content:'more',learn:'more',money:'more',notes:'more',settings:'more',inbox:'more',th:'tasks'};
 if(typeof window.go==='function'){const og=window.go;window.go=function(id){const r=og.apply(this,arguments);const w=PARENT[id]||id;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===w));return r}}
 
 /* ---- capture + Inbox ---- */
@@ -202,6 +207,6 @@ setTimeout(injT,300);setTimeout(injT,1200);
 css();
 
 const start=ls('lhTab');
-const known=['daily','th','journal','more','tasks','habits','worship','content','learn','money','notes','settings','inbox'];
+const known=['daily','tasks','habits','worship','journal','more','content','learn','money','notes','settings','inbox'];
 scr(known.includes(start)?start:'daily');
 })();
