@@ -113,9 +113,11 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .arcin b{display:block;font-size:12px;color:var(--crimson);font-weight:700}
 .arcin em{font-style:normal;font-family:'Noto Naskh Arabic',serif;font-size:14px;color:var(--snow)}
 .hrow{display:flex;justify-content:space-between;gap:2px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
-.hrow .t{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9.5px;color:var(--mist)}
-.hrow .t .naskh{font-size:12px;color:var(--snow);font-weight:600}
+.hrow .t{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--mist);line-height:1.5}
+.hrow .t .naskh{font-size:13px;color:var(--snow);font-weight:600}
+.hrow .t i{width:4px;height:4px;border-radius:999px;background:transparent;display:block;margin-bottom:1px}
 .hrow .t.next,.hrow .t.next .naskh{color:var(--crimson)}
+.hrow .t.next i{background:var(--crimson)}
 .steps{display:flex;gap:6px;margin-top:10px}
 .stp{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:8px 6px;font-size:10.5px;color:var(--mist);background:transparent;font-family:inherit}
 .stp.on{border-color:var(--crimson);color:var(--snow)}
@@ -241,7 +243,7 @@ function heroHTML(){const d=new Date(),a=arcPct();
   +'<div class="arcw"><svg width="220" height="92" viewBox="0 0 220 92"><path d="M 32 84 A 78 78 0 0 1 188 84" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>'
   +'<path id="harc" d="M 32 84 A 78 78 0 0 1 188 84" fill="none" stroke="var(--flame)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+((1-a.pct)*100).toFixed(1)+'"/></svg>'
   +'<div class="arcin"><b>'+a.n.p.n+'</b><em id="hcd">باقي '+a.n.txt+'</em></div></div>'
-  +'<div class="hrow">'+P.map(p=>'<div class="t'+(p.id===a.n.p.id?' next':'')+'"><span>'+p.n+'</span><span class="naskh">'+p.t+'</span></div>').join('')+'</div></div>'}
+  +'<div class="hrow">'+P.map(p=>'<div class="t'+(p.id===a.n.p.id?' next':'')+'"><i></i><span>'+p.n+'</span><span class="naskh">'+p.t+'</span></div>').join('')+'</div></div>'}
 function tickHero(){const c=document.getElementById('hclock');if(!c)return;
  c.textContent=clockText(new Date());
  const a=arcPct(),cd=document.getElementById('hcd'),ar=document.getElementById('harc');
