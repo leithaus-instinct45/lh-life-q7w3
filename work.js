@@ -1,0 +1,48 @@
+/* الشغل — six doors, one page each. Door: العملاء */
+(()=>{
+  const SEC=document.getElementById('work'), GRID=document.getElementById('wgrid');
+  if(!SEC||!GRID) return;
+  const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const host=document.createElement('div'); host.id='wdoor'; host.hidden=true; SEC.appendChild(host);
+
+  const showGrid=()=>{host.hidden=true;host.innerHTML='';GRID.hidden=false};
+  const showDoor=html=>{GRID.hidden=true;host.innerHTML=html;host.hidden=false;
+    const b=host.querySelector('.wback'); if(b) b.onclick=showGrid;};
+
+  async function clients(){
+    showDoor('<button class="wback" type="button">‹ الشغل</button>'
+      +'<div class="wgh"><div class="wgt">العملاء</div><div class="wgs" id="wcs">…</div></div>'
+      +'<div id="wcl"></div><button class="waddrow" type="button" id="wadd">+ عميل جديد</button>');
+    const r=await sel('clients','select=*&order=created_at.desc');
+    const act=r.filter(c=>c.status==='active').length;
+    host.querySelector('#wcs').textContent=r.length?AR(act)+' شغال · '+AR(r.length)+' الكل':'مفيش عملاء لسه';
+    host.querySelector('#wcl').innerHTML=r.length?r.map(c=>
+      '<button class="wrow" type="button" data-c="'+c.id+'"><span class="wr-main"><b>'+esc(c.name)+'</b>'
+      +'<span class="chip">'+esc(c.stage||'—')+'</span><span class="wr-sub">'+esc(c.notes||c.status||'')+'</span></span>'
+      +'<span class="wr-meta">›</span></button>').join(''):'<div class="wempty">مفيش عملاء لسه.</div>';
+    host.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+      const c=r.find(x=>x.id===b.dataset.c);
+      sheet('تعديل '+c.name,[{name:'stage',label:'المرحلة',type:'select',opts:['D1','D2','D3','D4','D5'].map(x=>[x,x]),val:c.stage},{name:'notes',label:'ملاحظات',val:c.notes}],
+        async o=>{await upd('clients',c.id,o);clients();paintCard()});
+    });
+    host.querySelector('#wadd').onclick=()=>sheet('عميل جديد',[{name:'name',label:'الاسم',req:1},{name:'stage',label:'المرحلة',type:'select',opts:['D1','D2','D3','D4','D5'].map(x=>[x,x])},{name:'notes',label:'ملاحظات'}],
+      async o=>{await ins('clients',o);clients();paintCard()});
+  }
+
+  async function paintCard(){
+    const el=GRID.querySelector('[data-door="clients"] .wcl'); if(!el) return;
+    try{
+      const r=await sel('clients','select=name,stage,status&order=created_at.desc');
+      const act=r.filter(c=>c.status==='active');
+      el.textContent=r.length?(AR(act.length)+' شغال · '+(act[0]?act[0].name+' '+act[0].stage:'')+' · '+AR(r.length)+' الكل').trim():'مفيش عملاء لسه';
+    }catch(e){}
+  }
+
+  GRID.querySelectorAll('.wcard').forEach(c=>c.onclick=()=>{
+    const d=c.dataset.door;
+    if(d==='clients'){clients();return;}
+    toast('الباب ده بيتوصل في الخطوة الجاية');
+  });
+
+  paintCard();
+})();
