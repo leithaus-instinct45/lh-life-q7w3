@@ -333,7 +333,7 @@ function w3Sheet(k){
     +'<button type="button" class="w3chip '+(row.in_mosque?'on':'')+'" data-x="m" style="flex:1;height:44px;padding:0 12px;font-size:13.5px">🕌 مسجد</button>'
     +'</div>'
     +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنن</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+sun.map(function(s){return '<button type="button" class="w3chip '+((pvPl(s[0])&&pvPl(s[0]).prayed)?'on':'')+'" data-x="'+s[0]+'" style="height:36px;padding:0 14px;font-size:12px">'+s[1]+'</button>'}).join('')+'</div>':'');
-  const ov=panel('صلاة '+((PR.find(function(p){return p[0]===k})||['',k])[1]),html);
+  const ov=panel('صلاة '+prayName(k),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
     const x=b.dataset.x;
     if(x==='p')wTog(k);else if(x==='m')wTog(k,true);else wTog(x);
@@ -746,6 +746,20 @@ const CCSS=`
 @media (min-width:700px) and (orientation:portrait){#w3sess .txt{font-size:22px;line-height:2.15}#w3sess[data-len="m"] .txt{font-size:20px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess .txt{font-size:19px;line-height:2.1}#w3sess[data-len="m"] .txt{font-size:17.5px}}
 @media (min-width:1000px) and (orientation:landscape){#w3sess .txt{font-size:23px;line-height:2.15}#w3sess[data-len="m"] .txt{font-size:20px}}
+
+/* ==== v48: scrollbars, clean card edges ==== */
+#w3sess[data-len] .body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:start;gap:16px;padding:10px 0 14px;overflow:hidden}
+#w3sess .tcol{justify-self:stretch;align-self:start;flex:none;height:auto;max-height:100%}
+#w3sess .ring{justify-self:center;align-self:center;margin:0}
+@media (min-width:700px) and (orientation:portrait){#w3sess[data-len] .body{padding:2vh 0;gap:20px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess[data-len] .body{padding:14px 0;gap:20px}}
+
+#w3sess .tcol{scroll-padding-bottom:10px}
+#w3sess .txt{padding-bottom:4px}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:#0A0A0A}
+*::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
+*{scrollbar-width:thin;scrollbar-color:#2a1c19 #0A0A0A}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
@@ -825,6 +839,7 @@ function paint(){
 }
 
 /* ---- prayer node sheet ---- */
+function prayName(k){var a=PR.find(function(p){return p[0]===k});if(a)return a[1];var b=(typeof EXTRA!=='undefined'?EXTRA:[]).find(function(p){return p[0]===k});return b?b[1]:k}
 function setPrayed(k,mosque){
   const cur=pvPl(k)||{};
   if(!cur.prayed)wTog(k);
@@ -842,7 +857,7 @@ function w3Sheet(k){
     +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنة صليتها؟</div><div style="display:flex;gap:8px;margin-top:8px">'
       +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+String(sun[0][1]).split('·')[0].trim()+' صليتها</button>'
       +'<button type="button" class="w3chip" data-x="no" style="flex:1;height:38px;font-size:12.5px">لا</button></div>':'');
-  const ov=panel('صلاة '+((PR.find(function(p){return p[0]===k})||['',k])[1]),html);
+  const ov=panel('صلاة '+prayName(k),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
     const x=b.dataset.x;
     if(x==='home'){setPrayed(k,false);ov.remove();paint()}
@@ -869,7 +884,7 @@ function w3Session(g){
   ov.addEventListener('touchmove',function(e){const t=e.touches[0];if(Math.abs(t.clientY-_sy)>10||Math.abs(t.clientX-_sx)>10)_moved=true},{passive:true});
   ov.addEventListener('mousedown',function(e){_sy=e.clientY;_sx=e.clientX;_moved=false});
   ov.addEventListener('mousemove',function(e){if(e.buttons&&(Math.abs(e.clientY-_sy)>10||Math.abs(e.clientX-_sx)>10))_moved=true});
-  function close(){ov.remove();paint()}
+  function close(){ov.remove();paint();try{window.dispatchEvent(new Event('resize'))}catch(e){}}
   function segs(){let h='';items.forEach(function(it,i){const ok=pvAk(it[0])>=it[2];h+='<i class="'+(ok?'f':(i===idx?'on':''))+'"></i>'});return h}
   function render(){
     if(idx>=items.length)return done();
@@ -883,7 +898,7 @@ function w3Session(g){
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
       +'<span class="clk">'+clk+'</span></div>'
       +'<div class="bar">'+segs()+'</div></div>'
-      +'<div class="body"><div class="tcol"><div class="txt">'+esc(noTofu(it[1]))+'</div><div class="hint" id="w3hint">اضغط في أي مكان للتسبيح</div></div>'
+      +'<div class="body"><div class="tcol"><div class="txt">'+esc(it[1])+'</div><div class="hint" id="w3hint">اضغط في أي مكان للتسبيح</div></div>'
       +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FD361B"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="#2a1c19" stroke-width="6"></circle>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
