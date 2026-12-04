@@ -143,3 +143,78 @@ paint();
 setInterval(()=>{paintStrip();navSync()},30000);
 setTimeout(()=>{paintStrip();navSync()},1500);
 })();
+
+/* ---- v52 home ---- */
+function arNum(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}
+function hm2m(s){if(!s)return null;var a=String(s).split(':');return (+a[0])*60+(+a[1]||0)}
+function dHome(){
+ var d=document.getElementById('daily'); if(!d) return;
+ var footEl=document.getElementById('dfoot'); var footHTML=footEl?footEl.innerHTML:'';
+ var now=new Date(); var nowM=now.getHours()*60+now.getMinutes();
+ var hh=now.getHours()%12; if(hh===0)hh=12;
+ var clock=arNum(hh)+':'+arNum(String(now.getMinutes()).padStart(2,'0'))+(now.getHours()<12?' ص':' م');
+ var dateTxt=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+ var p=typeof prayer==='function'?prayer():null;
+ var cd=''; if(p&&p.mins!=null){cd='فاضل '+leftTxt(p.mins).replace('باقي ','')+' على '+(p.name||'');}
+ var T=null; try{T=ls('lhPT'+today())}catch(e){T=null}
+ var PR=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+ var f=hm2m(T&&T.Fajr), mg=hm2m(T&&T.Maghrib);
+ var line='';
+ if(f!=null&&mg!=null&&mg>f){
+  var pct=function(m){var x=(m-f)/(mg-f)*100;return Math.max(0,Math.min(100,x))};
+  var dots=PR.map(function(x){var m=hm2m(T[x[0]]);if(m==null)return '';
+    var left=pct(m);var done=m<=nowM;
+    return '<div class="dlp'+(done?' done':'')+'" style="left:'+left.toFixed(1)+'%"><i></i><b>'+x[1]+'</b><span dir="ltr">'+String(T[x[0]]).slice(0,5)+'</span></div>'}).join('');
+  var cur=pct(nowM);
+  line='<div class="dline"><div class="dltrack"><i class="dlfill" style="width:'+cur.toFixed(1)+'%"></i></div><i class="dlnow" style="left:'+cur.toFixed(1)+'%"></i>'+dots+'</div>';
+ }
+ var leftTasks=0; try{leftTasks=(typeof OPEN!=='undefined'?OPEN.filter(open).length:0)}catch(e){}
+ var hn=null; try{hn=habitsN()}catch(e){}
+ var leftH=hn?(hn.t-hn.d):0;
+ var counts='<div class="dcounts"><div><b>'+arNum(leftTasks)+'</b><span>مهمة فاضلة</span></div><div><b>'+arNum(leftH)+'</b><span>عادة فاضلة</span></div></div>';
+ var arr=[]; try{arr=OPEN.filter(open)}catch(e){arr=[]}
+ arr.sort(function(a,b){var ao=isOver(a)?0:1,bo=isOver(b)?0:1;return ao-bo});
+ var tasks=arr.slice(0,3).map(function(t){
+   return '<div class="dtsk" data-tid="'+t.id+'"><i class="dtchk"></i><div><b>'+esc(t.title)+'</b><span>'+esc(ARe(t.area))+(t.due_time?' · '+fmtT(t.due_time):'')+(isOver(t)?' · متأخرة':'')+'</span></div></div>'
+ }).join('');
+ var doors=[['tasks','المهام','☑'],['habits','العادات','♡'],['worship','العبادات','☾'],['journal','اليوميات','▤'],['work','الشغل','▦'],['notes','الملاحظات','✎']]
+  .map(function(x){return '<button class="ddoor" type="button" data-go="'+x[0]+'"><i>'+x[2]+'</i><b>'+x[1]+'</b></button>'}).join('');
+ d.innerHTML='<div class="dhead"><div><small id="date">'+dateTxt+'</small><h1>صباح الخير يا محمد</h1><b class="dclock" id="dclock">'+clock+'</b>'+(cd?'<span class="dcd">'+cd+'</span>':'')+'</div></div>'
+  +line+counts
+  +'<div class="dsec">مهام النهارده</div><div class="dtasks">'+(tasks||'<div class="dtsk"><div><b>مفيش مهام مفتوحة</b></div></div>')+'</div>'
+  +'<div class="dsec">روح على</div><div class="ddoors">'+doors+'</div>'
+  +'<div id="dfoot">'+footHTML+'</div>';
+ d.querySelectorAll('.dtsk[data-tid]').forEach(function(el){el.onclick=async function(){
+   try{await upd('tasks',el.dataset.tid,{status:'done',done_at:new Date().toISOString()});if(window.paint)paint();if(window.dTasks)dTasks()}catch(x){toast(x.message,1)}}});
+ d.querySelectorAll('.ddoor[data-go]').forEach(function(b){b.onclick=function(){if(window.scr)scr(b.dataset.go);else go(b.dataset.go)}});
+}
+try{var _pNX=paintNX;paintNX=function(t){_pNX(t);setTimeout(dHome,30)};var _paint=window.paint;if(_paint){window.paint=function(){var r=_paint.apply(this,arguments);setTimeout(dHome,30);return r}}}catch(e){}
+var __hcss='<style>'
+ +'#daily .dcd{display:inline-block;margin-top:7px;font-size:12px;color:#8a7a6d}'
+ +'#daily .dline{position:relative;margin:16px 6px 30px;height:56px}'
+ +'#daily .dltrack{position:absolute;top:18px;left:0;right:0;height:5px;border-radius:99px;background:#efe3d6}'
+ +'#daily .dlfill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FE9003,#FD361B)}'
+ +'#daily .dlnow{position:absolute;top:12px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:#fff;border:3px solid #FD361B;box-shadow:0 2px 8px rgba(253,54,27,.35)}'
+ +'#daily .dlp{position:absolute;top:26px;transform:translateX(-50%);text-align:center;width:56px}'
+ +'#daily .dlp i{display:block;width:9px;height:9px;border-radius:50%;background:#d9c9be;margin:-14px auto 6px}'
+ +'#daily .dlp.done i{background:#FD361B}'
+ +'#daily .dlp b{display:block;font-size:10.5px;font-weight:600;color:#3a2a26}'
+ +'#daily .dlp span{display:block;font-size:9.5px;color:#9a8b80}'
+ +'#daily .dcounts{display:flex;gap:10px;margin:0 0 14px}'
+ +'#daily .dcounts div{flex:1;background:var(--card);border:1px solid #241a17;border-radius:16px;padding:12px 14px;display:flex;align-items:baseline;gap:8px}'
+ +'#daily .dcounts b{font-size:20px;font-weight:700}'
+ +'#daily .dcounts span{font-size:11.5px;color:#8a7a6d}'
+ +'#daily .dsec{font-size:12px;font-weight:600;color:#8a7a6d;margin:14px 2px 8px}'
+ +'#daily .dtasks{display:flex;flex-direction:column;gap:8px}'
+ +'#daily .dtsk{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid #241a17;border-radius:15px;padding:11px 14px;cursor:pointer}'
+ +'#daily .dtchk{width:19px;height:19px;border-radius:50%;border:1.6px solid #d9c9be;flex:none}'
+ +'#daily .dtsk b{display:block;font-size:13.5px;font-weight:600;line-height:1.45}'
+ +'#daily .dtsk span{display:block;font-size:11px;color:#8a7a6d;margin-top:2px}'
+ +'#daily .ddoors{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}'
+ +'#daily .ddoor{background:var(--card);border:1px solid #241a17;border-radius:15px;padding:13px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;cursor:pointer;color:inherit}'
+ +'#daily .ddoor i{font-style:normal;font-size:17px;color:#FE7A2B}'
+ +'#daily .ddoor b{font-size:11.5px;font-weight:600}'
+ +'@media (min-width:700px){#daily .ddoors{grid-template-columns:repeat(6,1fr)}}'
+ +'</style>';
+try{document.head.insertAdjacentHTML('beforeend',__hcss)}catch(e){}
+setTimeout(dHome,300);
