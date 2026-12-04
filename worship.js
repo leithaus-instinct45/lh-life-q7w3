@@ -390,6 +390,14 @@ const CCSS=`
 #worship.w3 .w3big .go{flex:1;height:44px;border-radius:999px;border:0;background:var(--w3-red);color:#fff;font-family:inherit;font-size:15px;font-weight:600}
 #worship.w3 .w3big .cnt{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-family:inherit;font-size:11.5px}
 #worship.w3 .w3big .tm{position:absolute;top:12px;right:14px;font-size:11.5px;color:var(--w3-mut)}
+#w3sess .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative;z-index:2}
+#w3sess .mid .big{font-size:33px;font-family:'Alexandria',sans-serif;font-weight:700;line-height:1.4}
+#w3sess .mid .sub{font-size:12.5px;color:var(--w3-mut)}
+#w3sess .mid .pts{margin-top:10px;font-size:13px;padding:7px 18px;border-radius:999px;background:rgba(253,54,27,.13);border:1px solid rgba(253,54,27,.32);color:#FFD9B0}
+#w3sess .glow{position:absolute;left:0;right:0;bottom:0;height:240px;background:radial-gradient(58% 100% at 50% 100%,rgba(253,54,27,.28),rgba(254,144,3,.10) 46%,transparent 74%);pointer-events:none}
+#w3sess .foot{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2;padding-bottom:2px}
+#w3sess .nx{font-size:11.5px;color:var(--w3-mut);text-align:center}
+#w3sess #w3ok{width:100%;height:46px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-fg);font-family:inherit;font-size:14px}
 @media (min-width:700px){
   #worship.w3 .w3chain{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
   #worship.w3 .w3big{grid-column:2;grid-row:1 / span 5}
