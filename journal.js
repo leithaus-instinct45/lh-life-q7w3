@@ -132,7 +132,8 @@ async function editorScreen(){
  const pPct=Math.round(pDone/PRS.length*100),hPct=hlist.length?Math.round(hDone/hlist.length*100):0;
  const left=pMiss.length+hMiss.length+(ath.wake?0:1)+(ath.sleep?0:1);
  const doneN=pDone+hDone+(ath.wake?1:0)+(ath.sleep?1:0);
- const heroSub=left===0?'خلصت النهاردة، سجّل يومك':(doneN===0?'لسه مفيش حاجة متسجلة النهاردة':'فاضل عليك '+(left===1?'حاجة واحدة':AR(left)+' حاجات'));
+ const totalN=PRS.length+hlist.length+2;
+ const heroSub=left===0?'خلصت النهاردة، سجّل يومك':(doneN===0?'لسه مفيش حاجة متسجلة النهاردة':'خلصت '+AR(doneN)+' من '+AR(totalN)+' · فاضل '+AR(left));
  const missTxt=(arr,n)=>arr.length?('<b>'+arr.slice(0,n).map(esc).join('، ')+'</b>'+(arr.length>n?' و'+AR(arr.length-n)+' كمان':'')):'';
  const athChip=(k,lab)=>ath[k]?('<s>'+lab+'</s> ✓'):('<span class="chip sm" data-a="'+k+'">'+lab+'</span>');
  const cells=[...Array(7)].map((_,i)=>{const d=iso(new Date(new Date(day+'T12:00').getTime()-(6-i)*864e5));
