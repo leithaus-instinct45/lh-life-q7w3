@@ -64,6 +64,23 @@ rb.onclick=()=>{const b=[...document.querySelectorAll('button')].find(x=>/إعد
 rs.appendChild(rb);
 document.addEventListener('click',e=>{const s2=e.target.closest('[data-soon]');if(s2){e.preventDefault();e.stopPropagation();toast('القسم ده هيتعمل بعد كده');return true}},true);
 
+
+// Quiet page-level theme toggle, synced with the الإعدادات segmented control via lhTheme
+const TCSS=`<style>
+.ttoggle{position:absolute;top:14px;inset-inline-end:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;font-family:inherit;z-index:3;-webkit-tap-highlight-color:transparent}
+html[data-theme=light] .ttoggle{border-color:#efe3d4;background:rgba(255,253,250,.9);color:#2a1c19}
+.ttoggle:active{transform:scale(.94)}
+</style>`;
+document.head.insertAdjacentHTML('beforeend',TCSS);
+const curT=()=>{const t=ls('lhTheme')||'auto';if(t==='light'||t==='dark')return t;return (window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'};
+const setT=t=>{try{ls('lhTheme',t)}catch(e){}document.documentElement.setAttribute('data-theme',t);try{if(typeof applyTheme==='function')applyTheme()}catch(e){}};
+const paintT=()=>{const d=curT()==='dark';document.querySelectorAll('.ttoggle').forEach(b=>{b.textContent=d?'☀️':'🌙';b.title=d?'وضع النهار':'وضع الليل';b.setAttribute('aria-label',b.title)})};
+const flipT=()=>{setT(curT()==='dark'?'light':'dark');paintT()};
+const injT=()=>{document.querySelectorAll('.hero,.jhero').forEach(h=>{if(h.querySelector('.ttoggle'))return;if(getComputedStyle(h).position==='static')h.style.position='relative';const b=document.createElement('button');b.className='ttoggle';b.type='button';b.onclick=ev=>{ev.stopPropagation();flipT()};h.appendChild(b)});paintT()};
+['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(injT,120),true));
+if(typeof window.go==='function'){const og=window.go;window.go=function(){const r=og.apply(this,arguments);setTimeout(injT,80);return r}}
+setTimeout(injT,300);setTimeout(injT,1200);
+
 const start=ls('lhTab');
 go(N.some(n=>n[0]===start)||['more','worship','content','learn'].includes(start)?start:'daily');
 })();
