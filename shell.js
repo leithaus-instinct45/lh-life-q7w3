@@ -48,6 +48,7 @@ const RSCSS=`<style>
  .railsec button b{display:block;font-size:13.5px;color:#2a1c19;font-weight:800}
  .railsec button span{display:block;font-size:11px;color:#9c8b78;margin-top:2px;line-height:1.5}
  .railsec button.soon{opacity:.55;cursor:default}
+ .railsec button#railset{margin-top:10px;background:#fff;border-color:#e6d7c6}
 }
 </style>`;
 document.head.insertAdjacentHTML('beforeend',RSCSS);
@@ -57,6 +58,10 @@ rs.innerHTML='<b>الأقسام</b>'+RS.map(r=>r[3]
  ?`<button class="soon" data-soon="${r[0]}"><b>${r[1]}</b><span>${r[2]} · قريباً</span></button>`
  :`<button data-go="${r[0]}"><b>${r[1]}</b><span>${r[2]}</span></button>`).join('');
 $('nav').appendChild(rs);
+const rb=document.createElement('button');rb.id='railset';
+rb.innerHTML='<b>الإعدادات</b><span>المظهر والحساب والخروج</span>';
+rb.onclick=()=>{const b=[...document.querySelectorAll('button')].find(x=>/إعدادات والمظهر/.test(x.textContent)&&x.id!=='railset');if(b){b.click()}else{go('more')}};
+rs.appendChild(rb);
 document.addEventListener('click',e=>{const s2=e.target.closest('[data-soon]');if(s2){e.preventDefault();e.stopPropagation();toast('القسم ده هيتعمل بعد كده');return true}},true);
 
 const start=ls('lhTab');
