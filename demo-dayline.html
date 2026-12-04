@@ -95,7 +95,17 @@ const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضح
  {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',items:[1,1,33]},
  {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',items:[1,33]}];
 const PRAYER_PTS=4,MASJID_PTS=2,SUNNAH_PTS=1,CAT_PTS=2,IMPACT_PTS=2,IMPACT_CAP=3;
-const MAX=P.length*PRAYER_PTS+P.length*MASJID_PTS+SUN.length*SUNNAH_PTS+CATS.length*CAT_PTS+IMPACT_CAP*IMPACT_PTS;
+const PARTMAX=()=>[P.length*PRAYER_PTS,P.length*MASJID_PTS,SUN.length*SUNNAH_PTS,CATS.length*CAT_PTS,IMPACT_CAP*IMPACT_PTS];
+const MAX=PARTMAX().reduce((a,b)=>a+b,0);
+let NOASSERT=false;
+function assertScore(L){
+ const pm=PARTMAX(), pmSum=pm.reduce((a,b)=>a+b,0);
+ const partsSum=L.prayers+L.masjid+L.sunnah+L.athkar+L.impact;
+ if(Math.abs(partsSum-L.total)>1e-9)return 'الأجزاء '+partsSum+' ≠ الإجمالي '+L.total;
+ if(L.total>pmSum+1e-9)return 'الإجمالي '+L.total+' أكبر من الحد '+pmSum;
+ if(pmSum!==MAX)return 'الحد '+MAX+' ≠ مجموع حدود الأجزاء '+pmSum;
+ return '';
+}
 const KEY='lh_demo_dayline_v3';
 let S=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.p)return r}catch(e){}return{p:{},m:{},c:{},impact:0}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -113,6 +123,8 @@ function score(){
  P.forEach(p=>{if(S.p[p.id]===undefined)L.pending.push(p.n)});
  SUN.forEach(s=>{if(S.m[s[0]]===undefined)L.pending.push(s[1])});
  CATS.forEach(c=>{if(!catDone(c))L.pending.push(c.n)});
+ L.err=NOASSERT?'':assertScore(L);
+ if(L.err)console.error('SCORE ASSERT',L.err,L);
  return L;
 }
 function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}))});return o}
@@ -127,7 +139,7 @@ function nstate(w){if(S.m[w.id]===true)return 'done';const d=new Date(),nm=d.get
 function render(){
  const it=items(),openIdx=it.findIndex(x=>x.k!=='n'&&!x.done),sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
- $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+ISO(NUM(sc.total)+' / '+AR(MAX))+'</em></div>'
+ $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+FRAC(sc.total,MAX)+'</em></div>'
   +'<div><div class="prow2"><span>الصلوات</span><span>'+AR(dp)+' / '+AR(5)+'</span></div><div class="bar"><i style="width:'+(dp/5*100)+'%"></i></div></div>'
   +'<div><div class="prow2"><span>الأذكار</span><span>'+AR(dc)+' / '+AR(CATS.length)+'</span></div><div class="bar"><i style="width:'+(dc/CATS.length*100)+'%"></i></div></div>'
   +'<div class="ledger"><span>صلاة <b>'+NUM(sc.prayers)+'</b></span><span>مسجد <b>'+NUM(sc.masjid)+'</b></span><span>سنن <b>'+NUM(sc.sunnah)+'</b></span><span>أذكار <b>'+NUM(sc.athkar)+'</b></span><span>أثر <b>'+NUM(sc.impact)+'</b></span></div>';
@@ -188,14 +200,22 @@ function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if(IDX+1<c.items.length){IDX++;drawCat();return}
  if(catDone(c)){toast(c.n+' تم ✓');render()}else{toast('كمّل الأذكار');drawCat()}}
 const ISO=v=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+v+'</span>';
+const FRAC=(v,mx)=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block;white-space:nowrap"><b style="font-family:\'Alexandria\'">'+NUM(v)+'</b><span style="color:var(--mist);font-weight:400"> / '+AR(mx)+'</span></span>';
+const warn=e=>'<div style="background:#9C1112;color:#fff;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.7">خطأ حسابي: '+e+'</div>';
 function report(){
  const sc=score();
- const lines=[['الصلوات ('+AR(5)+'×٤)',sc.prayers],['المسجد ('+AR(5)+'×٢)',sc.masjid],['السنن والنوافل ('+AR(SUN.length)+'×١)',sc.sunnah],['الأذكار ('+AR(CATS.length)+'×٢)',sc.athkar],['الأثر ('+AR(IMPACT_CAP)+'×٢ كحد أقصى)',sc.impact]];
+ const pm=PARTMAX();
+ const lines=[['الصلوات',sc.prayers,pm[0],AR(5)+' × '+AR(PRAYER_PTS)],
+  ['المسجد',sc.masjid,pm[1],AR(5)+' × '+AR(MASJID_PTS)],
+  ['السنن والنوافل',sc.sunnah,pm[2],AR(SUN.length)+' × '+AR(SUNNAH_PTS)],
+  ['الأذكار',sc.athkar,pm[3],AR(CATS.length)+' × '+AR(CAT_PTS)],
+  ['الأثر',sc.impact,pm[4],'حد أقصى '+AR(IMPACT_CAP)]];
  const done=sc.pending.length===0;
  $('#line').style.display='none';$('#cat').classList.add('on');
- $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>تقرير اليوم</b><em>'+ISO(NUM(sc.total)+' / '+AR(MAX))+'</em></div>'
-  +'<div class="card">'+lines.map(l=>'<div class="trow"><span>'+l[0]+'</span><b>'+ISO(NUM(l[1]))+'</b></div>').join('')
-  +'<div class="trow"><span>الإجمالي</span><b style="color:var(--sun)">'+ISO(NUM(sc.total)+' / '+AR(MAX))+'</b></div></div>'
+ $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>تقرير اليوم</b><em>'+FRAC(sc.total,MAX)+'</em></div>'
+  +(sc.err?warn(sc.err):'')
+  +'<div class="card">'+lines.map(l=>'<div class="trow"><span>'+l[0]+'<em style="font-style:normal;color:var(--mist);font-size:10px"> '+l[3]+'</em></span><b>'+FRAC(l[1],l[2])+'</b></div>').join('')
+  +'<div class="trow" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span style="font-weight:700">الإجمالي</span><b style="color:var(--sun);font-size:14px">'+FRAC(sc.total,MAX)+'</b></div></div>'
   +'<div class="card"><div class="trow"><span>صلّيت</span><b>'+ISO(AR(P.filter(p=>S.p[p.id]===true).length)+' / '+AR(5))+'</b></div>'
   +'<div class="trow"><span>السنن</span><b>'+ISO(AR(SUN.filter(s=>S.m[s[0]]===true).length)+' / '+AR(SUN.length))+'</b></div>'
   +'<div class="trow"><span>الأذكار</span><b>'+ISO(AR(CATS.filter(c=>catDone(c)).length)+' / '+AR(CATS.length))+'</b></div>'
@@ -208,7 +228,7 @@ function report(){
 function impact(){S.impact=Math.min(IMPACT_CAP+2,(S.impact||0)+1);save();report()}
 function selfTest(){
  const base={p:{},m:{},c:{},impact:0};
- const run=(st)=>{const old=S;S=JSON.parse(JSON.stringify(st));const r=score();S=old;return r};
+ const run=(st)=>{const old=S;S=JSON.parse(JSON.stringify(st));NOASSERT=true;const r=score();NOASSERT=false;S=old;return r};
  const saved=CATS.slice();CATS.push({id:'__t',n:'فئة اختبار',win:'',after:'',items:[1,1,1,1,1,1,1,1]});
  const A=JSON.parse(JSON.stringify(base));A.c.__t={0:1,1:1,2:1};
  const a=run(A);CATS.length=0;saved.forEach(function(x){CATS.push(x)});
@@ -223,11 +243,12 @@ function selfTest(){
  $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>اختبار الحساب</b><em>'+AR(MAX)+' نقطة</em></div>'
   +'<div class="card">'
   +'<div class="trow"><span>١) ٣ من ٨ أذكار في فئة ٢</span><b class="'+(Math.abs(a.athkar-0.75)<1e-9?'ok':'bad')+'">'+NUM(a.athkar)+'</b></div>'
-  +'<div class="trow"><span>٢أ) ٥ صلوات بدون مسجد</span><b class="'+(b1.total===20?'ok':'bad')+'">'+NUM(b1.total)+' / ٥٠</b></div>'
-  +'<div class="trow"><span>٢ب) ٥ صلوات كلها في المسجد</span><b class="'+(b2.total===30?'ok':'bad')+'">'+NUM(b2.total)+' / ٥٠</b></div>'
-  +'<div class="trow"><span>٣) صلاة ٥ + مسجد ٢ + سنن ٦ + أذكار ٣ + أثر ٤</span><b class="'+(c.total===42?'ok':'bad')+'">'+NUM(c.total)+' / ٥٠</b></div>'
+  +'<div class="trow"><span>٢أ) ٥ صلوات بدون مسجد</span><b class="'+(b1.total===20?'ok':'bad')+'">'+NUM(b1.total)+' / '+AR(MAX)+'</b></div>'
+  +'<div class="trow"><span>٢ب) ٥ صلوات كلها في المسجد</span><b class="'+(b2.total===30?'ok':'bad')+'">'+NUM(b2.total)+' / '+AR(MAX)+'</b></div>'
+  +'<div class="trow"><span>٤) الأجزاء = الإجمالي · الحد '+AR(MAX)+'</span><b class="'+(c.err===''&&b2.err===''?'ok':'bad')+'">'+(c.err||'سليم')+'</b></div>'
+  +'<div class="trow"><span>٣) صلاة ٥ + مسجد ٢ + سنن ٦ + أذكار ٣ + أثر ٤</span><b class="'+(c.total===42?'ok':'bad')+'">'+NUM(c.total)+' / '+AR(MAX)+'</b></div>'
   +'</div><div class="card" style="font-size:11px;color:var(--mist);line-height:1.9">'
-  +'الحساب: الصلوات ٥×٤=٢٠ · المسجد ٥×٢=١٠ · السنن ٨×١=٨ · الأذكار ٣×٢=٦ · الأثر ٣×٢=٦ · المجموع ٥٠'
+  +'الحساب: الصلوات ٥×٤=٢٠ · المسجد ٥×٢=١٠ · السنن ٨×١=٨ · الأذكار ٣×٢=٦ · الأثر ٣×٢=٦ · المجموع '+AR(MAX)
   +'<br>حالة ٣: ٢٠ + (٢×٢=٤) + ٦ + ٦ + (٣×٢=٦) = ٤٢</div>'
   +'<div class="btns"><button class="btn gh" onclick="report()">رجوع للتقرير</button></div>';
 }
