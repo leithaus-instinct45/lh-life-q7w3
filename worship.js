@@ -84,7 +84,7 @@ function adhState(g){const arr=(AD&&AD[g])||[];let d=0;arr.forEach(function(i){i
   return {done:arr.length>0&&d===arr.length,d:d,t:arr.length,open:open}}
 
 const CSS=`
-#worship.w3{padding:0 16px 120px;background:radial-gradient(120% 55% at 100% 0%,rgba(255,155,49,.16),transparent 64%),radial-gradient(95% 45% at 0% 0%,rgba(253,54,27,.07),transparent 62%),linear-gradient(180deg,var(--w3-bg),var(--w3-bg))}
+#worship.w3{padding:0 16px 120px;background:radial-gradient(120% 55% at 100% 0%,rgba(255,155,49,.10),transparent 62%),linear-gradient(180deg,var(--w3-bg),var(--w3-bg))}
 @media (min-width:700px){#worship.w3{max-width:560px;margin:0 auto;padding-left:0;padding-right:0}}
 #worship.w3 .w3date{font-size:11px;line-height:1.6;text-align:center;color:var(--w3-mut);margin:2px 0 8px}
 #worship.w3 .w3strip{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:0 0 6px;color:var(--w3-fg)}
@@ -97,8 +97,7 @@ const CSS=`
 #worship.w3 .w3sec h2{margin:0;font-size:12.5px;font-weight:600;color:var(--w3-mut)!important;font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
 #worship.w3 .w3sec .ln{flex:1;height:1px;background:var(--w3-line)}
 #worship.w3 .w3sec .cnt{font-size:11px;color:var(--w3-mut)}
-#worship.w3 .w3plist{position:relative;background:radial-gradient(150% 90% at 100% 0%,rgba(255,155,49,.13),rgba(255,155,49,.03) 45%,transparent 72%);border-radius:20px;padding:4px 10px;margin:0 -10px}
-#worship.w3 .w3pr.next{box-shadow:inset 0 0 0 1px rgba(254,96,23,.18),inset -2px 0 0 0 rgba(254,96,23,.55),0 0 26px rgba(254,96,23,.10)!important}
+#worship.w3 .w3plist{position:relative}
 #worship.w3 .w3pr{position:relative;display:flex;align-items:stretch;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:right;padding:13px 0 13px 4px;border-bottom:1px solid var(--w3-line);border-radius:0}
 #worship.w3 .w3pr .nm{font-size:17px;font-weight:600;align-self:center}
 #worship.w3 .w3pr .tm{align-self:center;margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
