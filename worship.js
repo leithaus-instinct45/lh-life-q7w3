@@ -698,6 +698,19 @@ const CCSS=`
 @media (min-width:700px) and (orientation:portrait){#w3sess .txt{font-size:22px;line-height:2.1}#w3sess[data-len="m"] .txt{font-size:20px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess .txt{font-size:19px;line-height:1.95}#w3sess[data-len="m"] .txt{font-size:17.5px}}
 @media (min-width:1000px) and (orientation:landscape){#w3sess .txt{font-size:23px;line-height:2.1}#w3sess[data-len="m"] .txt{font-size:20px}#w3sess .endbar .back,#w3sess .endbar .next,#w3sess .endbar .fin{height:48px;font-size:14px}}
+
+/* ==== v44: العبادات on the app's own theme, and a row that cannot push the counter ==== */
+#w3sess{background:var(--night)}
+#w3sess .body{grid-template-rows:minmax(0,1fr) auto}
+#w3sess .topglass,#w3sess .endbar,#w3sess .tcol{background:linear-gradient(160deg,#1a100e,#120D0D);border:1px solid rgba(253,54,27,.16);border-radius:20px;box-shadow:0 0 28px rgba(253,54,27,.07),0 8px 22px rgba(10,10,10,.22)}
+#w3sess .tcol{color:var(--snow)}
+#w3sess .txt{color:var(--snow);font-family:'Alexandria',sans-serif;font-weight:400}
+#w3sess .hint{color:var(--mist)}
+#w3sess .ring .in b{color:var(--snow)}
+#w3sess .ring .in span{color:var(--mist)}
+#w3sess .endbar .back,#w3sess .endbar .next{background:transparent;border:1px solid #3a2a26;color:var(--snow)}
+#w3sess .endbar .fin{background:linear-gradient(135deg,#FD361B,#FE9003);border:0;color:#fff}
+@media (min-width:700px) and (orientation:landscape){#w3sess .body{grid-template-columns:minmax(0,1fr) auto}}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
