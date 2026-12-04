@@ -63,13 +63,10 @@ function waterN(){const wn=document.getElementById('wn');return wn?(Number(Strin
 function habitsN(){try{if(typeof HB!=='undefined'&&HB&&HB.length&&typeof hDone==='function'){return {d:HB.filter(h=>hDone(h,dayISO())).length,t:HB.length}}}catch(e){}return null}
 function paintNX(t){
  if(!nx)return;
- if(!t){nx.innerHTML='<div class="nxc"><div class="nxk">اللي بعده</div><b class="nxt">مفيش مهمة مفتوحة</b><span class="nxm"><i class="nxp">دوس + واكتب أي حاجة</i></span></div>';return}
- const pill=(t.due_date?'<i class="nxp acc">'+esc(dlab(t.due_date))+'</i>':'')+'<i class="nxp">'+esc(ARe(t.area))+'</i>'+(isOver(t)?'<i class="nxp acc">متأخرة</i>':'');
- nx.innerHTML='<div class="nxc"><div class="nxk">اللي بعده</div><b class="nxt">'+esc(t.title)+'</b><span class="nxm">'+pill+'</span>'
-  +'<div class="nxa"><button class="nxd" type="button" id="nxdone">خلصتها</button><button class="nxo" type="button" id="nxopen">افتح المهمة</button></div></div>';
- const bd=$('#nxdone');if(bd)bd.onclick=async()=>{try{await upd('tasks',t.id,{status:'done',done_at:new Date().toISOString()});paint();if(window.dTasks)dTasks()}catch(x){toast(x.message,1)}};
- const bo=$('#nxopen');if(bo)bo.onclick=()=>go('tasks');
+ nx.style.display='none';nx.innerHTML='';
 }
+function clockTick(){const e=document.getElementById('dclock');if(!e)return;const d=new Date();let hh=d.getHours()%12;if(hh===0)hh=12;const mm=String(d.getMinutes()).padStart(2,'0');e.textContent=ARn(hh)+':'+ARn(mm)+' '+(d.getHours()<12?'ص':'م')}
+try{clockTick();setInterval(clockTick,20000)}catch(e){}
 function paintStrip(){
  if(!strip)return;
  const p=prayer(),w=waterN(),h=habitsN(),ov=OPEN.filter(isOver).length;
