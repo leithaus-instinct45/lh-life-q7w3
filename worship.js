@@ -7,6 +7,15 @@ const AD={
  masa:[['m1','آية الكرسي',1],['m2','قل هو الله أحد',3],['m3','قل أعوذ برب الفلق',3],['m4','قل أعوذ برب الناس',3],['m5','أمسينا وأمسى الملك لله والحمد لله، لا إله إلا الله وحده لا شريك له',1],['m6','اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير',1],['m7','سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت',1],['m8','بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],['m9','رضيت بالله ربا وبالإسلام دينا وبمحمد صلى الله عليه وسلم نبيا',3],['m10','اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت',3],['m11','سبحان الله وبحمده',100],['m12','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',10],['m13','اللهم صل وسلم على نبينا محمد',10]],
  salah:[['p1','أستغفر الله',3],['p2','اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام',1],['p3','سبحان الله',33],['p4','الحمد لله',33],['p5','الله أكبر',34],['p6','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],['p7','آية الكرسي',1],['p8','قل هو الله أحد والمعوذتين',1]]
 };
+/* verified texts: quran.com uthmani (KFGQPC, Hafs) - do not edit a character */
+const QFULL={"sabah-01":"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nقُلْ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ","sabah-02":"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ","sabah-03":"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَـٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ","nawm-01":"ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ"};
+const NAWMSET=[["nawm-01","ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",1],["nawm-02","بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nقُلْ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ\n\nبِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\n\nبِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَـٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",3],["nawm-03","ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَٱلْمُؤْمِنُونَ ۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَـٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِۦ ۚ وَقَالُوا۟ سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ ٱلْمَصِيرُ ۝ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ",1],["nawm-04","بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",1],["nawm-05","بِاسْمِكَ رَبِّ وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",1],["nawm-06","اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، اللَّهُمَّ آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",1],["nawm-08","اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",1]];
+(function(){
+ const qmap={s1:'nawm-01',s2:'sabah-01',s3:'sabah-02',s4:'sabah-03',m1:'nawm-01',m2:'sabah-01',m3:'sabah-02',m4:'sabah-03'};
+ ['sabah','masa'].forEach(function(g){(AD[g]||[]).forEach(function(it){const k=qmap[it[0]];if(k)it[1]=QFULL[k]})});
+ AD.sleep=NAWMSET;
+})();
+
 let PL={},AK={},CA=[],wtab=null,WT=null;
 const hm=s=>{const [h,m]=String(s).slice(0,5).split(':').map(Number);return h*60+m};
 function wMount(){
@@ -303,7 +312,7 @@ function w3Sheet(k){
   }});
 }
 function w3Adhkar(g){
-  const key=g==='sleep'?'masa':g;
+  const key=(AD&&AD[g])?g:(g==='sleep'?'masa':g);
   const items=(AD&&AD[key])||[];
   const html='<div style="font-size:12px;color:var(--w3-mut);margin-bottom:10px">'+A(items.length)+' ذكر · دوس على الذكر يزيد العدد</div>'
     +items.map(function(i){const c=pvAk(i[0]),ok=c>=i[2];
@@ -423,7 +432,7 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
 #w3sess .bar i.f{background:linear-gradient(270deg,#FFD9B0,#FF9B31)}
 #w3sess .body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:0}
 #w3sess .tcol{display:flex;flex-direction:column;align-items:center;gap:14px}
-#w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-size:28px;line-height:2.2;max-width:620px;font-weight:500}
+#w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-size:28px;line-height:2.2;max-width:620px;font-weight:500;white-space:pre-line}
 #w3sess .hint{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.55);letter-spacing:0}
 #w3sess .ring{margin-top:6px}
 #w3sess .ring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
@@ -434,11 +443,18 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
 #w3sess[data-n="3"] .ring .in b{font-size:50px}
 #w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 2px 2px}
 #w3sess .endrow span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.5)}
-#w3sess.long .body{justify-content:flex-start;gap:14px;padding:8px 0 4px}
-#w3sess.long .txt{font-size:20px;line-height:1.95}
-#w3sess.long .ring{width:170px;height:170px}
-#w3sess.long .ring .in b{font-size:46px}
-#w3sess.long .ring .in span{font-size:11px}
+#w3sess[data-len="m"] .body,#w3sess[data-len="l"] .body,#w3sess[data-len="xl"] .body{justify-content:flex-start;gap:14px;padding:8px 0 6px}
+#w3sess[data-len="m"] .txt{font-size:20px;line-height:1.95}
+#w3sess[data-len="l"] .txt{font-size:17px;line-height:1.9}
+#w3sess[data-len="xl"] .txt{font-size:16px;line-height:1.85}
+#w3sess[data-len="m"] .ring{width:170px;height:170px}
+#w3sess[data-len="l"] .ring{width:140px;height:140px}
+#w3sess[data-len="xl"] .ring{width:124px;height:124px}
+#w3sess[data-len="m"] .ring .in b{font-size:46px}
+#w3sess[data-len="l"] .ring .in b{font-size:38px}
+#w3sess[data-len="xl"] .ring .in b{font-size:32px}
+#w3sess[data-len="m"] .ring .in span,#w3sess[data-len="l"] .ring .in span,#w3sess[data-len="xl"] .ring .in span{font-size:10.5px}
+#w3sess[data-len="l"] .hint,#w3sess[data-len="xl"] .hint{font-size:10.5px}
 #w3sess .endrow b{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12.5px;color:#FFD9B0;font-weight:600}
 @media (min-width:700px) and (orientation:portrait){
   #w3sess .body{justify-content:flex-start;gap:26px;padding:7vh 30px 0}
@@ -447,9 +463,15 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
   #w3sess .ring{width:440px;height:440px}
   #w3sess .ring .in b{font-size:112px}
   #w3sess[data-n="3"] .ring .in b{font-size:84px}
-  #w3sess.long .txt{font-size:24px}
-  #w3sess.long .ring{width:210px;height:210px}
-  #w3sess.long .ring .in b{font-size:56px}
+  #w3sess[data-len="m"] .txt{font-size:24px}
+  #w3sess[data-len="l"] .txt{font-size:21px}
+  #w3sess[data-len="xl"] .txt{font-size:19px}
+  #w3sess[data-len="m"] .ring{width:230px;height:230px}
+  #w3sess[data-len="l"] .ring{width:190px;height:190px}
+  #w3sess[data-len="xl"] .ring{width:170px;height:170px}
+  #w3sess[data-len="m"] .ring .in b{font-size:60px}
+  #w3sess[data-len="l"] .ring .in b{font-size:50px}
+  #w3sess[data-len="xl"] .ring .in b{font-size:44px}
   #w3sess .ring .in span{font-size:14px}
   #w3sess .bar{max-width:620px;margin:16px auto 0;width:100%}
   #worship.w3 .w3chain{max-width:720px}
@@ -462,9 +484,15 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
   #w3sess .ring .in b{font-size:52px}
   #w3sess[data-n="3"] .ring .in b{font-size:40px}
   #w3sess .bar{max-width:720px;margin:14px auto 0;width:100%}
-  #w3sess.long .txt{font-size:20px;max-width:420px}
-  #w3sess.long .ring{width:160px;height:160px}
-  #w3sess.long .ring .in b{font-size:42px}
+  #w3sess[data-len="m"] .txt{font-size:19px;max-width:430px}
+  #w3sess[data-len="l"] .txt{font-size:16px;max-width:430px}
+  #w3sess[data-len="xl"] .txt{font-size:15px;max-width:430px}
+  #w3sess[data-len="m"] .ring{width:150px;height:150px}
+  #w3sess[data-len="l"] .ring{width:130px;height:130px}
+  #w3sess[data-len="xl"] .ring{width:120px;height:120px}
+  #w3sess[data-len="m"] .ring .in b{font-size:40px}
+  #w3sess[data-len="l"] .ring .in b{font-size:34px}
+  #w3sess[data-len="xl"] .ring .in b{font-size:30px}
 }
 @media (min-width:1000px) and (orientation:landscape){
   #w3sess .body{gap:70px}
@@ -605,6 +633,11 @@ function w3Session(g){
   let idx=0;
   for(let i=0;i<items.length;i++){if(pvAk(items[i][0])<items[i][2]){idx=i;break}}
   const ov=document.createElement('div');ov.id='w3sess';document.body.appendChild(ov);
+  let _moved=false,_sy=0,_sx=0;
+  ov.addEventListener('touchstart',function(e){const t=e.touches[0];_sy=t.clientY;_sx=t.clientX;_moved=false},{passive:true});
+  ov.addEventListener('touchmove',function(e){const t=e.touches[0];if(Math.abs(t.clientY-_sy)>10||Math.abs(t.clientX-_sx)>10)_moved=true},{passive:true});
+  ov.addEventListener('mousedown',function(e){_sy=e.clientY;_sx=e.clientX;_moved=false});
+  ov.addEventListener('mousemove',function(e){if(e.buttons&&(Math.abs(e.clientY-_sy)>10||Math.abs(e.clientX-_sx)>10))_moved=true});
   function close(){ov.remove();paint()}
   function segs(){let h='';items.forEach(function(it,i){h+='<i class="'+(i<idx?'f':'')+'"></i>'});return h}
   function render(){
@@ -612,7 +645,7 @@ function w3Session(g){
     const it=items[idx],c=Math.min(pvAk(it[0]),it[2]),left=Math.max(0,it[2]-c);
     const pct=it[2]?c/it[2]:0,R=105,C2=2*Math.PI*R;
     const clk=(function(){const d=new Date();let h=d.getHours()%12;if(!h)h=12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'ص':'م')})();
-    ov.classList.toggle('long',it[1].length>110);
+    const _n=it[1].length;ov.setAttribute('data-len',_n<=110?'s':(_n<=300?'m':(_n<=520?'l':'xl')));
     ov.setAttribute('data-n',String(left).length);
     ov.innerHTML='<div class="top"><button type="button" class="x" id="w3sx">×</button>'
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
@@ -627,6 +660,7 @@ function w3Session(g){
     document.getElementById('w3sx').onclick=function(e){e.stopPropagation();close()};
     ov.onclick=function(e){
       if(e.target.id==='w3sx')return;
+      if(_moved){_moved=false;return}
       try{wInc(it[0],1,it[2])}catch(err){}
       const nc=Math.min(pvAk(it[0])+1,it[2]);
       if(nc>=it[2]){
