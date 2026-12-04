@@ -663,6 +663,14 @@ const CCSS=`
   #w3sess[data-len="xl"] .txt{font-size:15px}
 }
 @media (min-width:1000px) and (orientation:landscape){#w3sess .txt{font-size:31px;line-height:2.05}}
+
+/* ==== v40.1 ring holds its place, finish-card buttons ==== */
+#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:210px;height:210px}
+#w3sess .foot{width:100%}
+#w3sess .foot #w3more{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:var(--snow);font-family:inherit;font-size:14px;font-weight:600;margin-bottom:8px}
+@media (min-width:700px) and (orientation:portrait){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:270px;height:270px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:210px;height:210px}}
+@media (min-width:1000px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:270px;height:270px}}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
