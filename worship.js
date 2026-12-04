@@ -100,7 +100,7 @@ const CSS=`
 #worship.w3 .w3pr .tm{margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #worship.w3 .w3pr .th{position:relative;width:16px;align-self:stretch;flex:none;display:flex;align-items:center;justify-content:center}
 #worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--w3-line2)}
-#worship.w3 .w3pr .th i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--w3-line2)}
+#worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--w3-line2)}
 #worship.w3 .w3pr.past .th i{background:var(--w3-red)}
 #worship.w3 .w3pr.past .th:before{background:var(--w3-red)}
 #worship.w3 .w3pr.first .th:before{top:50%}
@@ -170,8 +170,8 @@ function paint(){
     const cls=['w3pr',done?'done':'',past?'past':'',isNext?'next':'',i===0?'first':'',i===PR.length-1?'last':''].filter(Boolean).join(' ');
     const left=isNext&&nmin!=null?('باقي '+A(Math.max(0,Math.round(nmin-now)))+' د'):'';
     rows+='<button class="'+cls+'" data-p="'+k+'" type="button">'
-      +(isNext?'<span class="tag">الجاي</span>':'')
       +'<span class="nm">'+p[1]+'</span>'
+      +(isNext?'<span class="tag">الجاي</span>':'')
       +(left?'<span class="tm" style="font-size:11.5px">'+left+'</span>':'')
       +'<span class="tm">'+(tm!=null?lt(t[k]):'--')+'</span>'
       +'<span class="th"><i></i></span></button>';
@@ -201,6 +201,7 @@ function paint(){
       +'<div class="meta"><span class="g">'+SUNNAH.grade+'</span><span class="s">'+SUNNAH.src+'<br>'+SUNNAH.note+'</span></div>'
       +'<div class="btns">'+(sdone?'<button class="pri" type="button" disabled style="opacity:.75">تمّت النهارده ✓</button>':'<button class="pri" id="w3sd" type="button">صلّيتها</button>')+'<button class="gh" id="w3so" type="button">خفّف عني</button></div>'
       +'<div class="note">تذكير واحد في اليوم · تقدر تقول «مش النهارده»</div></div>';
+  try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
   root.innerHTML=
      '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
     +'<div class="w3strip"><i></i><b>'+(PR.find(function(p){return p[0]===nk})||['','الصلاة'])[1]+'</b>'
