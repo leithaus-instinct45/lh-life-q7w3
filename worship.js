@@ -410,14 +410,14 @@ const CCSS=`
 #w3sess .bar{display:flex;gap:5px;margin:14px 0 0}
 #w3sess .bar i{flex:1;height:2px;border-radius:2px;background:rgba(246,240,240,.13)}
 #w3sess .bar i.f{background:linear-gradient(270deg,#FE9003,#FD361B)}
-#w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:6px 0}
+#w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;padding:0 0 4px}
 #w3sess .txt{font-size:26px;line-height:2.1;max-width:620px;font-weight:500}
 #w3sess .hint{font-size:11px;color:var(--w3-mut)}
-#w3sess .foot{display:flex;flex-direction:column;align-items:center;gap:2px;padding-bottom:6px}
-#w3sess .ring{position:relative;width:210px;height:210px;display:flex;align-items:center;justify-content:center}
-#w3sess .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#w3sess .foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:2px}
+#w3sess .ring{position:relative;width:196px;height:196px;display:flex;align-items:center;justify-content:center}
+#w3sess .ring svg{position:absolute;inset:0;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(253,54,27,.35))}
 #w3sess .ring .in{display:flex;flex-direction:column;align-items:center;gap:2px}
-#w3sess .ring .in b{font-size:52px;font-weight:700;line-height:1;color:#FFE3C9}
+#w3sess .ring .in b{font-size:58px;font-weight:700;line-height:1;color:#FFE3C9;text-shadow:0 0 18px rgba(255,155,49,.35)}
 #w3sess .ring .in span{font-size:12px;color:var(--w3-mut)}
 #w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:8px}
 #w3sess .endrow span{font-size:11.5px;color:var(--w3-mut)}
@@ -560,16 +560,16 @@ function w3Session(g){
   function render(){
     if(idx>=items.length)return done();
     const it=items[idx],c=Math.min(pvAk(it[0]),it[2]),left=Math.max(0,it[2]-c);
-    const pct=it[2]?c/it[2]:0,R=95,C2=2*Math.PI*R;
+    const pct=it[2]?c/it[2]:0,R=89,C2=2*Math.PI*R;
     const clk=(function(){const d=new Date();let h=d.getHours()%12;if(!h)h=12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'ص':'م')})();
-    ov.innerHTML='<div class="top"><span class="clk">'+clk+'</span>'
+    ov.innerHTML='<div class="top"><button type="button" class="x" id="w3sx">×</button>'
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
-      +'<button type="button" class="x" id="w3sx">×</button></div>'
+      +'<span class="clk">'+clk+'</span></div>'
       +'<div class="bar">'+segs()+'</div>'
       +'<div class="body"><div class="txt">'+esc(it[1])+'</div><div class="hint">اضغط في أي مكان للتسبيح</div></div>'
-      +'<div class="foot"><div class="ring"><svg width="210" height="210"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FE9003"/><stop offset="1" stop-color="#FD361B"/></linearGradient></defs>'
-      +'<circle cx="105" cy="105" r="'+R+'" fill="none" stroke="rgba(254,144,3,.18)" stroke-width="4"></circle>'
-      +'<circle cx="105" cy="105" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
+      +'<div class="foot"><div class="ring"><svg width="196" height="196"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FE9003"/><stop offset="1" stop-color="#FD361B"/></linearGradient></defs>'
+      +'<circle cx="98" cy="98" r="'+R+'" fill="none" stroke="rgba(254,144,3,.18)" stroke-width="6"></circle>'
+      +'<circle cx="98" cy="98" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
       +'<div class="in"><b>'+A(c)+'</b><span>من '+A(it[2])+'</span></div></div>'
       +'<div class="endrow"><span>خلصت '+title.replace('أذكار ','')+'</span><b>التالي اللي بعده ›</b></div></div>';
     document.getElementById('w3sx').onclick=function(e){e.stopPropagation();close()};
