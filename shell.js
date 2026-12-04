@@ -232,7 +232,7 @@ window.navPaint=function(o){o=o||{};
  const setB=(k,v)=>{const el=document.querySelector('nav .nb[data-k="'+k+'"]');if(!el)return;el.textContent=v||'';el.classList.toggle('on',!!v)};
  setB('tasks',o.overdue>0?nbNum(o.overdue):'');
  setB('worship',o.prayer&&o.prayer.time?o.prayer.time:'');
- setB('daily',o.water!=null?nbNum(o.water)+'/'+nbNum(o.waterTarget||8):'');
+ setB('daily','');
  const pl=document.getElementById('plb'),plt=document.getElementById('plt');
  if(pl&&plt){const p=o.prayer;
   if(p&&p.time)plt.textContent='الصلاة الجاية · '+(p.name||'')+' '+p.time+(p.mins!=null?' · '+nbLeft(p.mins):'');
@@ -249,12 +249,12 @@ if(typeof window.go==='function'){const og=window.go;window.go=function(id){cons
 
 /* ---- capture + Inbox ---- */
 function paintCount(){const el=document.getElementById('capc');if(!el)return;
- sel('inbox','handled=eq.false&select=id').then(r=>{el.innerHTML=svg('inbox')+' الـ Inbox · '+AR(r.length)}).catch(()=>{})}
+ sel('inbox','handled=eq.false&select=id').then(r=>{el.innerHTML=svg('inbox')+' الوارد · '+AR(r.length)}).catch(()=>{})}
 function capClose(){const w=document.getElementById('capwrap');if(w)w.remove()}
 function capOpen(){
  if(document.getElementById('capwrap'))return;
  const w=document.createElement('div');w.className='capwrap';w.id='capwrap';
- w.innerHTML='<div class="cap"><h3>إضافة سريعة <span id="capc">'+svg('inbox')+' الـ Inbox</span></h3>'
+ w.innerHTML='<div class="cap"><h3>إضافة سريعة <span id="capc">'+svg('inbox')+' الوارد</span></h3>'
   +'<input id="capin" placeholder="اكتب هنا… وبعدها اختار نوعها" autocomplete="off" enterkeyhint="done">'
   +'<div class="captypes">'
   +'<button class="capt" type="button" data-t="task">مهمة</button>'
@@ -262,9 +262,9 @@ function capOpen(){
   +'<button class="capt" type="button" data-t="habit">عادة</button>'
   +'<button class="capt" type="button" data-t="money">مصروف</button>'
   +'</div>'
-  +'<div class="caprow"><button class="capmic" type="button" id="capmic">'+svg('mic')+' فويس</button><button class="capgo" type="button" id="capsave">حفظ في الـ Inbox</button></div>'
-  +'<button class="capview" type="button" id="capview">شوف الـ Inbox ›</button>'
-  +'<div class="capnote">من غير نوع، بتنزل في الـ Inbox الأول وتتصنّف بعدين.</div></div>';
+  +'<div class="caprow"><button class="capmic" type="button" id="capmic">'+svg('mic')+' فويس</button><button class="capgo" type="button" id="capsave">حفظ في الوارد</button></div>'
+  +'<button class="capview" type="button" id="capview">شوف الوارد ›</button>'
+  +'<div class="capnote">من غير نوع، بتنزل في الوارد الأول وتتصنّف بعدين.</div></div>';
  document.body.appendChild(w);
  w.addEventListener('click',e=>{if(e.target===w)capClose()});
  const inp=document.getElementById('capin');setTimeout(()=>{try{inp.focus()}catch(e){}},60);
@@ -277,7 +277,7 @@ function capOpen(){
    else if(type==='note'){await ins('notes',{title:'',body:t,updated_at:new Date().toISOString()});toast('اتحفظت في الملاحظات');if(window.notesReload)window.notesReload()}
    else if(type==='habit'){const pos=(typeof HB!=='undefined'&&HB)?HB.length:0;await ins('habits',{name:t,kind:'check',target:1,active:true,archived:false,position:pos});toast('بقت عادة');if(window.hLoad)hLoad()}
    else if(type==='money'){const amt=numOf(t);const lab=t.replace(/[\u0660-\u0669\d.,\u066B\u066C]+/g,'').trim()||t;await ins('money_entries',{kind:'expense',amount:amt,label:lab,entry_date:new Date().toISOString().slice(0,10)});toast(amt?('اتسجل مصروف '+amt):'اتسجل مصروف من غير مبلغ')}
-   else{await ins('inbox',{body:t});toast('اتحفظ في الـ Inbox')}
+   else{await ins('inbox',{body:t});toast('اتحفظ في الوارد')}
    capClose();paintCount();
   }catch(e){if(bt)bt.disabled=false;toast(e.message,1)}
  };
@@ -296,11 +296,11 @@ function capOpen(){
  paintCount();
 }
 async function paintInbox(){
- if(!document.getElementById('inbox'))mk('inbox','<div class="hero"><small>الـ Inbox</small><h1>الـ Inbox</h1><p>كل حاجة اتسجلت بسرعة، مستنية تتصنّف.</p></div><div id="ibl"></div>');
+ if(!document.getElementById('inbox'))mk('inbox','<div class="hero"><small>الوارد</small><h1>الوارد</h1><p>كل حاجة اتسجلت بسرعة، مستنية تتصنّف.</p></div><div id="ibl"></div>');
  const el=$('#ibl');if(!el)return;
  let r=[];try{r=await sel('inbox','handled=eq.false&select=*&order=created_at.desc&limit=60')}
- catch(e){el.innerHTML='<div class="card"><span>مش قادر أجيب الـ Inbox دلوقتي.</span></div>';return}
- el.innerHTML=r.length?r.map(x=>'<div class="card"><b>'+esc(x.body)+'</b><span>'+(x.created_at?new Date(x.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long'}):'')+'</span><div class="ibrow"><button class="capgo" type="button" data-t="'+x.id+'">حوّلها لمهمة</button><button class="capmic" type="button" data-x="'+x.id+'">امسح</button></div></div>').join(''):'<div class="card"><span>الـ Inbox فاضي.</span></div>';
+ catch(e){el.innerHTML='<div class="card"><span>مش قادر أجيب الوارد دلوقتي.</span></div>';return}
+ el.innerHTML=r.length?r.map(x=>'<div class="card"><b>'+esc(x.body)+'</b><span>'+(x.created_at?new Date(x.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long'}):'')+'</span><div class="ibrow"><button class="capgo" type="button" data-t="'+x.id+'">حوّلها لمهمة</button><button class="capmic" type="button" data-x="'+x.id+'">امسح</button></div></div>').join(''):'<div class="card"><span>الوارد فاضي.</span></div>';
  $$('#ibl [data-t]').forEach(b=>b.onclick=async()=>{const it=r.find(x=>x.id===b.dataset.t);if(!it)return;
   try{await ins('tasks',{title:it.body,area:'life'});await upd('inbox',it.id,{handled:true});toast('بقت مهمة');paintInbox();paintCount();if(window.dTasks)dTasks();if(window.paintToday)window.paintToday()}catch(e){toast(e.message,1)}});
  $$('#ibl [data-x]').forEach(b=>b.onclick=async()=>{try{await del('inbox',b.dataset.x);paintInbox();paintCount()}catch(e){toast(e.message,1)}});
