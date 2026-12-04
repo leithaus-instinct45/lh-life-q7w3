@@ -194,5 +194,19 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 <script src="home4.js?v=4"></script>
 <script src="theme2.js?v=1"></script>
 <script src="theme3.js?v=1"></script>
+<script id="lh-vh">
+/* iOS Home Screen app: the fixed container can come out shorter than the screen (bar floats above the bottom). Pin it to the real screen height. */
+(function(){try{
+var st=navigator.standalone===true;var q=location.search.indexOf('diag=1')>-1;
+function fix(){var a=document.getElementById('app');if(!a)return;
+ var portrait=screen.height>screen.width&&window.innerWidth<700;
+ var ih=window.innerHeight,sh=screen.height;
+ if(st&&portrait&&sh-ih>8&&sh-ih<140){a.style.bottom='auto';a.style.height=sh+'px'}else if(st&&a.style.height){a.style.height='';a.style.bottom=''}
+ if(q){var d=document.getElementById('lhdiag');if(!d){d=document.createElement('div');d.id='lhdiag';d.style.cssText='position:fixed;top:60px;left:8px;right:8px;z-index:99999;background:#fff;color:#000;font:12px/1.5 monospace;padding:8px;direction:ltr;border-radius:12px;white-space:pre-wrap';document.body.appendChild(d)}
+  var n=document.querySelector('nav'),r=n?n.getBoundingClientRect():{},c=document.createElement('div');c.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom)';document.body.appendChild(c);var ins=c.getBoundingClientRect().height;c.remove();
+  d.textContent='standalone='+st+' innerH='+ih+' screenH='+sh+' innerW='+window.innerWidth+' vv='+(window.visualViewport?Math.round(window.visualViewport.height):'-')+' insetBottom='+ins+' appH='+(a.getBoundingClientRect().height|0)+' navTop='+(r.top|0)+' navBottom='+(r.bottom|0)+' navH='+(r.height|0)}}
+window.addEventListener('load',fix);window.addEventListener('resize',fix);window.addEventListener('orientationchange',function(){setTimeout(fix,300)});setTimeout(fix,400);setTimeout(fix,1500);
+}catch(e){}})();
+</script>
 </body>
 </html>
