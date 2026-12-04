@@ -28,7 +28,7 @@ function wRender(){
  let tot=0,dn=0;
  $('#wprayers').innerHTML=WP.map(([k,n])=>{const f=PL[k]&&PL[k].prayed,m=PL[k]&&PL[k].in_mosque;tot++;if(f)dn++;
   const ch=(SUN[k]||[]).map(([kk,l])=>{tot++;const on=PL[kk]&&PL[kk].prayed;if(on)dn++;return `<button class="chip ${on?'on':''}" data-k="${kk}">${l}</button>`}).join('');
-  return `<div class="card prow ${f?'done':''}"><div class="row"><button class="chk pf" data-k="${k}" aria-label="${n}">✓</button><div style="flex:1"><b>${n} <span class="tag">${esc((WT&&WT[k])||'--')}</span></b></div><button class="chip ${m?'on':''}" data-m="${k}">🕌 مسجد</button></div>${ch?`<div class="chips">${ch}</div>`:''}</div>`}).join('')+
+  return `<div class="card prow ${f?'done':''}"><div class="row"><button class="chk pf" data-k="${k}" aria-label="${n}">✓</button><div style="flex:1"><b>${n} <span class="tag">${esc((WT&&WT[k])?T12(WT[k]):'--')}</span></b></div><button class="chip ${m?'on':''}" data-m="${k}">🕌 مسجد</button></div>${ch?`<div class="chips">${ch}</div>`:''}</div>`}).join('')+
   `<div class="card"><b>نوافل</b><div class="chips">${EXTRA.map(([kk,l])=>{tot++;const on=PL[kk]&&PL[kk].prayed;if(on)dn++;return `<button class="chip ${on?'on':''}" data-k="${kk}">${l}</button>`}).join('')}</div></div>`;
  const pts=WP.reduce((a,[k])=>{const r=PL[k];if(!r||!r.prayed)return a;return a+(r.in_mosque?3:1)},0);
  $('#wscore').textContent=pts+' نقطة · '+dn+' / '+tot;
@@ -54,7 +54,7 @@ async function wTog(k,mosque){const cur=PL[k]||{};const row=mosque?{prayed:true,
 const wSv={};
 function wSet(k,n){AK[k]=Math.max(0,n);wRender();clearTimeout(wSv[k]);wSv[k]=setTimeout(async()=>{try{await db('POST','adhkar_log?on_conflict=user_id,log_date,item',{log_date:today(),item:k,count:AK[k]},{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1)}},500)}
 function wInc(k,d,tg){const n=(AK[k]||0)+d;wSet(k,n);if(d>0&&n===tg&&navigator.vibrate)navigator.vibrate(30)}
-function wTick(){if(!WT||!$('#wcount'))return;const now=new Date(),nm=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;let nx=WP.find(p=>WT[p[0]]&&hm(WT[p[0]])>nm),add=0;if(!nx){nx=WP[0];add=1440}const tgt=hm(WT[nx[0]])+add,sec=Math.max(0,Math.round((tgt-nm)*60)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;$('#wnext').textContent='الجاية: '+nx[1]+(add?' (بكره)':'');$('#wcount').textContent=pad(h)+':'+pad(m)+':'+pad(s);$('#wtm').textContent='الساعة '+WT[nx[0]]+' · القاهرة'}
+function wTick(){if(!WT||!$('#wcount'))return;const now=new Date(),nm=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;let nx=WP.find(p=>WT[p[0]]&&hm(WT[p[0]])>nm),add=0;if(!nx){nx=WP[0];add=1440}const tgt=hm(WT[nx[0]])+add,sec=Math.max(0,Math.round((tgt-nm)*60)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;$('#wnext').textContent='الجاية: '+nx[1]+(add?' (بكره)':'');$('#wcount').textContent=pad(h)+':'+pad(m)+':'+pad(s);$('#wtm').textContent='الساعة '+T12(WT[nx[0]])+' · القاهرة'}
 wMount();setInterval(()=>{if(document.querySelector('#worship.on'))wTick()},1000);
 {const old=refreshAll;refreshAll=function(){old();if(S)wLoad().catch(()=>{})}}
 if(S)wLoad().catch(()=>{});
