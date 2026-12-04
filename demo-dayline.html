@@ -1,0 +1,145 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leithaus · خط اليوم (تجربة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0A0A0A;--ember:#4A0607;--crimson:#9C1112;--flame:#FD361B;--blaze:#FE6017;--sun:#FE9003;--snow:#F6F0F0;--mist:#9b8f8c;--card:rgba(255,255,255,.045);--line:#2a1c19}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--night);color:var(--snow);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+h1,h2,h3,b,strong{font-family:'Alexandria',system-ui,sans-serif;margin:0}
+#app{max-width:430px;margin:0 auto;padding:16px 14px 90px;min-height:100vh}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.hd h1{font-size:20px;font-weight:800}
+.hd small{font-size:11px;color:var(--mist)}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px;display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.prog .top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.prog .top em{font-style:normal;color:var(--sun);font-size:11px}
+.bar{height:3px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:3px;border-radius:999px;background:linear-gradient(90deg,var(--crimson),var(--flame));transition:width .5s cubic-bezier(0.05,0.7,0.1,1.0)}
+.prow{font-size:11px;color:var(--mist);display:flex;justify-content:space-between;margin-bottom:4px}
+.prow span:last-child{color:var(--snow)}
+.line{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:all .35s cubic-bezier(0.05,0.7,0.1,1.0);cursor:pointer}
+.row.done{opacity:.55;background:rgba(255,255,255,.015)}
+.row .ck{width:20px;height:20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.22);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.row.done .ck{background:var(--crimson);border-color:var(--crimson)}
+.row .nm{font-size:13px;font-weight:700}
+.row .tm{font-size:10.5px;color:var(--mist);margin-top:2px}
+.row .st{margin-inline-start:auto;font-size:11px;color:var(--mist)}
+.open{border-radius:22px;padding:15px;background:linear-gradient(160deg,rgba(253,54,27,.14),rgba(254,144,3,.05));border:1px solid rgba(253,54,27,.35);display:flex;flex-direction:column;gap:11px;transition:all .4s cubic-bezier(0.05,0.7,0.1,1.0)}
+.open .t{display:flex;align-items:baseline;gap:9px}
+.open .t b{font-size:19px}
+.open .t span{font-size:12px;color:var(--sun)}
+.open .t em{font-style:normal;margin-inline-start:auto;font-size:11px;color:var(--mist)}
+.chip{display:inline-block;padding:6px 11px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--mist);background:none}
+.chip.on{background:var(--crimson);color:#fff;border-color:transparent}
+.chip.gold{background:rgba(254,144,3,.16);color:var(--sun);border-color:rgba(254,144,3,.3)}
+.btns{display:flex;gap:8px}
+.btn{flex:1;text-align:center;padding:11px;border-radius:14px;border:0;font:inherit;font-size:12.5px;font-weight:700;background:var(--crimson);color:#fff;cursor:pointer}
+.btn.gh{background:none;border:1px solid var(--line);color:var(--mist);font-weight:400}
+.page{display:none;flex-direction:column;gap:10px}
+.page.on{display:flex}
+.back{display:flex;align-items:center;gap:9px;cursor:pointer}
+.back i{font-style:normal;font-size:17px;color:var(--mist)}
+.back b{font-size:15px}
+.back em{font-style:normal;margin-inline-start:auto;font-size:11px;color:var(--sun)}
+.dots{display:flex;gap:4px}
+.dots i{flex:1;height:3px;border-radius:999px;background:rgba(255,255,255,.1)}
+.dots i.on{background:var(--flame)}
+.dcard{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;min-height:430px}
+.dtext{font-size:16px;line-height:1.9;text-align:center}
+.dsrc{font-size:10.5px;color:var(--mist)}
+.ring{position:relative;width:200px;height:200px;cursor:pointer;user-select:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:46px;color:var(--flame);font-family:'Alexandria'}
+.ring .mid span{font-size:11px;color:var(--mist)}
+.hint{font-size:11px;color:var(--mist)}
+.hint.g{color:var(--sun)}
+.toast{position:fixed;inset-inline:0;bottom:24px;margin:0 auto;width:max-content;max-width:90%;background:#141010;border:1px solid var(--line);color:var(--snow);font-size:12px;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .3s;z-index:50}
+.toast.on{opacity:1}
+</style></head><body>
+<div id="app">
+ <div class="hd"><h1>العبادات</h1><small>الجمعة، ٤ ديسمبر · تجربة</small></div>
+ <div class="prog" id="prog"></div>
+ <div id="line" class="line"></div>
+ <div id="cat" class="page"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=s=>document.querySelector(s);
+const P=[{id:'fajr',n:'الفجر',t:'٥:٠٤ ص'},{id:'dhuhr',n:'الضهر',t:'١١:٤٥ ص'},{id:'asr',n:'العصر',t:'٢:٣٦ م'},{id:'maghrib',n:'المغرب',t:'٤:٥٥ م'},{id:'isha',n:'العشاء',t:'٦:١٧ م'}];
+const CATS=[
+ {id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'fajr',items:[{c:1},{c:1},{c:33,target:1},{c:1}]},
+ {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'asr',items:[{c:1},{c:1},{c:33,target:1}]},
+ {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'isha',items:[{c:1},{c:33,target:1}]}
+];
+const KEY='lh_demo_dayline_v1';
+let S=load();
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.p)return r}catch(e){}return{p:{},c:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function catDone(c){const st=S.c[c.id]||{};return c.items.every((it,i)=>(st[i]||0)>=(it.target||it.c))}
+function catProg(c){const st=S.c[c.id]||{};return c.items.filter((it,i)=>(st[i]||0)>=(it.target||it.c)).length}
+function items(){const out=[];
+ P.forEach(p=>{out.push({k:'p',id:p.id,n:p.n,t:p.t,done:!!S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>out.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),prog:catProg(c),tot:c.items.length}))});
+ return out}
+function pct(){const dn=items().filter(x=>x.done).length;return Math.round(dn/items().length*100)}
+function render(){
+ const it=items();const openIdx=it.findIndex(x=>!x.done);
+ const doneP=it.filter(x=>x.k==='p'&&x.done).length, doneC=it.filter(x=>x.k==='c'&&x.done).length;
+ $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+AR(pct())+'٪</em></div>'
+  +'<div><div class="prow"><span>الصلوات</span><span>'+AR(doneP)+' / '+AR(5)+'</span></div><div class="bar"><i style="width:'+(doneP/5*100)+'%"></i></div></div>'
+  +'<div><div class="prow"><span>الأذكار</span><span>'+AR(doneC)+' / '+AR(CATS.length)+'</span></div><div class="bar"><i style="width:'+(doneC/CATS.length*100)+'%"></i></div></div>';
+ $('#line').innerHTML=it.map((x,i)=>{
+  if(i===openIdx){
+   if(x.k==='p')return '<div class="open"><div class="t"><b>'+x.n+'</b><span>'+x.t+'</span><em>الجاية</em></div>'
+     +'<div><span class="chip gold">مسجد</span> <span class="chip">أذكار بعد الصلاة</span></div>'
+     +'<div class="btns"><button class="btn" onclick="tapP(\''+x.id+'\')">صلّيت ✓</button><button class="btn gh" onclick="toast(\'بعدين\')">بعدين</button></div></div>';
+   return '<div class="open"><div class="t"><b>'+x.c.n+'</b><span>'+x.t+'</span><em>'+AR(x.prog)+' من '+AR(x.tot)+'</em></div>'
+     +'<div class="hint">افتح الذكر وعدّ واحد واحد</div>'
+     +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'بعدين\')">بعدين</button></div></div>';
+  }
+  const st=x.k==='c'?(x.done?'تم ✓':AR(x.prog)+' من '+AR(x.tot)):'';
+  return '<div class="row '+(x.done?'done':'')+'" onclick="'+(x.k==='c'?'openCat(\''+x.c.id+'\')':'tapP(\''+x.id+'\')')+'">'
+   +'<div class="ck">'+(x.done?'✓':'')+'</div><div><div class="nm">'+x.n+'</div><div class="tm">'+x.t+'</div></div>'
+   +'<div class="st">'+st+'</div></div>'}).join('');
+ $('#cat').classList.remove('on');$('#line').style.display='flex';
+}
+function tapP(id){S.p[id]=!S.p[id];save();render();toast(S.p[id]?'تمت ✓':'اتشالت')}
+let CUR=null,IDX=0;
+function openCat(id){CUR=CATS.find(c=>c.id===id);S.c[id]=S.c[id]||{};IDX=0;while(IDX<CUR.items.length&&(S.c[id][IDX]||0)>=(CUR.items[IDX].target||CUR.items[IDX].c))IDX++;if(IDX>=CUR.items.length)IDX=0;drawCat()}
+function drawCat(){
+ const c=CUR,st=S.c[c.id]||{},it=c.items[IDX],tgt=it.target||it.c,cur=st[IDX]||0;
+ $('#line').style.display='none';$('#cat').classList.add('on');
+ const off=540-540*Math.min(1,cur/tgt);
+ $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>'+c.n+'</b><em>'+AR(IDX+1)+' من '+AR(c.items.length)+'</em></div>'
+  +'<div class="dots">'+c.items.map((x,i)=>'<i class="'+(i<=IDX?'on':'')+'"></i>').join('')+'</div>'
+  +'<div class="dcard"><div class="dtext">نص الذكر يظهر هنا</div><div class="dsrc">المصدر يظهر هنا</div>'
+  +'<div class="ring" id="ring"><svg width="200" height="200" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C1112"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
+  +'<circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>'
+  +'<circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="'+off+'"/></svg>'
+  +'<div class="mid"><b id="cnt">'+AR(cur)+'</b><span>من '+AR(tgt)+'</span></div></div>'
+  +'<div class="hint">دوس في أي مكان تسبّح</div>'
+  +(cur>=tgt?'<div class="hint g">تم الذكر — اسحب لللي بعده</div>':'')
+  +'</div>'
+  +'<div class="btns"><button class="btn" onclick="nextDhikr()">'+(cur>=tgt?'اللي بعده':'خلصت الذكر')+'</button><button class="btn gh" onclick="render()">رجوع</button></div>';
+ const ring=$('#ring');ring.onclick=()=>{
+  const s=S.c[c.id];s[IDX]=Math.min(tgt,(s[IDX]||0)+1);save();
+  const cc=s[IDX];$('#cnt').textContent=AR(cc);
+  $('#arc').setAttribute('stroke-dashoffset',String(540-540*Math.min(1,cc/tgt)));
+  if(cc>=tgt){toast('تم الذكر');drawCat()}
+ };
+}
+function nextDhikr(){
+ const c=CUR,st=S.c[c.id]||{},it=c.items[IDX],tgt=it.target||it.c;
+ if((st[IDX]||0)<tgt){st[IDX]=tgt;save()}
+ if(IDX+1<c.items.length){IDX++;drawCat();return}
+ if(catDone(c)){toast(c.n+' تم ✓');render()}else{toast('كمّل الأذكار');drawCat()}
+}
+let TT=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1600)}
+window.tapP=tapP;window.openCat=openCat;window.nextDhikr=nextDhikr;window.render=render;window.toast=toast;
+render();
+</script></body></html>
