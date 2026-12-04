@@ -29,6 +29,7 @@ html[data-theme=light] .hm{background:#e3d5ca!important}
 @media (min-width:700px){#sdoors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
 #sdoors button{font:inherit;font-size:14px;font-weight:600;color:var(--snow);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 10px;cursor:pointer}
 html[data-theme=light] #sdoors button{background:#fff}}
+.fab{display:none!important}
 #daily #dcp{display:none}
 #daily #strip{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px}
 #sunarc{margin:2px 0 10px;padding:6px 4px 2px}
@@ -198,7 +199,7 @@ function paintDoors(){
   d.querySelectorAll('button').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 }
 
-function all(){try{const tl=$1('#tall');if(tl&&tl.textContent.trim()!=='كل المهام ›')tl.textContent='كل المهام ›'}catch(e){}try{fixIcons()}catch(e){}try{arHabits()}catch(e){}try{paintDoors()}catch(e){}try{paintArc()}catch(e){}try{paintAlert()}catch(e){}}
+function all(){try{const tl=$1('#tall');if(tl&&tl.textContent.trim()!=='كل المهام')tl.textContent='كل المهام'}catch(e){}try{fixIcons()}catch(e){}try{arHabits()}catch(e){}try{paintDoors()}catch(e){}try{paintArc()}catch(e){}try{paintAlert()}catch(e){}}
 all();
 [600,1800,4000].forEach(ms=>setTimeout(all,ms));
 setInterval(function(){try{paintArc()}catch(e){}try{arHabits()}catch(e){}alertTick()},20000);
