@@ -421,7 +421,7 @@ function prayerSheet(id){SK=['p',id];paintPrayer();}
 function paintPrayer(){const id=SK[1],p=P.find(x=>x.id===id),sun=SUN.filter(s=>s[2]===id);
  openSheet('<div class="shd"><b>'+p.n+'</b><span class="tag tagtime">'+p.t+'</span></div>'+cdLine()
   +stepStrip(p,false)
-  +'<button class="srow" style="margin-top:10px" onclick="openPost(\''+id+'\')"><span>أذكار بعد الصلاة</span><em class="tag" style="font-style:normal">'+(postDone(id)?'تم ✓':'افتح ‹')+'</em></button>'
+  +'<button class="srow" style="margin-top:10px" onclick="openPost(\''+id+'\')"><span>أذكار بعد الصلاة</span><em class="tag" style="font-style:normal">'+(postDone(id)?'تم ✓':'لسه')+'</em></button>'
   +'<button class="btn" style="width:100%;margin-top:10px" onclick="closeSheet()">حفظ</button>');}
 function openPost(pid){const m={Fajr:'pFajr',Dhuhr:'pDhuhr',Asr:'pAsr',Maghrib:'pMaghrib',Isha:'pIsha'};
  const set=POST.find(x=>x.id===m[pid]);if(!set)return;
