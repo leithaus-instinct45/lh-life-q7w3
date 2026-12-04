@@ -61,3 +61,33 @@ return 'lhtok3';
   }
   run();setInterval(run,60000);document.addEventListener('visibilitychange',run);
 }catch(e){}})();
+
+/* dates + latin clock digits */
+(function(){try{
+  var HCAL='islamic-umalqura';
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function toLatin(s){return String(s).replace(/[٠-٩]/g,function(c){return String(AR.indexOf(c))})}
+  function hijri(){
+    try{var d=new Date();
+      var p=new Intl.DateTimeFormat('ar-EG-u-ca-'+HCAL,{day:'numeric',month:'long',year:'numeric'}).formatToParts(d);
+      var o={};p.forEach(function(x){o[x.type]=x.value});
+      return (o.day||'')+' '+(o.month||'')+' '+(o.year||'')}
+    catch(e){return ''}
+  }
+  function paintDate(){
+    var e=document.getElementById('date');if(!e)return;
+    var g=e.getAttribute('data-g');
+    if(!g){g=e.textContent.trim();if(!g)return;e.setAttribute('data-g',g)}
+    var h=hijri(),want=h?(g+' · '+h):g;
+    if(e.textContent.trim()!==want)e.textContent=want;
+  }
+  function latinClock(){
+    var c=document.getElementById('dclock');
+    if(c){var t=toLatin(c.textContent);if(t!==c.textContent)c.textContent=t}
+    var p=document.getElementById('plt');
+    if(p){var s=p.textContent;var n=s.replace(/([٠-٩]{1,2}):([٠-٩]{2})/g,function(m,a,b){return toLatin(a)+':'+toLatin(b)});if(n!==s)p.textContent=n}
+  }
+  function run(){try{paintDate();latinClock()}catch(e){}}
+  run();setInterval(run,2000);
+  document.addEventListener('visibilitychange',run);
+}catch(e){}})();
