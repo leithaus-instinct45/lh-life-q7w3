@@ -53,7 +53,7 @@ function dlab(s){if(!s)return '';const t=dayISO();if(s===t)return 'النهار�
 let OPEN=[];
 const isOver=t=>t.due_date&&t.due_date<dayISO();
 function prayer(){const pr=document.getElementById('pr');const e=pr?pr.querySelector('.nx'):null;if(!e)return null;
- const s=e.querySelector('span'),b=e.querySelector('b');const name=s?s.textContent.trim():'',time=b?b.textContent.trim():'';
+ const s=e.querySelector('span'),b=e.querySelector('b');const name=s?s.textContent.trim():'',time=b?(b.dataset.t||b.textContent.trim()):'';
  const arTime=/^\d{1,2}:\d{2}/.test(time)?T12(time):time.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
  if(!/^\d{1,2}:\d{2}$/.test(time))return {name:name||'الصلاة',time:'',mins:null};
  const p=time.split(':').map(Number);const now=new Date();let df=p[0]*60+p[1]-(now.getHours()*60+now.getMinutes());if(df<0)df+=1440;
