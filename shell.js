@@ -22,6 +22,11 @@ const CSS=`
 .dcard b{font-size:14px;font-weight:600;line-height:1.5}
 .dcard .dcs{color:var(--mist);font-size:11.5px;margin-top:5px;line-height:1.6}
 .dcard:active{transform:scale(.985)}
+.captypes{display:flex;gap:7px;margin-top:10px}
+.capt{flex:1;min-width:0;border:1px solid #3a2a26;background:#1d1512;color:#d9c9be;border-radius:11px;padding:9px 4px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.capt:active{transform:scale(.97);border-color:rgba(253,54,27,.5);color:#FE7A2B}
+html[data-theme=light] .capt{background:#fff;border-color:#e2d3c8;color:#4a3a34}
+
 .dlink{display:block;margin-top:14px;color:var(--mist);font-size:12px;text-decoration:none;padding:10px 2px}
 @media (min-width:700px){#th .cardgrid{grid-template-columns:1fr 1fr}#more .cardgrid{grid-template-columns:1fr 1fr}}
 @media (min-width:1000px){#more .cardgrid{grid-template-columns:repeat(4,1fr)}}
@@ -115,7 +120,7 @@ const cardNt=$('#nt').closest('.card'),h2Nt=cardNt.previousElementSibling,loEl=$
 const money=mk('money','<div class="hero"><small>الشغل</small><h1>الفلوس</h1><p>دخل ومصاريف الشهر، والمستحق.</p></div>');
 money.append(secMoney,msEl,mlEl);
 const notes=mk('notes','<div class="hero"><small>الملاحظات</small><h1>أفكارك</h1><p>كل اللي بتكتبه بيتحفظ في حسابك.</p></div>');
-notes.append(h2Nt,cardNt);
+const oldN=document.createElement('div');oldN.hidden=true;oldN.append(h2Nt,cardNt);notes.append(oldN);
 const setg=mk('settings','<div class="hero"><small>الإعدادات</small><h1>الإعدادات</h1><p>المظهر والحساب.</p></div><h2>المظهر</h2><div class="seg" id="tseg"></div>');
 (function(){const box=setg.querySelector('#tseg');
  [['auto','تلقائي'],['light','نهار'],['dark','ليل']].forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;
@@ -202,26 +207,40 @@ function capOpen(){
  if(document.getElementById('capwrap'))return;
  const w=document.createElement('div');w.className='capwrap';w.id='capwrap';
  w.innerHTML='<div class="cap"><h3>إضافة سريعة <span id="capc">'+svg('inbox')+' الـ Inbox</span></h3>'
-  +'<input id="capin" placeholder="اكتب حاجة… أو دوس المايك واتكلم" autocomplete="off" enterkeyhint="done">'
+  +'<input id="capin" placeholder="اكتب هنا… وبعدها اختار نوعها" autocomplete="off" enterkeyhint="done">'
+  +'<div class="captypes">'
+  +'<button class="capt" type="button" data-t="task">مهمة</button>'
+  +'<button class="capt" type="button" data-t="note">ملاحظة</button>'
+  +'<button class="capt" type="button" data-t="habit">عادة</button>'
+  +'<button class="capt" type="button" data-t="money">مصروف</button>'
+  +'</div>'
   +'<div class="caprow"><button class="capmic" type="button" id="capmic">'+svg('mic')+' فويس</button><button class="capgo" type="button" id="capsave">حفظ في الـ Inbox</button></div>'
   +'<button class="capview" type="button" id="capview">شوف الـ Inbox ›</button>'
-  +'<div class="capnote">أي حاجة بتنزل في الـ Inbox الأول، وتتصنّف بعدين: مهمة، ملاحظة، أو عميل. مفيش اختيار صفحة قبل التسجيل.</div></div>';
+  +'<div class="capnote">من غير نوع، بتنزل في الـ Inbox الأول وتتصنّف بعدين.</div></div>';
  document.body.appendChild(w);
  w.addEventListener('click',e=>{if(e.target===w)capClose()});
  const inp=document.getElementById('capin');setTimeout(()=>{try{inp.focus()}catch(e){}},60);
- const save=async()=>{
+ const numOf=t=>{const s=String(t).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[\u066B,\u066C]/g,'.');const m=s.match(/\d+(?:\.\d+)?/);return m?Number(m[0]):0};
+ const saveTo=async type=>{
   const t=inp.value.trim();if(!t){inp.focus();return}
-  const b=document.getElementById('capsave');b.disabled=true;const old=b.textContent;b.textContent='بيتحفظ…';
-  try{await ins('inbox',{body:t});capClose();toast('اتحفظ في الـ Inbox');paintCount()}
-  catch(e){b.disabled=false;b.textContent=old;toast(e.message,1)}
+  const bt=document.getElementById('capsave');if(bt)bt.disabled=true;
+  try{
+   if(type==='task'){await ins('tasks',{title:t,area:'life'});toast('بقت مهمة');if(window.paintToday)window.paintToday();if(window.dTasks)dTasks()}
+   else if(type==='note'){await ins('notes',{title:'',body:t,tags:[],pinned:false,updated_at:new Date().toISOString()});toast('اتحفظت في الملاحظات');if(window.notesReload)window.notesReload()}
+   else if(type==='habit'){const pos=(typeof HB!=='undefined'&&HB)?HB.length:0;await ins('habits',{name:t,kind:'check',target:1,active:true,archived:false,position:pos});toast('بقت عادة');if(window.hLoad)hLoad()}
+   else if(type==='money'){const amt=numOf(t);const lab=t.replace(/[\u0660-\u0669\d.,\u066B\u066C]+/g,'').trim()||t;await ins('money_entries',{kind:'expense',amount:amt,label:lab,entry_date:new Date().toISOString().slice(0,10)});toast(amt?('اتسجل مصروف '+amt):'اتسجل مصروف من غير مبلغ')}
+   else{await ins('inbox',{body:t});toast('اتحفظ في الـ Inbox')}
+   capClose();paintCount();
+  }catch(e){if(bt)bt.disabled=false;toast(e.message,1)}
  };
- document.getElementById('capsave').onclick=save;
- inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
+ $$('#capwrap .capt').forEach(b=>b.onclick=()=>saveTo(b.dataset.t));
+ document.getElementById('capsave').onclick=()=>saveTo('inbox');
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveTo('inbox')}});
  document.getElementById('capview').onclick=()=>{capClose();scr('inbox')};
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const mic=document.getElementById('capmic');
  if(SR){let base='';const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=false;
-  r.onresult=ev=>{let s='';for(let i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;inp.value=(base+' '+s).trim()};
+  r.onresult=ev=>{let s2='';for(let i=0;i<ev.results.length;i++)s2+=ev.results[i][0].transcript;inp.value=(base+' '+s2).trim()};
   r.onerror=()=>{mic.classList.remove('rec');toast('المايك مش راضي يسمع',1)};
   r.onend=()=>mic.classList.remove('rec');
   mic.onclick=()=>{if(mic.classList.contains('rec')){try{r.stop()}catch(e){}return}base=inp.value;try{r.start();mic.classList.add('rec')}catch(e){toast('المايك مش متاح',1)}};
