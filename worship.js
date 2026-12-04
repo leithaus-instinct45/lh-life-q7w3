@@ -27,8 +27,13 @@ function wMount(){
  $('#wdate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  $('#wac').onclick=()=>sheet('ذكر مخصص',[{name:'title',label:'النص',req:1},{name:'target',label:'العدد',type:'number',val:1}],async o=>{o.target=Math.max(1,Number(o.target)||1);o.list='custom';await ins('custom_adhkar',o);wtab='custom';await wLoad()});
 }
+let _wTries=0;
 async function wLoad(){
- const [t,pl,ak,ca]=await Promise.all([times(),sel('prayer_log','log_date=eq.'+today()+'&select=*'),sel('adhkar_log','log_date=eq.'+today()+'&select=*'),sel('custom_adhkar','select=*&order=position.asc,created_at.asc')]);
+ let rows;
+ try{rows=await Promise.all([times(),sel('prayer_log','log_date=eq.'+today()+'&select=*'),sel('adhkar_log','log_date=eq.'+today()+'&select=*'),sel('custom_adhkar','select=*&order=position.asc,created_at.asc')])}
+ catch(e){ if(_wTries<8){_wTries++;setTimeout(wLoad,2500);return} rows=[null,[],[],[]] }
+ _wTries=0;
+ const [t,pl,ak,ca]=rows;
  WT=t;PL={};pl.forEach(r=>PL[r.prayer]=r);AK={};ak.forEach(r=>AK[r.item]=r.count);CA=ca;
  if(!wtab){const h=new Date().getHours();wtab=h<12?'sabah':h<18?'salah':'masa'}
  wRender();wTick();
