@@ -204,7 +204,7 @@ function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if(IDX+1<c.items.length){IDX++;drawCat();return}
  if(catDone(c)){toast(c.n+' تم ✓');render()}else{toast('كمّل الأذكار');drawCat()}}
 const ISO1=v=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+v+'</span>';
-const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px;font-family:'IBM Plex Sans Arabic',sans-serif">من</span>'+b+'</span>';
+const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px">من</span>'+b+'</span>';
 const ISO=v=>{const q=String(v).split(' / ');return q.length===2?PAIR(ISO1(q[0]),ISO1(q[1])):ISO1(v)};
 const FRAC=(v,mx)=>PAIR('<b class="naskh" style="font-size:14px;font-weight:600">'+NUM(v)+'</b>','<span class="naskh" style="color:var(--mist);font-weight:400;font-size:13px">'+AR(mx)+'</span>');
 const warn=e=>'<div style="background:#9C1112;color:#fff;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.7">خطأ حسابي: '+e+'</div>';
