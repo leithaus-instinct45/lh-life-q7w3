@@ -11,11 +11,21 @@
   const showDoor=html=>{GRID.hidden=true;host.innerHTML=html;host.hidden=false;
     const b=host.querySelector('.wback'); if(b) b.onclick=showGrid;};
 
+  /* one clients source for the card and the door page; an empty answer before the session is attached is retried, never painted as "no clients" */
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const hasSess=()=>{try{return !!JSON.parse(localStorage.lhSess).access}catch(e){return false}};
+  let CL=null;
+  async function loadClients(){
+    for(let i=0;i<20&&!hasSess();i++)await sleep(400);
+    let r=await sel('clients','select=*&order=created_at.desc');
+    if(!r.length){await sleep(1500);r=await sel('clients','select=*&order=created_at.desc')}
+    CL=r;return r;
+  }
   async function clients(){
     showDoor('<button class="wback" type="button">‹ الشغل</button>'
       +'<div class="whero"><small>الشغل</small><h1>العملاء</h1><p id="wcstat">…</p></div>'
       +'<div id="wcl"></div><button class="waddrow" type="button" id="wadd">+ عميل جديد</button>');
-    const r=await sel('clients','select=*&order=created_at.desc');
+    let r;try{r=await loadClients()}catch(e){host.querySelector('#wcstat').textContent='مش قادر أحمّل العملاء';return}
     const act=r.filter(c=>c.status==='active').length;
     host.querySelector("#wcstat").textContent=AR(act)+' شغال · '+AR(r.length)+' الكل';
     host.querySelector('#wcl').innerHTML=r.length?r.map(c=>
@@ -33,11 +43,12 @@
 
   async function paintCard(){
     const el=GRID.querySelector('[data-door="clients"] .wcl'); if(!el) return;
+    if(!CL)el.textContent='…';
     try{
-      const r=await sel('clients','select=name,stage,status&order=created_at.desc');
+      const r=await loadClients();
       const act=r.filter(c=>c.status==='active');
       el.textContent=r.length?(AR(act.length)+' شغال · '+(act[0]?act[0].name+' '+act[0].stage:'')+' · '+AR(r.length)+' الكل').trim():'مفيش عملاء لسه';
-    }catch(e){}
+    }catch(e){if(!CL)el.textContent='…';setTimeout(paintCard,3000)}
   }
 
   // لوحة النهارده: مهام الشغل المفتوحة، بيانات حقيقية
@@ -55,7 +66,7 @@
     el.innerHTML=op.length?op.map(t=>'<div class="it'+(t.due_date&&t.due_date<=td?' hot':'')+'"><i></i><div>'+esc(t.title)+(t.due_date?'<span class="mt">'+esc(t.due_date)+'</span>':'')+'</div></div>').join(''):'<div class="wempty">مفيش حاجة مفتوحة في الشغل.</div>';
   }
   paintPanel();
-  if(typeof window.refreshAll==='function'){const orf=window.refreshAll;window.refreshAll=function(){orf();paintPanel()}}
+  if(typeof window.refreshAll==='function'){const orf=window.refreshAll;window.refreshAll=function(){orf();paintPanel();paintCard()}}
 
   GRID.querySelectorAll('.wcard').forEach(c=>c.onclick=()=>{
     const d=c.dataset.door;
@@ -63,8 +74,8 @@
     if(d==='money'){go('money');return;}
     if(d==='content'){go('content');return;}
     if(d==='learn'){go('learn');return;}
-    toast('الباب ده بيتوصل في الخطوة الجاية');
-    try{const t=document.getElementById('toast');if(t){t.classList.add('wbottom');clearTimeout(soonT);soonT=setTimeout(function(){t.classList.remove('wbottom')},2700)}}catch(e){}
+    const sp=[].filter.call(c.children,x=>x.tagName==='SPAN'),sub=sp[sp.length-1];
+    if(sub){if(!sub.dataset.o)sub.dataset.o=sub.textContent;sub.textContent='بيتوصل في الخطوة الجاية';clearTimeout(sub._t);sub._t=setTimeout(function(){sub.textContent=sub.dataset.o},2200)}
   });
 
   paintCard();
