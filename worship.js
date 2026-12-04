@@ -732,6 +732,20 @@ const CCSS=`
   #w3sess .tcol{max-width:620px}
   #w3sess .topglass,#w3sess .endbar{max-width:620px}
 }
+
+/* ==== v47: quran-capable font, more leading, card hugs, counter fixed ==== */
+#w3sess .body{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:18px;padding:12px 0 18px}
+#w3sess .tcol{flex:0 1 auto;height:auto;max-height:100%;min-height:0;overflow-y:auto;width:100%;padding:30px 24px 22px;justify-content:flex-start}
+#w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-weight:500;color:var(--snow);font-size:27px;line-height:2.2}
+#w3sess[data-len="m"] .txt{font-size:20px;line-height:2.1}
+#w3sess[data-len="l"] .txt{font-size:17px;line-height:2.05}
+#w3sess[data-len="xl"] .txt{font-size:16px;line-height:2}
+#w3sess .hint{font-family:'Alexandria',sans-serif}
+#w3sess .ring .in b{font-family:'Noto Naskh Arabic',serif;font-weight:700}
+#w3sess .ring .in span{font-family:'Noto Naskh Arabic',serif}
+@media (min-width:700px) and (orientation:portrait){#w3sess .txt{font-size:22px;line-height:2.15}#w3sess[data-len="m"] .txt{font-size:20px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess .txt{font-size:19px;line-height:2.1}#w3sess[data-len="m"] .txt{font-size:17.5px}}
+@media (min-width:1000px) and (orientation:landscape){#w3sess .txt{font-size:23px;line-height:2.15}#w3sess[data-len="m"] .txt{font-size:20px}}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
@@ -757,7 +771,7 @@ function paint(){
         const left=aLeft(c.id);
         big='<div class="w3big" data-n="'+c.id+'" data-k="a"><span class="tag">الآن</span>'
           +(c.time?'<span class="tm">'+lt(c.time)+'</span>':'')
-          +'<h3>'+c.label+'</h3><span class="sub">لسه ما بدأتش</span>'
+          +'<h3>'+c.label+'</h3><span class="sub">'+(left>=aItems(c.id).length?'لسه ما بدأتش':'باقي '+A(left)+' من '+A(aItems(c.id).length))+'</span>'
           +'<div class="row"><button type="button" class="go" data-go="'+c.id+'">ابدأ</button><span class="cnt">باقي '+A(left)+' من '+A(aItems(c.id).length)+'</span></div></div>';
       }else{
         big='<div class="w3big" data-n="'+c.id+'" data-k="p"><span class="tag">الآن</span>'
