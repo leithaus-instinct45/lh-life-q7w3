@@ -32,8 +32,9 @@ function hMount(){
 async function hLoad(){
  hMount();const since=dback(120);
  let h,l,p,a;try{[h,l,p,a]=await Promise.all([sel('habits','archived=eq.false&active=eq.true&select=*&order=position.asc,created_at.asc'),sel('habit_logs','log_date=gte.'+since+'&select=*&limit=5000'),sel('prayer_log','log_date=gte.'+since+'&select=*&limit=5000'),sel('adhkar_log','log_date=gte.'+since+'&select=*&limit=5000')])}catch(e){if((window.__hTry=(window.__hTry||0)+1)<=6)setTimeout(()=>hLoad().catch(()=>{}),2500);return}
- if(!h.length&&!window.__hSeen){window.__hSeen=1;setTimeout(()=>hLoad().catch(()=>{}),1500);return}
- window.__hSeen=1;window.__hTry=0;
+ /* an empty list is not shown as empty until it has stayed empty for 12s of retries */
+ if(!h.length&&(window.__hE=(window.__hE||0)+1)<=6){setTimeout(()=>hLoad().catch(()=>{}),2000);return}
+ window.__hE=0;window.__hTry=0;
  HB=h;HL={};l.forEach(r=>{(HL[r.habit_id]=HL[r.habit_id]||{})[r.log_date]=r});PLg={};p.forEach(r=>{(PLg[r.log_date]=PLg[r.log_date]||{})[r.prayer]=r});ADg={};a.forEach(r=>{(ADg[r.log_date]=ADg[r.log_date]||{})[r.item]=r.count});hRender();
 }
 function hRender(){
