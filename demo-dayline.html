@@ -173,7 +173,12 @@ function nextAdhan(){
 function cdLine(){const n=nextAdhan();return '<div class="cd">باقي '+n.txt+' على '+n.p.n+'</div>'}
 function tapTask(id){S.t=S.t||{};S.t[id]=!S.t[id];save();render()}
 function render(){
- const it=items(),openIdx=it.findIndex(x=>x.k!=='n'&&!x.done),sc=score();
+ const it=items();
+ const d0=new Date(),nm0=d0.getHours()*60+d0.getMinutes();
+ let openIdx=it.findIndex(x=>x.k==='p'&&!x.done&&hm2(x.p.hm)<=nm0);
+ if(openIdx<0)openIdx=it.findIndex(x=>x.k==='p'&&!x.done);
+ if(openIdx<0)openIdx=it.findIndex(x=>x.k!=='n'&&!x.done);
+ const sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
  $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+FRAC(sc.total,MAX)+'</em></div>'
   +'<div><div class="prow2"><span>الصلوات</span><span>'+PAIR(AR(dp),AR(5))+'</span></div><div class="bar"><i style="width:'+(dp/5*100)+'%"></i></div></div>'
