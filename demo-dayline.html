@@ -2,6 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Leithaus · خط اليوم (تجربة ٣)</title>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--card:rgba(255,255,255,.045);--line:#2a1c19;--crimson:#9C1112;--flame:#FD361B;--sun:#FE9003;--snow:#F6F0F0;--mist:#9b8f8c;--tagbg:rgba(255,255,255,.06);--bg:#0A0A0A;--shadow:none}
 html[data-theme=light]{--card:#fff;--line:#eadfd6;--snow:#1a1210;--mist:#6b5f5a;--tagbg:#f7efe7;--bg:#f6efe7;--shadow:0 1px 2px rgba(26,18,16,.05)}
@@ -38,8 +39,9 @@ h1,b,strong{font-family:'Alexandria',system-ui,sans-serif;margin:0}
 html[data-theme=light] .chk{border-color:#d8c8bd}
 .prow.done .chk{background:var(--crimson);border-color:var(--crimson);color:#fff}
 .tag{font-size:10.5px;color:var(--mist);background:var(--tagbg);border-radius:999px;padding:2px 8px;margin-inline-start:4px}
-.tagtime{font-size:12px;font-weight:600;letter-spacing:.2px;padding:2px 9px}
-.prow.slim .tagtime{font-size:11.5px}
+.tagtime{font-family:'Noto Naskh Arabic','Alexandria',sans-serif;font-size:13px;font-weight:600;letter-spacing:0;padding:1px 9px;line-height:1.5}
+.prow.slim .tagtime{font-size:12.5px}
+.naskh{font-family:'Noto Naskh Arabic','Alexandria',sans-serif}
 .chip{border:1px solid var(--line);background:none;color:var(--mist);border-radius:999px;padding:6px 11px;font:inherit;font-size:11px;cursor:pointer}
 .chip.on{background:var(--crimson);color:#fff;border-color:transparent}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-inline-start:33px}
@@ -202,9 +204,9 @@ function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if(IDX+1<c.items.length){IDX++;drawCat();return}
  if(catDone(c)){toast(c.n+' تم ✓');render()}else{toast('كمّل الأذكار');drawCat()}}
 const ISO1=v=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+v+'</span>';
-const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px">من</span>'+b+'</span>';
+const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px;font-family:'IBM Plex Sans Arabic',sans-serif">من</span>'+b+'</span>';
 const ISO=v=>{const q=String(v).split(' / ');return q.length===2?PAIR(ISO1(q[0]),ISO1(q[1])):ISO1(v)};
-const FRAC=(v,mx)=>PAIR('<b style="font-family:\'Alexandria\'">'+NUM(v)+'</b>','<span style="color:var(--mist);font-weight:400">'+AR(mx)+'</span>');
+const FRAC=(v,mx)=>PAIR('<b class="naskh" style="font-size:14px;font-weight:600">'+NUM(v)+'</b>','<span class="naskh" style="color:var(--mist);font-weight:400;font-size:13px">'+AR(mx)+'</span>');
 const warn=e=>'<div style="background:#9C1112;color:#fff;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.7">خطأ حسابي: '+e+'</div>';
 function report(){
  const sc=score();
