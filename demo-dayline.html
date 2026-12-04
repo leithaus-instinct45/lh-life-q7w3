@@ -210,7 +210,7 @@ function render(){
      +'<span style="font-size:11px;color:var(--mist);align-self:center;padding-inline-end:6px">السنة؟</span>'+sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+' · ١</button>').join('')+'</div></div>'}
    return '<div class="open"><div class="t"><b>'+x.c.n+'</b><span>'+x.t+'</span><em>'+AR(Math.round(x.frac*x.tot))+' من '+AR(x.tot)+'</em></div>'
     +'<div class="ask">أذكار '+x.c.n.replace('أذكار ','')+' لسه؟</div>'
-    +'<div class="btns"><button class="btn" onclick="athkarSheet(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">بعدين</button></div></div>';
+    +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">بعدين</button></div></div>';
   }
   if(x.k==='p'){const p=x.p,sun=SUN.filter(s=>s[2]===p.id);
    if(x.done){const mos=S.m[p.id]?'\u{1F54C}':'';const sn=sun.filter(s=>S.m[s[0]]).length;
@@ -225,7 +225,7 @@ function render(){
    +'<button class="chk" onclick="event.stopPropagation();tapTask(\''+x.tk.id+'\')">\u2713</button>'
    +'<div style="flex:1"><b style="font-size:13px">'+x.tk.n+'<span class="tag tagtime">'+x.tk.t+'</span></b></div>'
    +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم \u2713':'مهمة')+'</span></div></div>'}
-  return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="athkarSheet(\''+x.c.id+'\')"><div class="row">'
+  return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="openCat(\''+x.c.id+'\')"><div class="row">'
    +'<div style="width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;'+(x.done?'background:var(--crimson);border-color:var(--crimson);color:#fff':'color:transparent')+'">✓</div>'
    +'<div style="flex:1"><b style="font-size:13px">'+x.n+'<span class="tag">'+x.t+'</span></b></div>'
    +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':PAIR(NUM(x.frac*CAT_PTS),AR(CAT_PTS)))+'</span></div></div>'}).join('');
@@ -244,12 +244,22 @@ function drawCat(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX],cur=st[IDX]||0;
   +'<div class="ring" id="ring"><svg width="200" height="200" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C1112"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
   +'<circle cx="100" cy="100" r="86" fill="none" stroke="rgba(127,127,127,.18)" stroke-width="6"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="'+off+'"/></svg>'
   +'<div class="mid"><b id="cnt">'+AR(cur)+'</b><span>من '+AR(tgt)+'</span></div></div>'
-  +'<div class="hint">دوس في أي مكان تسبّح</div>'+(cur>=tgt?'<div class="hint g">تم الذكر</div>':'')+'</div>'
-  +'<div class="btns"><button class="btn" onclick="nextDhikr()">'+(cur>=tgt?'اللي بعده':'خلصت الذكر')+'</button><button class="btn gh" onclick="render()">رجوع</button></div>';
+  +'<div class="hint">'+(cur>=tgt?'تم الذكر ✓':'دوس في أي مكان تسبّح')+'</div></div>'
+  +(allDone(c)?'<div class="card" style="text-align:center;padding:14px"><b style="font-size:15px;color:var(--sun)">خلصت '+c.n+' ✓</b><div style="font-size:11px;color:var(--mist);margin-top:4px">الخط هيسجّلها تم</div></div>'
+    +'<button class="btn" style="width:100%;margin-top:8px" onclick="finishCat()">رجوع للخط</button>'
+   :'<button class="btn" style="width:100%" onclick="bumpDhikr()">'+(cur>=tgt?'اللي بعده':'سبّح')+'</button>'
+    +'<div class="btns" style="margin-top:8px"><button class="btn gh" onclick="prevDhikr()">السابق</button><button class="btn gh" onclick="nextDhikr()">التالي</button></div>');
  $('#ring').onclick=()=>{const s=S.c[c.id];s[IDX]=Math.min(tgt,(s[IDX]||0)+1);save();const cc=s[IDX];
   $('#cnt').textContent=AR(cc);$('#arc').setAttribute('stroke-dashoffset',String(540-540*Math.min(1,cc/tgt)));
   if(cc>=tgt){toast('تم الذكر');drawCat()}};
 }
+function allDone(c){const st=S.c[c.id]||{};return c.items.every((t,i)=>(st[i]||0)>=t)}
+function bumpDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
+ st[IDX]=Math.min(tgt,(st[IDX]||0)+1);S.c[c.id]=st;save();
+ if(st[IDX]>=tgt&&IDX<c.items.length-1)IDX++;
+ drawCat()}
+function prevDhikr(){if(IDX>0){IDX--;drawCat()}else toast('أول ذكر')}
+function finishCat(){const c=CUR;save();render();toast('تم '+c.n)}
 function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if((st[IDX]||0)<tgt){st[IDX]=tgt;save()}
  if(IDX+1<c.items.length){IDX++;drawCat();return}
