@@ -143,6 +143,12 @@ const CSS=`
 #worship.w3 .w3rep .tx{flex:1}
 #worship.w3 .w3rep .tx b{display:block;font-size:15px}
 #worship.w3 .w3rep .tx span{font-size:11px;color:var(--w3-mut)}
+#worship.w3 .w3ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:linear-gradient(270deg,rgba(254,96,23,.15),rgba(254,96,23,.045));box-shadow:inset 0 0 0 1px rgba(254,96,23,.22)}
+#worship.w3 .w3ask .q{font-size:14.5px;font-weight:600;flex:1;min-width:0}
+#worship.w3 .w3ask .tm{font-size:11.5px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#worship.w3 .w3ask .b{display:flex;gap:8px;width:100%;margin-top:2px}
+#worship.w3 .w3ask .b .w3chip{flex:1;height:38px;font-size:13px;justify-content:center;border-radius:999px}
+#worship.w3 .w3ask .b .w3chip.on{background:var(--w3-red)!important;color:#fff!important}
 html[data-theme=dark]{--w3-bg:#0A0908;--w3-fg:#F6F0F0;--w3-mut:rgba(246,240,240,.45);--w3-line:#2C1B18;--w3-line2:rgba(254,144,3,.45);--w3-red:#E8321C;--w3-flame:#FD361B;--w3-chip:rgba(255,155,49,.07);--w3-tagbg:rgba(254,96,23,.17);--w3-nextbg:linear-gradient(270deg,rgba(254,96,23,.17),rgba(254,96,23,.045));--w3-card:#150F0D;--w3-num:#FFD9B0}
 html[data-theme=light]{--w3-bg:#F7F2ED;--w3-fg:#1A1414;--w3-mut:rgba(58,35,26,.55);--w3-line:#EBDCD2;--w3-line2:rgba(254,144,3,.55);--w3-red:#C21B12;--w3-flame:#D0331C;--w3-chip:rgba(58,35,26,.05);--w3-tagbg:rgba(194,27,18,.10);--w3-nextbg:linear-gradient(270deg,rgba(254,96,23,.16),rgba(254,96,23,.03));--w3-card:#FFFCF9;--w3-num:#3A231A}
 .w3pn{background:#150F0D!important;border:1px solid #2C1B18;border-bottom:0;border-radius:22px 22px 0 0;color:#F6F0F0;box-shadow:0 -18px 44px rgba(0,0,0,.55)}
@@ -215,6 +221,10 @@ function paint(){
       +'<div class="w3more" id="w3more" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--w3-line);font-size:12px;line-height:1.9;color:var(--w3-mut)">'+A(SU.n?SU.n:'المصدر: '+SU.s)+'</div>'
       +'<div class="btns">'+(sdone?'<button class="pri" type="button" disabled style="opacity:.75">تمّت النهارده ✓</button>':'<button class="pri" id="w3sd" type="button">صلّيتها</button>')+'<button class="gh" id="w3so" type="button">خفّف عني</button></div>'
       +'<div class="note">تذكير واحد في اليوم · تقدر تقول «مش النهارده»</div></div>';
+  const askList=PR.filter(function(p){return !p[2]&&t[p[0]]&&hm(t[p[0]])<=now&&!(pvPl(p[0])&&pvPl(p[0]).prayed)});
+  const askK=askList.length?askList[0][0]:null;
+  const askHtml=askK?('<div class="w3ask"><span class="q">صلّيت '+(PR.find(function(p){return p[0]===askK})||['',''])[1]+'؟</span><span class="tm">'+lt(t[askK])+'</span>'
+    +'<span class="b"><button type="button" class="w3chip on" data-ask="'+askK+'">صلّيت</button><button type="button" class="w3chip" data-askm="'+askK+'">مسجد</button></span></div>'):'';
   try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
   root.innerHTML=
      '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
@@ -222,6 +232,7 @@ function paint(){
       +'<span class="tm">'+(t[nk]?lt(t[nk]):'--')+'</span>'
       +(nmin!=null?'<span class="sep">·</span><span class="lft">'+rem(nmin-now)+'</span>':'')
     +'</div>'
+    +askHtml
     +'<div class="w3sec"><h2>صلوات اليوم</h2><span class="ln"></span><span class="cnt">'+A(pc)+' من الخمسة'+'</span></div>'
     +'<div class="w3plist">'+rows+'</div>'
     +'<div class="w3sec"><h2>الأذكار</h2><span class="ln"></span><span class="cnt">مربوطة بمواعيدها</span></div>'
@@ -249,6 +260,8 @@ function paint(){
     w3Adhkar('sabah');
   }});
   const sc=document.getElementById('w3sc');if(sc)sc.onclick=function(e){if(e.target.closest('button'))return;const m=document.getElementById('w3more');if(m)m.style.display=(m.style.display==='none'?'block':'none')};
+  root.querySelectorAll('[data-ask]').forEach(function(b){b.onclick=function(e){e.stopPropagation();wTog(b.dataset.ask)}});
+  root.querySelectorAll('[data-askm]').forEach(function(b){b.onclick=function(e){e.stopPropagation();wTog(b.dataset.askm,true)}});
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
