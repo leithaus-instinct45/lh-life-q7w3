@@ -163,7 +163,7 @@ const hm2=v=>{const a=String(v).split(':');return Number(a[0])*60+Number(a[1]||0
 function nstate(w){if(S.m[w.id]===true)return 'done';const d=new Date(),nm=d.getHours()*60+d.getMinutes();
  const f=hm2(w.from),t=hm2(w.to);
  if(f<t){if(nm>=f&&nm<t)return 'open';return nm>=t?'past':'soon'}
- if(nm>=f||nm<t)return 'open';return 'past'}
+ if(nm>=f||nm<t)return 'open';return nm<f?'soon':'past'}
 function nextAdhan(){
  const d=new Date(),nm=d.getHours()*60+d.getMinutes();
  let best=null;
