@@ -140,6 +140,7 @@ html[data-theme=light] .mo,html[data-theme=light] small{color:var(--lh-ink-2)}
 .habit:not(.done) .hchk{background:transparent!important;border:2px solid var(--lh-ink-2)!important;color:transparent!important}
 input[type=text],input[type=number],input[type=search],input[type=date],textarea,#nt,#jbody,#nsearch{border-radius:16px!important;background:var(--lh-surface-2)!important;color:var(--lh-ink)!important;border:1px solid var(--lh-line)!important;padding:10px 12px}
 .x.mo,#tall,#agall,#agm,#jprev,#jlock,#jnext,#lo,#sx,#qo,.qo{border-radius:999px!important}
+#jnext:empty,#jprev:empty{display:none!important}
 `;
 var s=document.getElementById('lhtok'); if(!s){s=document.createElement('style');s.id='lhtok';document.head.appendChild(s)}
 s.textContent=css;
