@@ -344,6 +344,9 @@ function nodeTime(c){
   if(c.kind==='a')return c.id==='sabah'?(t.Fajr||null):(c.id==='masa'?(t.Asr||null):(t.Isha||null));
   return t[c.id]||null;
 }
+function _ad(){let done=0,tot=0;['sabah','masa','salah'].forEach(function(g){aItems(g).forEach(function(i){tot++;if(pvAk(i[0])>=i[2])done++})});return {done:done,tot:tot}}
+function _q(){try{return quranState()}catch(e){return {n:0,t:4}}}
+function _s(){try{return salawat()}catch(e){return {n:0,t:100}}}
 function chainModel(){
   const n=nm();let nowSet=false;
   return CHN.map(function(c){
@@ -389,7 +392,7 @@ function paint(){
   const S=window.lhSun||{};
   const SU=typeof todaySunan==='function'?todaySunan():null;
   const sdone=sunDone(), soff=sunOff();
-  const ad=adhkarTotals(), q=quranState(), s=salawat();
+  const ad=_ad(), q=_q(), s=_s();
 
   let rows='';
   model.forEach(function(c){
