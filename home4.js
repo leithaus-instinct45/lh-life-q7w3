@@ -87,9 +87,11 @@ const DUAA=[['اللهم إني أسألك العفو والعافية في ال
 
 let PL={},AK={},loaded=0;
 async function loadLogs(){
-  try{const pl=await sel('prayer_log','log_date=eq.'+today()+'&select=prayer,prayed');PL={};pl.forEach(function(r){if(r.prayed)PL[r.prayer]=1})}catch(e){}
-  try{const ak=await sel('adhkar_log','log_date=eq.'+today()+'&select=item,count');AK={};ak.forEach(function(r){AK[r.item]=r.count||0})}catch(e){}
-  loaded=Date.now();
+  let ok=0;
+  try{const pl=await sel('prayer_log','log_date=eq.'+today()+'&select=prayer,prayed');PL={};pl.forEach(function(r){if(r.prayed)PL[r.prayer]=1});ok++}catch(e){}
+  try{const ak=await sel('adhkar_log','log_date=eq.'+today()+'&select=item,count');AK={};ak.forEach(function(r){AK[r.item]=r.count||0});ok++}catch(e){}
+  if(ok===2)loaded=Date.now();
+  return ok===2;
 }
 
 /* ---- حالتي النهاردة ---- */
@@ -113,8 +115,8 @@ function paintHala(){
   const pc=np.filter(function(p){return PL[p[0]]}).length;
   const ad=adhkarTotals();const q=quranState();const s=salawat();
   const tiles=[
-    ['worship','var(--lh-accent,#FD361B)',AR(pc)+'/٥','الصلوات'],
-    ['worship','var(--lh-accent,#FD361B)',ad.tot?AR(ad.done)+'/'+AR(ad.tot):'—','الأذكار'],
+    ['worship','var(--lh-accent,#FD361B)',loaded?AR(pc)+'/٥':'…','الصلوات'],
+    ['worship','var(--lh-accent,#FD361B)',loaded?(ad.tot?AR(ad.done)+'/'+AR(ad.tot):'—'):'…','الأذكار'],
     ['quran','var(--lh-accent,#FD361B)',AR(q.n)+'/'+AR(q.t),'ورد القرآن'],
     ['salawat','var(--lh-accent,#FD361B)',AR(s.n)+'/'+AR(s.t),'الصلاة على النبي']
   ];
@@ -186,7 +188,7 @@ function paintWin(){
   const sig=w.k+'|'+done+'|'+arr.length;
   if(el.dataset.k!==sig){el.dataset.k=sig;el.style.setProperty('--a',w.a);
     el.innerHTML='<div class="wh"><span class="wn">'+w.n+'</span><span class="wt">'+w.w+'</span></div>'
-     +'<div class="wd">'+w.d+' · خلصت '+AR(done)+' من '+AR(arr.length)+'</div>'
+     +'<div class="wd">'+w.d+' · '+(loaded?'خلصت '+AR(done)+' من '+AR(arr.length):'…')+'</div>'
      +'<div class="wr"><div class="wb"><i style="width:'+(arr.length?done/arr.length*100:0)+'%"></i></div><button class="wo" type="button">افتح ›</button></div>';
     const o=el.querySelector('.wo');if(o)o.onclick=function(){go('worship');setTimeout(function(){const b=$1('#wseg [data-t="'+w.tab+'"]');if(b)b.click()},220)};
   }
@@ -246,7 +248,7 @@ function paintAll(){
 }
 async function boot(){
   paintAll();
-  await loadLogs();
+  for(let i=0;i<40;i++){const ok=await loadLogs();if(ok)break;await new Promise(function(r){setTimeout(r,2500)})}
   paintAll();
 }
 boot();
