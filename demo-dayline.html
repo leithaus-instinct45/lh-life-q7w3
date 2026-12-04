@@ -148,13 +148,13 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const NUM=x=>{const r=Math.round(x*100)/100;return AR(String(r).replace('.','٫'))};
 const $=s=>document.querySelector(s);
-const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص',hm:'05:04'},{id:'Dhuhr',n:'الضهر',t:'١١:٤٥ ص',hm:'11:45'},{id:'Asr',n:'العصر',t:'٢:٣٦ م',hm:'14:36'},{id:'Maghrib',n:'المغرب',t:'٤:٥٥ م',hm:'16:55'},{id:'Isha',n:'العشاء',t:'٦:١٧ م',hm:'18:17'}];
+const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص',hm:'05:04'},{id:'Dhuhr',n:'الظهر',t:'١١:٤٥ ص',hm:'11:45'},{id:'Asr',n:'العصر',t:'٢:٣٦ م',hm:'14:36'},{id:'Maghrib',n:'المغرب',t:'٤:٥٥ م',hm:'16:55'},{id:'Isha',n:'العشاء',t:'٦:١٧ م',hm:'18:17'}];
 const TASKS=[{id:'tk1',n:'مراجعة عرض العملاء',t:'٣:١٠ م',after:'Asr'},{id:'tk2',n:'مكالمة أحمد',t:'٧:٠٠ م',after:'Maghrib'}];
-const SUN=[['Fajr_sunnah','سنة الفجر','Fajr'],['Dhuhr_before','قبلية الضهر','Dhuhr'],['Dhuhr_after','بعدية الضهر','Dhuhr'],['Maghrib_after','بعدية المغرب','Maghrib'],['Isha_after','بعدية العشاء','Isha'],['Witr','الوتر',null],['Duha','الضحى',null],['Qiyam','قيام الليل',null]];
+const SUN=[['Fajr_sunnah','سنة الفجر','Fajr'],['Dhuhr_before','قبلية الظهر','Dhuhr'],['Dhuhr_after','بعدية الظهر','Dhuhr'],['Maghrib_after','بعدية المغرب','Maghrib'],['Isha_after','بعدية العشاء','Isha'],['Witr','الوتر',null],['Duha','الضحى',null],['Qiyam','قيام الليل',null]];
 const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',from:'05:04',to:'11:45',items:[1,1,33,1]},
  {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',from:'14:36',to:'16:55',items:[1,1,33]},
  {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',from:'18:17',to:'23:59',items:[1,33]}];
-const POST=[{id:'pFajr',n:'أذكار بعد الفجر',items:[1,1,1]},{id:'pDhuhr',n:'أذكار بعد الضهر',items:[1,1,1]},{id:'pAsr',n:'أذكار بعد العصر',items:[1,1,1]},{id:'pMaghrib',n:'أذكار بعد المغرب',items:[1,1,1]},{id:'pIsha',n:'أذكار بعد العشاء',items:[1,1,1]}];
+const POST=[{id:'pFajr',n:'أذكار بعد الفجر',items:[1,1,1]},{id:'pDhuhr',n:'أذكار بعد الظهر',items:[1,1,1]},{id:'pAsr',n:'أذكار بعد العصر',items:[1,1,1]},{id:'pMaghrib',n:'أذكار بعد المغرب',items:[1,1,1]},{id:'pIsha',n:'أذكار بعد العشاء',items:[1,1,1]}];
 const POSTMAP={Fajr:'pFajr',Dhuhr:'pDhuhr',Asr:'pAsr',Maghrib:'pMaghrib',Isha:'pIsha'};
 const postSet=pid=>POST.find(x=>x.id===POSTMAP[pid]);
 const postDone=pid=>{const x=postSet(pid);return x?allDone(x):true};
@@ -211,7 +211,7 @@ function score(){
 }
 function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,fard:S.p[p.id]===true,unit:unitDone(p),done:unitDone(p),ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}));
  TASKS.filter(k=>k.after===p.id).forEach(k=>o.push({k:'t',tk:k,n:k.n,t:k.t,done:!!(S.t&&S.t[k.id])}))});return o}
-const NAWS=[{id:'Duha',n:'الضحى',w:'الشروق ← الضهر',from:'06:36',to:'11:45',ask:'صلّيت الضحى؟',nudge:'ساعة بعد الشروق',after:'Fajr'},
+const NAWS=[{id:'Duha',n:'الضحى',w:'الشروق ← الظهر',from:'06:36',to:'11:45',ask:'صلّيت الضحى؟',nudge:'ساعة بعد الشروق',after:'Fajr'},
  {id:'Witr',n:'الوتر',w:'بعد العشاء ← الفجر',from:'18:17',to:'05:04',ask:'صلّيت الوتر؟',nudge:'بعد العشاء وقبل النوم',after:'Isha'},
  {id:'Qiyam',n:'قيام الليل',w:'الثلث الأخير قبل الفجر',from:'02:02',to:'05:04',ask:'قمت الليل؟',nudge:'ساعة قبل الفجر',after:'Isha'}];
 const hm2=v=>{const a=String(v).split(':');return Number(a[0])*60+Number(a[1]||0)};
