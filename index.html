@@ -18,7 +18,10 @@
  window.fetch=function(u,o){
   var m=((o&&o.method)||'GET').toUpperCase();
   if(m!=='GET'&&m!=='HEAD')return Promise.reject(new Error('preview: write blocked'));
-  try{return Promise.resolve(new Response('[]',{status:200,headers:{'Content-Type':'application/json'}}))}catch(e){return rf(u,o)}
+  var us=String(u||''),bd='[]';
+  if(us.indexOf('prayer_log')>-1)bd=JSON.stringify([{prayer:'Fajr',prayed:true,in_mosque:false},{prayer:'Dhuhr',prayed:true,in_mosque:true}]);
+  else if(us.indexOf('adhkar_log')>-1)bd=JSON.stringify([{item:'s1',count:1},{item:'s2',count:3}]);
+  try{return Promise.resolve(new Response(bd,{status:200,headers:{'Content-Type':'application/json'}}))}catch(e){return rf(u,o)}
  };
  var t=q.get('t'),mm=t&&t.match(/^(\d{1,2}):(\d{2})$/);
  if(mm){
