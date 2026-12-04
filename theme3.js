@@ -44,3 +44,20 @@ return 'lhtok3';
   setInterval(function(){try{if(((typeof TH==='function')?TH():'auto')==='auto')window.applyTheme()}catch(e){}},30000);
   document.addEventListener('visibilitychange',function(){try{if(((typeof TH==='function')?TH():'auto')==='auto')window.applyTheme()}catch(e){}});
 }catch(e){}})();
+
+/* greeting by prayer window */
+(function(){try{
+  function ptm(){try{var d=new Date();var k='lhPT'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var T=JSON.parse(localStorage.getItem(k)||'null');if(!T)return null;
+    var m=function(v){if(!v)return null;var a=String(v).slice(0,5).split(':');var h=parseInt(a[0],10),mm=parseInt(a[1]||'0',10);return isNaN(h)?null:h*60+mm};
+    return {f:m(T.Fajr),a:m(T.Asr),g:m(T.Maghrib)}}catch(e){return null}}
+  function run(){
+    var d=new Date(),nm=d.getHours()*60+d.getMinutes(),t=ptm(),g;
+    if(t&&t.f!=null&&t.a!=null&&t.g!=null){g=(nm>=t.f&&nm<t.a)?'صباح الخير':(nm>=t.a&&nm<t.g?'مساء الخير':'مساء النور')}
+    else{var h=d.getHours();g=(h>=5&&h<12)?'صباح الخير':(h>=12&&h<17?'مساء الخير':'مساء النور')}
+    var els=document.querySelectorAll('h1'),e=null;
+    for(var i=0;i<els.length;i++){if(els[i].textContent.indexOf('يا محمد')>-1){e=els[i];break}}
+    if(e){var want=g+' يا محمد';if(e.textContent.trim()!==want)e.textContent=want}
+  }
+  run();setInterval(run,60000);document.addEventListener('visibilitychange',run);
+}catch(e){}})();
