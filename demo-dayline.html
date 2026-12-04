@@ -93,6 +93,14 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .srow.on{border-color:var(--crimson);background:rgba(156,17,18,.18)}
 .srow b{color:var(--crimson)}
 .sheet .grab{width:38px;height:4px;border-radius:999px;background:var(--line);margin:0 auto 10px}
+.open.big{padding:16px 16px 14px}
+.open.big .t b{font-size:20px}
+.open.big .ask{font-size:15px;margin-top:6px}
+.cd{font-size:11.5px;color:var(--sun);margin-top:3px}
+.sheet .cd{font-size:12px;margin:-2px 0 10px}
+.rings{display:flex;justify-content:space-around;margin:2px 0 10px}
+.rings .r{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rings .r i{font-style:normal;font-size:10.5px;color:var(--mist)}
 </style></head><body>
 <div id="app">
  <div class="hd"><h1>العبادات</h1><button class="mini" id="rep">تقرير اليوم</button><button class="tgl" id="tgl">☀️</button></div>
@@ -105,7 +113,8 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const NUM=x=>{const r=Math.round(x*100)/100;return AR(String(r).replace('.','٫'))};
 const $=s=>document.querySelector(s);
-const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص'},{id:'Dhuhr',n:'الضهر',t:'١١:٤٥ ص'},{id:'Asr',n:'العصر',t:'٢:٣٦ م'},{id:'Maghrib',n:'المغرب',t:'٤:٥٥ م'},{id:'Isha',n:'العشاء',t:'٦:١٧ م'}];
+const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص',hm:'05:04'},{id:'Dhuhr',n:'الضهر',t:'١١:٤٥ ص',hm:'11:45'},{id:'Asr',n:'العصر',t:'٢:٣٦ م',hm:'14:36'},{id:'Maghrib',n:'المغرب',t:'٤:٥٥ م',hm:'16:55'},{id:'Isha',n:'العشاء',t:'٦:١٧ م',hm:'18:17'}];
+const TASKS=[{id:'tk1',n:'مراجعة عرض العملاء',t:'٣:١٠ م',after:'Asr'},{id:'tk2',n:'مكالمة أحمد',t:'٧:٠٠ م',after:'Maghrib'}];
 const SUN=[['Fajr_sunnah','سنة الفجر','Fajr'],['Dhuhr_before','قبلية الضهر','Dhuhr'],['Dhuhr_after','بعدية الضهر','Dhuhr'],['Maghrib_after','بعدية المغرب','Maghrib'],['Isha_after','بعدية العشاء','Isha'],['Witr','الوتر',null],['Duha','الضحى',null],['Qiyam','قيام الليل',null]];
 const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',items:[1,1,33,1]},
  {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',items:[1,1,33]},
@@ -143,7 +152,8 @@ function score(){
  if(L.err)console.error('SCORE ASSERT',L.err,L);
  return L;
 }
-function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}))});return o}
+function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}));
+ TASKS.filter(k=>k.after===p.id).forEach(k=>o.push({k:'t',tk:k,n:k.n,t:k.t,done:!!(S.t&&S.t[k.id])}))});return o}
 const NAWS=[{id:'Duha',n:'الضحى',w:'الشروق ← الضهر',from:'06:36',to:'11:45',ask:'صلّيت الضحى؟',after:'Fajr'},
  {id:'Witr',n:'الوتر',w:'بعد العشاء ← الفجر',from:'18:17',to:'05:04',ask:'صلّيت الوتر؟',after:'Isha'},
  {id:'Qiyam',n:'قيام الليل',w:'الثلث الأخير قبل الفجر',from:'02:02',to:'05:04',ask:'قمت الليل؟',after:'Isha'}];
@@ -152,6 +162,16 @@ function nstate(w){if(S.m[w.id]===true)return 'done';const d=new Date(),nm=d.get
  const f=hm2(w.from),t=hm2(w.to);
  if(f<t){if(nm>=f&&nm<t)return 'open';return nm>=t?'past':'soon'}
  if(nm>=f||nm<t)return 'open';return 'past'}
+function nextAdhan(){
+ const d=new Date(),nm=d.getHours()*60+d.getMinutes();
+ let best=null;
+ P.forEach(p=>{const m=hm2(p.hm);if(m>nm&&(!best||m<best.m))best={p:p,m:m}});
+ if(!best)best={p:P[0],m:hm2(P[0].hm)+1440};
+ const left=best.m-nm;
+ return {p:best.p,left:left,txt:(left>=60?AR(Math.floor(left/60))+'س ':'')+(left%60?AR(left%60)+'د':'')};
+}
+function cdLine(){const n=nextAdhan();return '<div class="cd">باقي '+n.txt+' على '+n.p.n+'</div>'}
+function tapTask(id){S.t=S.t||{};S.t[id]=!S.t[id];save();render()}
 function render(){
  const it=items(),openIdx=it.findIndex(x=>x.k!=='n'&&!x.done),sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
@@ -168,7 +188,8 @@ function render(){
   if(i===openIdx){
    if(x.k==='p'){const p=x.p;
     const sun=SUN.filter(s=>s[2]===p.id);
-    return '<div class="open"><div class="t"><b>'+p.n+'</b><span>'+p.t+'</span><em>الجاية</em></div>'
+    return '<div class="open big"><div class="t"><b>'+p.n+'</b><span class="tag tagtime" style="font-size:14px">'+p.t+'</span></div>'
+     +cdLine()
      +'<div class="ask">صلّيت '+p.n+'؟</div>'
      +'<div class="btns"><button class="btn" onclick="ans(\''+p.id+'\',true)">صلّيت</button><button class="btn gh" onclick="ans(\''+p.id+'\',false)">لسه</button></div>'
      +'<div class="chips" style="padding:0"><button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 في المسجد · ٢</button>'
@@ -186,6 +207,10 @@ function render(){
     +'<div style="flex:1" onclick="prayerSheet(\''+p.id+'\')"><b style="font-size:13px">'+p.n+'<span class="tag tagtime">'+p.t+'</span></b></div>'
     +'<button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 مسجد</button></div>'
     +(sun.length?'<div class="chips">'+sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>':'')+'</div>'}
+  if(x.k==='t'){return '<div class="card prow '+(x.done?'done slim':'')+'" onclick="tapTask(\''+x.tk.id+'\')"><div class="row">'
+   +'<button class="chk" onclick="event.stopPropagation();tapTask(\''+x.tk.id+'\')">\u2713</button>'
+   +'<div style="flex:1"><b style="font-size:13px">'+x.tk.n+'<span class="tag tagtime">'+x.tk.t+'</span></b></div>'
+   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم \u2713':'مهمة')+'</span></div></div>'}
   return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="athkarSheet(\''+x.c.id+'\')"><div class="row">'
    +'<div style="width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;'+(x.done?'background:var(--crimson);border-color:var(--crimson);color:#fff':'color:transparent')+'">✓</div>'
    +'<div style="flex:1"><b style="font-size:13px">'+x.n+'<span class="tag">'+x.t+'</span></b></div>'
@@ -219,6 +244,14 @@ const ISO1=v=>'<span dir="ltr" style="unicode-bidi:isolate;display:inline-block"
 const PAIR=(a,b)=>'<span style="display:inline-flex;direction:rtl;align-items:baseline;gap:3px;white-space:nowrap">'+a+'<span style="color:var(--mist);font-weight:400;font-size:10px">من</span>'+b+'</span>';
 const ISO=v=>{const q=String(v).split(' / ');return q.length===2?PAIR(ISO1(q[0]),ISO1(q[1])):ISO1(v)};
 const FRAC=(v,mx)=>PAIR('<b class="naskh" style="font-size:14px;font-weight:600">'+NUM(v)+'</b>','<span class="naskh" style="color:var(--mist);font-weight:400;font-size:13px">'+AR(mx)+'</span>');
+function ring(v,mx,label){const pct=Math.max(0,Math.min(1,mx?v/mx:0));const R=25,C=2*Math.PI*R;
+ return '<div class="r"><div style="position:relative;width:62px;height:62px">'
+ +'<svg width="62" height="62" style="transform:rotate(-90deg)"><circle cx="31" cy="31" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="5"/>'
+ +'<circle cx="31" cy="31" r="'+R+'" fill="none" stroke="var(--flame)" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct)).toFixed(1)+'"/></svg>'
+ +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1">'
+ +'<b class="naskh" style="font-size:13px;color:var(--snow)">'+NUM(v)+'</b>'
+ +'<span style="font-size:8.5px;color:var(--mist)">من '+AR(mx)+'</span></div></div>'
+ +'<i>'+label+'</i></div>'}
 const warn=e=>'<div style="background:#9C1112;color:#fff;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:11px;line-height:1.7">خطأ حسابي: '+e+'</div>';
 function report(){
  const sc=score();
@@ -232,6 +265,7 @@ function report(){
  $('#line').style.display='none';$('#cat').classList.add('on');
  $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>تقرير اليوم</b><em>'+FRAC(sc.total,MAX)+'</em></div>'
   +(sc.err?warn(sc.err):'')
+  +'<div class="rings">'+ring(P.filter(p=>S.p[p.id]===true).length,5,'الصلوات')+ring(SUN.filter(s=>S.m[s[0]]===true).length,SUN.length,'السنن')+ring(CATS.filter(c=>catDone(c)).length,CATS.length,'الأذكار')+'</div>'
   +'<div class="card">'+lines.map(l=>'<div class="trow"><span>'+l[0]+'<em style="font-style:normal;color:var(--mist);font-size:10px"> '+l[3]+'</em></span><b>'+FRAC(l[1],l[2])+'</b></div>').join('')
   +'<div class="trow" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span style="font-weight:700">الإجمالي</span><b style="color:var(--sun);font-size:14px">'+FRAC(sc.total,MAX)+'</b></div></div>'
   +'<div class="card"><div class="trow"><span>صلّيت</span><b>'+ISO(AR(P.filter(p=>S.p[p.id]===true).length)+' / '+AR(5))+'</b></div>'
@@ -286,7 +320,7 @@ function srow(on,label,fn){return '<button class="srow '+(on?'on':'')+'" onclick
 let SK=null;
 function prayerSheet(id){SK=['p',id];paintPrayer();}
 function paintPrayer(){const id=SK[1],p=P.find(x=>x.id===id),sun=SUN.filter(s=>s[2]===id);
- openSheet('<div class="shd"><b>'+p.n+'</b><span class="tag tagtime">'+p.t+'</span></div>'
+ openSheet('<div class="shd"><b>'+p.n+'</b><span class="tag tagtime">'+p.t+'</span></div>'+cdLine()
   +srow(S.p[id]===true,'الفرض','sheetTap(\'p\',\''+id+'\')')
   +srow(!!S.m[id],'في المسجد','sheetTap(\'m\',\''+id+'\')')
   +sun.map(s=>srow(!!S.m[s[0]],s[1],'sheetTap(\'m\',\''+s[0]+'\')')).join('')
@@ -297,14 +331,13 @@ let AK=null,AI=0;
 function athkarSheet(id){AK=CATS.find(c=>c.id===id);AI=0;paintAthkar();}
 function paintAthkar(){const c=AK;if(!c)return;const st=S.c[c.id]||{};const tot=c.items[AI],got=Math.min(tot,st[AI]||0);
  openSheet('<div class="shd"><b>'+c.n+'</b><span>'+PAIR(AR(AI+1),AR(c.items.length))+'</span></div>'
-  +'<div class="dcard" style="min-height:210px"><div class="dtext">نص الذكر يظهر هنا<div class="dsrc">المصدر يظهر هنا</div></div></div>'
-  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">'
-  +'<span style="font-size:12px;color:var(--mist)">'+PAIR(AR(got),AR(tot))+'</span>'
-  +'<button class="btn" onclick="athkarTap()">'+(got>=tot?'التالي':'اذكر')+'</button></div>'
+  +'<div class="dcard" style="min-height:0;padding:16px 14px"><div class="dtext">نص الذكر يظهر هنا<div class="dsrc">المصدر يظهر هنا</div></div></div>'
+  +'<div style="display:flex;justify-content:center;margin:12px 0 8px"><span style="min-width:64px;text-align:center;font-size:13px;color:var(--mist)">'+PAIR(AR(got),AR(tot))+'</span></div>'
+  +'<button class="btn" style="width:100%" onclick="athkarTap()">'+(got>=tot?'التالي':'اذكر')+'</button>'
   +'<button class="btn gh" style="width:100%;margin-top:8px" onclick="closeSheet()">تم</button>');}
 function athkarTap(){const c=AK,st=S.c[c.id]||{};st[AI]=Math.min(c.items[AI],(st[AI]||0)+1);S.c[c.id]=st;save();
  if(st[AI]>=c.items[AI]&&AI<c.items.length-1)AI++;paintAthkar();render();}
-Object.assign(window,{openSheet,closeSheet,prayerSheet,sheetTap,athkarSheet,athkarTap});
+Object.assign(window,{openSheet,closeSheet,prayerSheet,sheetTap,athkarSheet,athkarTap,tapTask,nextAdhan});
 
 render();
 </script></body></html>
