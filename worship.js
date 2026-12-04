@@ -399,8 +399,8 @@ const CCSS=`
 #w3sess .nx{font-size:11.5px;color:var(--w3-mut);text-align:center}
 #w3sess #w3ok{width:100%;height:46px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-fg);font-family:inherit;font-size:14px}
 @media (min-width:700px){
-  #worship.w3 .w3chain{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
-  #worship.w3 .w3big{grid-column:2;grid-row:1 / span 5}
+  #worship.w3 .w3chain{display:flex;flex-direction:column;gap:8px;max-width:600px;margin:0 auto}
+  #worship.w3 .w3big{order:-1;width:100%}
   #worship.w3 .w3rail{display:flex;align-items:center;gap:0;margin:8px 0 16px}
   #worship.w3 .w3rail i{flex:1;height:1px;background:var(--w3-line);position:relative}
   #worship.w3 .w3rail b{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--w3-line2);background:transparent;flex:none;display:block}
