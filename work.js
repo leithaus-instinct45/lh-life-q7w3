@@ -13,11 +13,11 @@
 
   async function clients(){
     showDoor('<button class="wback" type="button">‹ الشغل</button>'
-      +'<div class="hero"><small>الشغل</small><h1>العملاء</h1><p id="wcs">…</p></div>'
+      +'<div class="hero"><small>الشغل</small><h1>العملاء</h1><p id="wcstat">…</p></div>'
       +'<div id="wcl"></div><button class="waddrow" type="button" id="wadd">+ عميل جديد</button>');
     const r=await sel('clients','select=*&order=created_at.desc');
     const act=r.filter(c=>c.status==='active').length;
-    host.querySelector('#wcs').textContent=AR(act)+' شغال · '+AR(r.length)+' الكل';
+    host.querySelector("#wcstat").textContent=AR(act)+' شغال · '+AR(r.length)+' الكل';
     host.querySelector('#wcl').innerHTML=r.length?r.map(c=>
       '<button class="wrow" type="button" data-c="'+c.id+'"><span class="wr-main"><b>'+esc(c.name)+'</b>'
       +'<span class="chip">'+esc(c.stage||'—')+'</span><span class="wr-sub">'+esc(c.notes||c.status||'')+'</span></span>'
