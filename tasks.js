@@ -86,7 +86,10 @@ async function habitsPeek(){
  }catch(e){return ''}
 }
 async function load(){
- let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=500')}catch(e){return}
+ let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=500')}catch(e){if((window.__tkTry=(window.__tkTry||0)+1)<=8)setTimeout(load,2500);return}
+ /* an empty answer before the session is attached is not an empty list: ask once more before showing the empty state */
+ if(!r.length&&!window.__tkSeen){window.__tkSeen=1;setTimeout(load,1500);return}
+ window.__tkSeen=1;window.__tkTry=0;
  ALL=r;head();
  const isToday=view===TD(),op=r.filter(open);
  let h='';
@@ -286,15 +289,15 @@ function norm(s){return s.replace(/[٠-٩]/g,c=>String(ARD.indexOf(c)))}
 const ARDIG={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 const enDig=v=>String(v||'').replace(/[٠-٩]/g,d=>ARDIG[d]);
 const toAr=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-function fmtT(v){if(!v)return '';const p=String(v).split(':');let h=+p[0],m=p[1]||'00';const ap=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return toAr(hh)+':'+toAr(m)+' '+ap}
+function fmtT(v){if(!v)return '';const p=String(v).split(':');let h=+p[0],m=p[1]||'00';const ap=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return hh+':'+m+' '+ap}
 const H12=[1,2,3,4,5,6,7,8,9,10,11,12];
 function t12parts(v){if(!v)return{h:9,m:0,ap:'am'};const p=String(v).split(':');let h=+p[0];const m=+(p[1]||0);const ap=h<12?'am':'pm';let hh=h%12;if(hh===0)hh=12;return{h:hh,m:m,ap:ap}}
 function t12val(h,m,ap){const H=(h%12)+(ap==='pm'?12:0);return String(H).padStart(2,'0')+':'+String(m).padStart(2,'0')}
 function t12HTML(p,val){const q=t12parts(val);let ms=[0,5,10,15,20,25,30,35,40,45,50,55];if(ms.indexOf(q.m)<0){ms.push(q.m);ms.sort((a,b)=>a-b)}
  return '<div class="t12" id="'+p+'">'
- +'<select class="t12h" aria-label="الساعة">'+H12.map(h=>'<option value="'+h+'"'+(h===q.h?' selected':'')+'>'+toAr(h)+'</option>').join('')+'</select>'
+ +'<select class="t12h" aria-label="الساعة">'+H12.map(h=>'<option value="'+h+'"'+(h===q.h?' selected':'')+'>'+h+'</option>').join('')+'</select>'
  +'<span class="t12c">:</span>'
- +'<select class="t12m" aria-label="الدقيقة">'+ms.map(m=>'<option value="'+m+'"'+(m===q.m?' selected':'')+'>'+toAr(String(m).padStart(2,'0'))+'</option>').join('')+'</select>'
+ +'<select class="t12m" aria-label="الدقيقة">'+ms.map(m=>'<option value="'+m+'"'+(m===q.m?' selected':'')+'>'+String(m).padStart(2,'0')+'</option>').join('')+'</select>'
  +'<button type="button" class="t12ap'+(q.ap==='am'?' on':'')+'" data-ap="am">ص</button>'
  +'<button type="button" class="t12ap'+(q.ap==='pm'?' on':'')+'" data-ap="pm">م</button>'
  +'</div>'}
