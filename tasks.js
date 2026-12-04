@@ -70,7 +70,7 @@ function head(){
 }
 function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_id===t.id);const kd=kids.filter(k=>k.status==='done').length;
  const pri=t.priority?`<span class="pchip">${['','مهمة','عالية','عاجلة'][t.priority]||''}</span>`:'';
- return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.due_time?'<span class="ttime">'+fmtT(t.due_time)+'</span> ':''}${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
+ return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.due_time?'<span class="ttime">'+fmtT(t.due_time)+'</span> ':''}${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd} من ${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
 async function habitsPeek(){
  return '';
@@ -257,7 +257,7 @@ async function detail(t){
  </div>
  <label>الوسوم (مسافة بين كل وسم)<input id="dtags" value="${esc((t.tags||[]).join(' '))}" placeholder="عميل بيت · سريع"></label>
  <label>وصف<input id="dnotes" value="${esc(t.notes||'')}" placeholder="تفاصيل قصيرة"></label>
- <div class="dsub"><b>استعد للمهمة · خطوات ${kids.length?kd+'/'+kids.length:'—'}</b>
+ <div class="dsub"><b>استعد للمهمة · خطوات ${kids.length?kd+' من '+kids.length:'—'}</b>
   ${kids.map(k=>`<div class="srow ${k.status==='done'?'on':''}" data-sid="${k.id}"><div class="bx">✓</div><span>${esc(k.title)}</span></div>`).join('')}
   <input id="dnew" placeholder="+ أضف مهمة فرعية واضغط Enter">
  </div>
