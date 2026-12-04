@@ -179,7 +179,7 @@ function menuFor(t){
       const f=$('#sf');$('#st').textContent='سجل المهمة';
       f.innerHTML='<div class="dact" style="font-size:13px;line-height:2">'+(a.length?a.map(x=>`${ACT[x.kind]||x.kind}${x.detail?' · '+esc(x.detail):''} — ${new Date(x.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`).join('<br>'):'مفيش نشاط بعد')+'</div>';
       f.onsubmit=e=>e.preventDefault();$('#sheet').classList.add('on')}).catch(e=>toast(e.message,1))}},
-  {t:'تعديل',f:()=>sheet('تعديل',[{name:'title',label:'المهمة',req:1,val:t.title},{name:'area',label:'المجال',type:'select',opts:AREAS,val:t.area},{name:'due_date',label:'الموعد',type:'date',val:t.due_date||''}],async o=>{if(!o.due_date)o.due_date=null;await upd('tasks',t.id,o);load()})},
+  {t:'تعديل',f:()=>{const ET={g:()=>undefined};sheet('تعديل',[{name:'title',label:'المهمة',req:1,val:t.title},{name:'area',label:'المجال',type:'select',opts:AREAS,val:t.area},{name:'due_date',label:'الموعد',type:'date',val:t.due_date||''}],async o=>{if(!o.due_date)o.due_date=null;const tv=ET.g();if(tv!==undefined)o.due_time=tv;await upd('tasks',t.id,o);load()});try{const hh=window.__lhEditTime&&window.__lhEditTime(t);if(hh)ET.g=hh.get}catch(e){}}},
   {t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('tasks',t.id);load()}}}];
  mmenu2(t.title.slice(0,30),items)}
 window.dTasks=load;
