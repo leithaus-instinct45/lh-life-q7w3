@@ -64,6 +64,8 @@ return 'lhtok3';
 
 /* dates + latin clock digits */
 (function(){try{
+  var st=document.createElement('style');st.textContent='#date{display:block;line-height:1.5}#date .dg{display:block}#date .dh{display:block;opacity:.72;font-size:11px;letter-spacing:0}';
+  document.head.appendChild(st);
   var HCAL='islamic-umalqura';
   var AR='٠١٢٣٤٥٦٧٨٩';
   function toLatin(s){return String(s).replace(/[٠-٩]/g,function(c){return String(AR.indexOf(c))})}
@@ -78,8 +80,10 @@ return 'lhtok3';
     var e=document.getElementById('date');if(!e)return;
     var g=e.getAttribute('data-g');
     if(!g){g=e.textContent.trim();if(!g)return;e.setAttribute('data-g',g)}
-    var h=hijri(),want=h?(g+' · '+h):g;
-    if(e.textContent.trim()!==want)e.textContent=want;
+    var h=hijri();
+    if(h){var want='<span class="dg">'+g+'</span><span class="dh">'+h+'</span>';
+      if(e.innerHTML!==want)e.innerHTML=want}
+    else if(e.textContent.trim()!==g)e.textContent=g;
   }
   function latinClock(){
     var c=document.getElementById('dclock');
