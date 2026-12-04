@@ -61,7 +61,11 @@ function wRender(){
 }
 async function wTog(k,mosque){const cur=PL[k]||{};const row=mosque?{prayed:true,in_mosque:!cur.in_mosque}:{prayed:!cur.prayed,in_mosque:cur.in_mosque||false};PL[k]=Object.assign({},cur,row);wRender();try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',Object.assign({log_date:today(),prayer:k},row),{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1);wLoad()}}
 const wSv={};
-function wSet(k,n){AK[k]=Math.max(0,n);wRender();clearTimeout(wSv[k]);wSv[k]=setTimeout(async()=>{try{await db('POST','adhkar_log?on_conflict=user_id,log_date,item',{log_date:today(),item:k,count:AK[k]},{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1)}},500)}
+let wFail={},wRetryT=null;
+function wSaveBadge(){try{var el=document.getElementById('w3save');if(!el){el=document.createElement('div');el.id='w3save';document.body.appendChild(el)}var n=Object.keys(wFail).length;el.textContent=n?('لم يُحفظ · هيتم المحاولة تاني'):'';el.style.display=n?'block':'none'}catch(e){}}
+function wRetry(){var ks=Object.keys(wFail);if(!ks.length)return;ks.forEach(function(k){var n=AK[k]||0;db('POST','adhkar_log?on_conflict=user_id,log_date,item',{log_date:today(),item:k,count:n},{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(){delete wFail[k];wSaveBadge()}).catch(function(){})})}
+try{window.addEventListener('online',function(){wRetry()});setInterval(wRetry,20000)}catch(e){}
+function wSet(k,n){AK[k]=Math.max(0,n);wRender();clearTimeout(wSv[k]);wSv[k]=setTimeout(async()=>{try{await db('POST','adhkar_log?on_conflict=user_id,log_date,item',{log_date:today(),item:k,count:AK[k]},{Prefer:'resolution=merge-duplicates,return=minimal'});delete wFail[k];wSaveBadge()}catch(e){wFail[k]=1;wSaveBadge()}},500)}
 function wInc(k,d,tg){const n=(AK[k]||0)+d;wSet(k,n);if(d>0&&n===tg&&navigator.vibrate)navigator.vibrate(30)}
 function wTick(){if(!WT||!$('#wcount'))return;const now=new Date(),nm=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;let nx=WP.find(p=>WT[p[0]]&&hm(WT[p[0]])>nm),add=0;if(!nx){nx=WP[0];add=1440}const tgt=hm(WT[nx[0]])+add,sec=Math.max(0,Math.round((tgt-nm)*60)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;$('#wnext').textContent='الجاية: '+nx[1]+(add?' (بكره)':'');$('#wcount').textContent=(pad(h)+':'+pad(m)+':'+pad(s)).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});$('#wtm').textContent='الساعة '+T12m(tgt%1440)+' · القاهرة'}
 wMount();setInterval(()=>{if(document.querySelector('#worship.on'))wTick()},1000);
@@ -396,6 +400,7 @@ const CCSS=`
 #worship.w3 .w3big .row{display:flex;align-items:center;gap:8px;margin-top:14px}
 #worship.w3 .w3big .go{flex:1;height:44px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--flame),var(--sun));color:#fff;font-family:inherit;font-size:15px;font-weight:700}
 #worship.w3 .w3big .cnt{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-family:inherit;font-size:11.5px}
+#w3save{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:10060;background:#2a1c19;border:1px solid #4a3a36;color:#c9bdb8;font-size:11.5px;padding:6px 14px;border-radius:999px;display:none;font-family:inherit}
 #worship.w3 .w3big .tm{display:block;margin:0 0 3px;font-size:11.5px;color:var(--w3-mut);text-align:right;padding-inline-end:52px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #w3sess .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative;z-index:2}
 #w3sess .mid .big{font-size:34px;font-family:'Alexandria',sans-serif;font-weight:700;line-height:1.4}
