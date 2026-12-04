@@ -108,8 +108,15 @@ function score(){
  CATS.forEach(c=>{if(!catDone(c))L.pending.push(c.n)});
  return L;
 }
-function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}))});return o}
-const NAW='<div class="card"><b style="font-size:13px">نوافل<span class="tag">٣ × ١</span></b><div class="chips" style="padding-inline-start:0">'+SUN.filter(function(s){return !s[2]}).map(function(s){return '<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+' · ١</button>'}).join('')+'</div></div>';
+function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}));NAWS.filter(w=>w.after===p.id).forEach(w=>o.push({k:'n',w:w,n:w.n,t:w.w,st:nstate(w)}))});return o}
+const NAWS=[{id:'Duha',n:'الضحى',w:'الشروق ← الضهر',from:'06:36',to:'11:45',ask:'صلّيت الضحى؟',after:'Fajr'},
+ {id:'Witr',n:'الوتر',w:'بعد العشاء ← الفجر',from:'18:17',to:'05:04',ask:'صلّيت الوتر؟',after:'Isha'},
+ {id:'Qiyam',n:'قيام الليل',w:'الثلث الأخير قبل الفجر',from:'02:02',to:'05:04',ask:'قمت الليل؟',after:'Isha'}];
+const hm2=v=>{const a=String(v).split(':');return Number(a[0])*60+Number(a[1]||0)};
+function nstate(w){if(S.m[w.id]===true)return 'done';const d=new Date(),nm=d.getHours()*60+d.getMinutes();
+ const f=hm2(w.from),t=hm2(w.to);
+ if(f<t){if(nm>=f&&nm<t)return 'open';return nm>=t?'past':'soon'}
+ if(nm>=f||nm<t)return 'open';return 'past'}
 function render(){
  const it=items(),openIdx=it.findIndex(x=>!x.done),sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
@@ -118,6 +125,11 @@ function render(){
   +'<div><div class="prow2"><span>الأذكار</span><span>'+AR(dc)+' / '+AR(CATS.length)+'</span></div><div class="bar"><i style="width:'+(dc/CATS.length*100)+'%"></i></div></div>'
   +'<div class="ledger"><span>صلاة <b>'+NUM(sc.prayers)+'</b></span><span>مسجد <b>'+NUM(sc.masjid)+'</b></span><span>سنن <b>'+NUM(sc.sunnah)+'</b></span><span>أذكار <b>'+NUM(sc.athkar)+'</b></span><span>أثر <b>'+NUM(sc.impact)+'</b></span></div>';
  $('#line').innerHTML=it.map((x,i)=>{
+  if(x.k==='n'){const w=x.w,st=x.st;
+   const label=st==='done'?'تم ✓':st==='open'?'معلّق':st==='past'?'فاتت':'لسه مجاش';
+   const col=st==='done'?'var(--sun)':'var(--mist)';
+   const extra=st==='open'?'<div class="ask">'+w.ask+'</div><div class="btns"><button class="btn" onclick="tapM(\''+w.id+'\')">أيوه</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">لسه</button></div>':'';
+   return '<div class="card prow '+(st==='done'?'done':'')+'"><div class="row"><button class="chk" onclick="tapM(\''+w.id+'\')">✓</button><div style="flex:1"><b style="font-size:13px">'+w.n+'<span class="tag">'+w.t+'</span></b></div><span style="font-size:11px;color:'+col+'">'+label+'</span></div>'+extra+'</div>'}
   if(i===openIdx){
    if(x.k==='p'){const p=x.p;
     const sun=SUN.filter(s=>s[2]===p.id);
@@ -125,7 +137,7 @@ function render(){
      +'<div class="ask">صلّيت '+p.n+'؟</div>'
      +'<div class="btns"><button class="btn" onclick="ans(\''+p.id+'\',true)">صلّيت</button><button class="btn gh" onclick="ans(\''+p.id+'\',false)">لسه</button></div>'
      +'<div class="chips" style="padding:0"><button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 في المسجد · ٢</button>'
-     +sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+' · ١</button>').join('')+'</div></div>'}
+     +'<span style="font-size:11px;color:var(--mist);align-self:center;padding-inline-end:6px">السنة؟</span>'+sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+' · ١</button>').join('')+'</div></div>'}
    return '<div class="open"><div class="t"><b>'+x.c.n+'</b><span>'+x.t+'</span><em>'+AR(Math.round(x.frac*x.tot))+' من '+AR(x.tot)+'</em></div>'
     +'<div class="ask">أذكار '+x.c.n.replace('أذكار ','')+' لسه؟</div>'
     +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">بعدين</button></div></div>';
@@ -138,7 +150,7 @@ function render(){
   return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="openCat(\''+x.c.id+'\')"><div class="row">'
    +'<div style="width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;'+(x.done?'background:var(--crimson);border-color:var(--crimson);color:#fff':'color:transparent')+'">✓</div>'
    +'<div style="flex:1"><b style="font-size:13px">'+x.n+'<span class="tag">'+x.t+'</span></b></div>'
-   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':NUM(x.frac*CAT_PTS)+' / '+AR(CAT_PTS))+'</span></div></div>'}).join('')+NAW;
+   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':NUM(x.frac*CAT_PTS)+' / '+AR(CAT_PTS))+'</span></div></div>'}).join('');
  $('#cat').classList.remove('on');$('#line').style.display='flex';
 }
 function ans(id,v){S.p[id]=(S.p[id]===v)?undefined:v;if(v===false&&S.m[id])S.m[id]=false;save();render();toast(v?'تمت ✓':'معلّقة')}
