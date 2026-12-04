@@ -109,6 +109,7 @@ function score(){
  return L;
 }
 function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}))});return o}
+const NAW='<div class="card"><b style="font-size:13px">نوافل<span class="tag">٣ × ١</span></b><div class="chips" style="padding-inline-start:0">'+SUN.filter(function(s){return !s[2]}).map(function(s){return '<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+' · ١</button>'}).join('')+'</div></div>';
 function render(){
  const it=items(),openIdx=it.findIndex(x=>!x.done),sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
@@ -137,7 +138,7 @@ function render(){
   return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="openCat(\''+x.c.id+'\')"><div class="row">'
    +'<div style="width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;'+(x.done?'background:var(--crimson);border-color:var(--crimson);color:#fff':'color:transparent')+'">✓</div>'
    +'<div style="flex:1"><b style="font-size:13px">'+x.n+'<span class="tag">'+x.t+'</span></b></div>'
-   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':NUM(x.frac*CAT_PTS)+' / '+AR(CAT_PTS))+'</span></div></div>'}).join('');
+   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':NUM(x.frac*CAT_PTS)+' / '+AR(CAT_PTS))+'</span></div></div>'}).join('')+NAW;
  $('#cat').classList.remove('on');$('#line').style.display='flex';
 }
 function ans(id,v){S.p[id]=(S.p[id]===v)?undefined:v;if(v===false&&S.m[id])S.m[id]=false;save();render();toast(v?'تمت ✓':'معلّقة')}
@@ -184,14 +185,16 @@ function impact(){S.impact=Math.min(IMPACT_CAP+2,(S.impact||0)+1);save();report(
 function selfTest(){
  const base={p:{},m:{},c:{},impact:0};
  const run=(st)=>{const old=S;S=JSON.parse(JSON.stringify(st));const r=score();S=old;return r};
- const A=JSON.parse(JSON.stringify(base));A.c.sabah={0:1,1:1,2:1};
+ const saved=CATS.slice();CATS.push({id:'__t',n:'فئة اختبار',win:'',after:'',items:[1,1,1,1,1,1,1,1]});
+ const A=JSON.parse(JSON.stringify(base));A.c.__t={0:1,1:1,2:1};
+ const a=run(A);CATS.length=0;saved.forEach(function(x){CATS.push(x)});
  const B1=JSON.parse(JSON.stringify(base));P.forEach(p=>B1.p[p.id]=true);
  const B2=JSON.parse(JSON.stringify(B1));P.forEach(p=>B2.m[p.id]=true);
  const C=JSON.parse(JSON.stringify(base));P.forEach(p=>C.p[p.id]=true);C.m.Fajr=true;C.m.Asr=true;
  ['Fajr_sunnah','Dhuhr_before','Dhuhr_after','Maghrib_after','Isha_after','Witr'].forEach(k=>C.m[k]=true);
  CATS.forEach(c=>{C.c[c.id]={};c.items.forEach((t,i)=>C.c[c.id][i]=t)});
  C.impact=4;
- const a=run(A),b1=run(B1),b2=run(B2),c=run(C);
+ const b1=run(B1),b2=run(B2),c=run(C);
  $('#line').style.display='none';$('#cat').classList.add('on');
  $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>اختبار الحساب</b><em>'+AR(MAX)+' نقطة</em></div>'
   +'<div class="card">'
