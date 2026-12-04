@@ -25,7 +25,7 @@ const HN=n=>HNAR[String(n||'').trim()]||n;window.lhHN=HN;
 const N=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function hMount(){
  if($('#hb'))return;
- const w=document.createElement('div');w.innerHTML='<div class="sec"><h2>العادات</h2><button class="add" id="hba">+ عادة</button></div><div id="hsum"></div><div id="hb"></div>';
+ const w=document.createElement('div');w.innerHTML='<div class="sec"><h2>العادات</h2><button class="add" id="hba">+ عادة</button></div><div id="hsum"></div><div id="hb"><div class="card" style="text-align:center;opacity:.6">…</div></div>';
  const first=$('#tl').previousElementSibling;first.before(...w.children);
  $('#hba').onclick=()=>sheet('عادة جديدة',CFG.habits.fields({}),async o=>{CFG.habits.clean(o);o.position=HB.length;await ins('habits',o);hLoad()});
 }
@@ -33,7 +33,8 @@ async function hLoad(){
  hMount();const since=dback(120);
  let h,l,p,a;try{[h,l,p,a]=await Promise.all([sel('habits','archived=eq.false&active=eq.true&select=*&order=position.asc,created_at.asc'),sel('habit_logs','log_date=gte.'+since+'&select=*&limit=5000'),sel('prayer_log','log_date=gte.'+since+'&select=*&limit=5000'),sel('adhkar_log','log_date=gte.'+since+'&select=*&limit=5000')])}catch(e){if((window.__hTry=(window.__hTry||0)+1)<=6)setTimeout(()=>hLoad().catch(()=>{}),2500);return}
  /* an empty list is not shown as empty until it has stayed empty for 12s of retries */
- if(!h.length&&(window.__hE=(window.__hE||0)+1)<=6){setTimeout(()=>hLoad().catch(()=>{}),2000);return}
+ /* the empty state is shown only after a read succeeded AND the session is proven by a table he always has (tasks or clients); never on elapsed time */
+ if(!h.length){let ok=false;try{ok=!!((await sel('tasks','select=id&limit=1')).length||(await sel('clients','select=id&limit=1')).length)}catch(e){}if(!ok){setTimeout(()=>hLoad().catch(()=>{}),2000);return}}
  window.__hE=0;window.__hTry=0;
  HB=h;HL={};l.forEach(r=>{(HL[r.habit_id]=HL[r.habit_id]||{})[r.log_date]=r});PLg={};p.forEach(r=>{(PLg[r.log_date]=PLg[r.log_date]||{})[r.prayer]=r});ADg={};a.forEach(r=>{(ADg[r.log_date]=ADg[r.log_date]||{})[r.item]=r.count});hRender();
 }
