@@ -23,10 +23,12 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #sf .qch{font:inherit;font-size:12.5px;background:#fff;color:#241f1a;border:1.5px solid #e9dfd2;border-radius:999px;padding:7px 12px}
 #sf .qch.on{background:#F97316;color:#fff;border-color:#F97316}
 #sf .qtimein{font:inherit;font-size:13px;border:1.5px solid #e9dfd2;border-radius:12px;padding:6px 10px;background:#fff;color:#241f1a}
-.t12{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.t12 select{font:inherit;font-size:14px;border:1.5px solid #e9dfd2;border-radius:12px;padding:7px 9px;background:#fff;color:#241f1a;cursor:pointer}
+.t12{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;flex-wrap:nowrap;width:auto!important}
+.t12row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.t12row2 .qch{flex:0 0 auto}
+.t12 select{font:inherit;font-size:14px;border:1.5px solid #e9dfd2;border-radius:12px;padding:7px 9px;background:#fff;color:#241f1a;cursor:pointer;flex:0 0 auto!important;width:auto!important;min-width:64px;height:auto!important;margin:0!important}
 .t12c{color:#8a7a6d;font-weight:700}
-.t12ap{font:inherit;font-size:13px;border:1.5px solid #e9dfd2;background:#fff;color:#4a3a34;border-radius:11px;padding:7px 11px;cursor:pointer;min-width:36px}
+.t12ap{flex:0 0 auto!important;font:inherit;font-size:13px;border:1.5px solid #e9dfd2;background:#fff;color:#4a3a34;border-radius:11px;padding:7px 11px;cursor:pointer;min-width:36px}
 .t12ap.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent;color:#fff;font-weight:700}
 .t12lab{font-size:12px;color:#8a7a6d;margin-top:7px}
 .qtshow{font-size:12px;color:#8a7a6d;margin-top:7px}
@@ -353,7 +355,7 @@ $('#ta').onclick=()=>{
  f.innerHTML=`<label>المهمة<input id="qt" placeholder="اكتب المهمة… مثال: كلم العميل الساعة ٦:٣٠ م" autofocus></label>
  <div class="dact" id="qprev">بيفهم: بكرة · بعد ٣ أيام · الأحد · كل يوم · !مهم · شغل</div>
  <div class="qgrp"><span>التاريخ</span>${chips('date',DAYS)}</div>
- <div class="qgrp"><span>الوقت (اختياري)</span><div class="dchips">${t12HTML('qt12','')}<button type="button" class="qch on" id="qtnone">بدون وقت</button></div><div class="qtshow" id="qtshow">من غير وقت — اختار الساعة والصبح أو بالليل</div></div>
+ <div class="qgrp"><span>الوقت (اختياري)</span><div class="t12row2">${t12HTML('qt12','')}<button type="button" class="qch on" id="qtnone">بدون وقت</button></div><div class="qtshow" id="qtshow">من غير وقت — اختار الساعة والصبح أو بالليل</div></div>
  <div class="qgrp"><span>الأهمية</span>${chips('pri',PRI)}</div>
  <div class="qgrp"><span>التكرار</span>${chips('rep',REP)}</div>
  <div class="qgrp"><span>المجال</span>${chips('area',ARS)}</div>
