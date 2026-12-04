@@ -154,8 +154,10 @@ function dHome(){
  var hh=now.getHours()%12; if(hh===0)hh=12;
  var clock=arNum(hh)+':'+arNum(String(now.getMinutes()).padStart(2,'0'))+(now.getHours()<12?' ص':' م');
  var dateTxt=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
- var p=typeof prayer==='function'?prayer():null;
- var cd=''; if(p&&p.mins!=null){cd='فاضل '+leftTxt(p.mins).replace('باقي ','')+' على '+(p.name||'');}
+ var T0=null; try{T0=ls('lhPT'+today())}catch(e){T0=null}
+ var PN=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+ var cd='';
+ for(var qi=0;qi<PN.length;qi++){var mm0=hm2m(T0&&T0[PN[qi][0]]);if(mm0!=null&&mm0>nowM){var dm=mm0-nowM;cd='فاضل '+leftTxt(dm).replace('باقي ','')+' على '+PN[qi][1];break}}
  var T=null; try{T=ls('lhPT'+today())}catch(e){T=null}
  var PR=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
  var f=hm2m(T&&T.Fajr), mg=hm2m(T&&T.Maghrib);
@@ -164,15 +166,18 @@ function dHome(){
   var pct=function(m){var x=(m-f)/(mg-f)*100;return Math.max(0,Math.min(100,x))};
   var dots=PR.map(function(x){var m=hm2m(T[x[0]]);if(m==null)return '';
     var left=pct(m);var done=m<=nowM;
-    return '<div class="dlp'+(done?' done':'')+'" style="left:'+left.toFixed(1)+'%"><i></i><b>'+x[1]+'</b><span dir="ltr">'+String(T[x[0]]).slice(0,5)+'</span></div>'}).join('');
+    var tt=String(T[x[0]]).slice(0,5).split(':');var ttxt=arNum(tt[0])+':'+arNum(tt[1]||'00');
+    var tf=left<7?'0':(left>93?'-100%':'-50%');
+    return '<div class="dlp'+(done?' done':'')+'" style="left:'+left.toFixed(1)+'%;transform:translateX('+tf+')"><i></i><b>'+x[1]+'</b><span dir="rtl">'+ttxt+'</span></div>'}).join('');
   var cur=pct(nowM);
   line='<div class="dline"><div class="dltrack"><i class="dlfill" style="width:'+cur.toFixed(1)+'%"></i></div><i class="dlnow" style="left:'+cur.toFixed(1)+'%"></i>'+dots+'</div>';
  }
- var leftTasks=0; try{leftTasks=(typeof OPEN!=='undefined'?OPEN.filter(open).length:0)}catch(e){}
+ var allT=[]; try{allT=(window.T&&T.tasks)?T.tasks:[]}catch(e){allT=[]}
+ var arr=allT.filter(function(x){return x.status!=='done'&&x.status!=='archived'});
+ var leftTasks=arr.length;
  var hn=null; try{hn=habitsN()}catch(e){}
  var leftH=hn?(hn.t-hn.d):0;
  var counts='<div class="dcounts"><div><b>'+arNum(leftTasks)+'</b><span>مهمة فاضلة</span></div><div><b>'+arNum(leftH)+'</b><span>عادة فاضلة</span></div></div>';
- var arr=[]; try{arr=OPEN.filter(open)}catch(e){arr=[]}
  arr.sort(function(a,b){var ao=isOver(a)?0:1,bo=isOver(b)?0:1;return ao-bo});
  var tasks=arr.slice(0,3).map(function(t){
    return '<div class="dtsk" data-tid="'+t.id+'"><i class="dtchk"></i><div><b>'+esc(t.title)+'</b><span>'+esc(ARe(t.area))+(t.due_time?' · '+fmtT(t.due_time):'')+(isOver(t)?' · متأخرة':'')+'</span></div></div>'
