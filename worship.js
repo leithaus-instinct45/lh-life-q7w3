@@ -452,7 +452,7 @@ const CCSS=`
 #w3sess[data-len="l"] .hint,#w3sess[data-len="xl"] .hint{font-size:10.5px}
 #w3sess .endrow b{font-size:12.5px;color:var(--sun);font-weight:600}
 @media (min-width:700px) and (orientation:portrait){
-  #w3sess .body{justify-content:flex-start;gap:26px;padding:7vh 30px 0}
+  #w3sess .body{justify-content:space-evenly;gap:20px;padding:2vh 30px 3vh}
   #w3sess .txt{font-size:31px;line-height:2.1;max-width:620px}
   #w3sess .hint{font-size:12.5px}
   #w3sess .ring{width:440px;height:440px}
@@ -461,12 +461,12 @@ const CCSS=`
   #w3sess[data-len="m"] .txt{font-size:24px}
   #w3sess[data-len="l"] .txt{font-size:21px}
   #w3sess[data-len="xl"] .txt{font-size:19px}
-  #w3sess[data-len="m"] .ring{width:230px;height:230px}
-  #w3sess[data-len="l"] .ring{width:190px;height:190px}
-  #w3sess[data-len="xl"] .ring{width:170px;height:170px}
-  #w3sess[data-len="m"] .ring .in b{font-size:60px}
-  #w3sess[data-len="l"] .ring .in b{font-size:50px}
-  #w3sess[data-len="xl"] .ring .in b{font-size:44px}
+  #w3sess[data-len="m"] .ring{width:300px;height:300px}
+  #w3sess[data-len="l"] .ring{width:250px;height:250px}
+  #w3sess[data-len="xl"] .ring{width:215px;height:215px}
+  #w3sess[data-len="m"] .ring .in b{font-size:76px}
+  #w3sess[data-len="l"] .ring .in b{font-size:62px}
+  #w3sess[data-len="xl"] .ring .in b{font-size:54px}
   #w3sess .ring .in span{font-size:14px}
   #w3sess .bar{max-width:620px;margin:16px auto 0;width:100%}
   #worship.w3 .w3chain{max-width:720px}
