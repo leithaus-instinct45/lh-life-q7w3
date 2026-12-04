@@ -247,7 +247,7 @@ function drawCat(){const c=CUR,st=S.c[c.id]||{},done=allDone(c);
     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">'
     +'<span style="font-size:13px;color:'+(fin?'var(--sun)':'var(--mist)')+'">'+(fin?'تم ✓':PAIR(AR(g),AR(t)))+'</span>'
     +'<span class="tag" style="font-size:10.5px">'+(fin?'':'دوس للتسبيح')+'</span></div></div>'}).join('')
-  +'<button class="btn" style="width:100%;margin-top:6px'+(done?'':';opacity:.4')+'"'+(done?'':' disabled')+' onclick="finishCat()">خلصت الأذكار</button>';
+  +'<button class="btn'+(done?'':' gh')+'" style="width:100%;margin-top:6px" onclick="'+(done?'finishCat()':'toast(\'لسه فيه أذكار\')')+'">خلصت الأذكار'+(done?'':' · '+PAIR(AR(got),AR(c.items.length)))+'</button>';
 }
 function countDhikr(k){const c=CUR,st=S.c[c.id]||{};st[k]=Math.min(c.items[k],(st[k]||0)+1);S.c[c.id]=st;save();drawCat()}
 function allDone(c){const st=S.c[c.id]||{};return c.items.every((t,i)=>(st[i]||0)>=t)}
