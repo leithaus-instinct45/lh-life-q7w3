@@ -230,7 +230,8 @@ function paint(){
       +'<div class="note"><span>تذكير واحد في اليوم</span><button class="gh2" id="w3so" type="button">مش النهارده</button></div></div>';
   const askList=PR.filter(function(p){return !p[2]&&t[p[0]]&&hm(t[p[0]])<=now&&!(pvPl(p[0])&&pvPl(p[0]).prayed)});
   const askK=askList.length?askList[0][0]:null;
-  const askHtml=askK?('<div class="w3ask"><span class="q">صلّيت '+(PR.find(function(p){return p[0]===askK})||['',''])[1]+'؟</span><span class="tm">'+lt(t[askK])+'</span>'
+  const ASK_ON=false; /* ask card: built and wired, hidden until asked for */
+  const askHtml=ASK_ON&&askK?('<div class="w3ask"><span class="q">صلّيت '+(PR.find(function(p){return p[0]===askK})||['',''])[1]+'؟</span><span class="tm">'+lt(t[askK])+'</span>'
     +'<span class="b"><button type="button" class="w3chip on" data-ask="'+askK+'">صلّيت</button><button type="button" class="w3chip" data-askm="'+askK+'">مسجد</button></span></div>'):'';
   try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
   root.innerHTML=
@@ -244,12 +245,6 @@ function paint(){
     +'<div class="w3plist">'+rows+'</div>'
     +'<div class="w3sec"><h2>الأذكار</h2><span class="ln"></span><span class="cnt">مربوطة بمواعيدها</span></div>'
     +adh
-    +'<div class="w3sec"><h2>عاداتك</h2><span class="ln"></span></div>'
-    +'<div class="w3cnt">'
-      +'<div class="c"><button class="plus" data-c="salawat" type="button">+</button><b>'+A(s.n)+'</b><span>الصلاة على النبي ﷺ</span></div>'
-      +'<div class="c"><button class="plus" data-c="quran" type="button">+</button><b>'+A(q.n)+'</b><span>ورد القرآن · صفحة</span></div>'
-      +'<div class="c"><button class="plus" data-c="adhkar" type="button">+</button><b>'+A(ad.done)+'</b><span>الأذكار</span></div>'
-    +'</div>'
     +'<div class="w3sec"><h2>سنة اليوم</h2><span class="ln"></span><span class="cnt">واحدة في المرة</span></div>'
     +sun
     +'<button class="w3rep" id="w3rep" type="button"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="tx"><b>تقرير اليوم</b><span>صلوات '+A(pc)+' · أذكار '+A(ad.done)+' · سنة '+(sdone?'تمّت':'لسه')+'</span></span><span style="color:var(--w3-mut)">‹</span></button>';
