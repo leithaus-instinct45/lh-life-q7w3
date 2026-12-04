@@ -396,7 +396,7 @@ const CCSS=`
 #worship.w3 .w3big .row{display:flex;align-items:center;gap:8px;margin-top:14px}
 #worship.w3 .w3big .go{flex:1;height:44px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--flame),var(--sun));color:#fff;font-family:inherit;font-size:15px;font-weight:700}
 #worship.w3 .w3big .cnt{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-family:inherit;font-size:11.5px}
-#worship.w3 .w3big .tm{position:absolute;top:12px;right:14px;font-size:11.5px;color:var(--w3-mut)}
+#worship.w3 .w3big .tm{display:block;margin:0 0 3px;font-size:11.5px;color:var(--w3-mut);text-align:right;padding-inline-end:52px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #w3sess .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative;z-index:2}
 #w3sess .mid .big{font-size:34px;font-family:'Alexandria',sans-serif;font-weight:700;line-height:1.4}
 #w3sess .mid .sub{font-size:12.5px;color:var(--w3-mut)}
