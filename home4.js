@@ -6,7 +6,7 @@ const pad=n=>String(n).padStart(2,'0');
 function today(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function nowM(){const d=new Date();return d.getHours()*60+d.getMinutes()}
 function mins(v){if(!v)return null;const a=String(v).slice(0,5).split(':');const h=parseInt(a[0],10),m=parseInt(a[1]||'0',10);return isNaN(h)?null:h*60+m}
-function fmt(m){return AR(pad(Math.floor(m/60)%24))+':'+AR(pad(m%60))}
+function fmt(m){return T12m(m)}
 function times(){try{return ls.get('lhPT'+today())}catch(e){return null}}
 function safe(k,d){try{const v=ls.get(k);return v==null?d:v}catch(e){return d}}
 
