@@ -5,6 +5,8 @@ const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const td=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+/* lhNoNav: a form submit must never reload the app */
+document.addEventListener('submit',function(e){e.preventDefault()},true);
 const CSS=`
 #daily>#sdoors{display:none!important}
 #daily>#line,#daily>#win,#daily>#strip,#daily>#qr,#daily>#now,#daily>#t3,#daily>#wins{grid-row:auto!important;grid-column:1/-1!important}
@@ -35,6 +37,7 @@ html[data-theme=light] #t3 .c i{border-color:#9b8f89}
 #now .nt{flex:1;min-width:0}#now .nt b{display:block;font-size:12px;color:var(--sun,#FE9003);letter-spacing:.3px;margin-bottom:2px}
 #now .nt span{display:block;font-size:15px;line-height:1.6}
 #now button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--lh-crimson,#9C1112);color:#F6F0F0;cursor:pointer;flex:none}
+#win .wo{border-radius:999px!important;padding:9px 18px!important;min-height:38px;background:rgba(156,17,18,.16)!important}
 #wins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #wins i{font-style:normal;font-size:12.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#2a1c19);background:var(--card,rgba(255,255,255,.04));color:var(--snow)}
 #wins i b{color:var(--sun,#FE9003);margin-inline-start:4px}`;
