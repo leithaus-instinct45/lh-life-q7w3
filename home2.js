@@ -71,7 +71,7 @@ document.head.insertAdjacentHTML('beforeend','<style id="home2css">'+CSS+'</styl
 
 function mins(v){if(!v)return null;const a=String(v).slice(0,5).split(':');const h=parseInt(a[0],10),m=parseInt(a[1]||'0',10);return isNaN(h)?null:h*60+m}
 function timesToday(){try{return ls('lhPT'+today())}catch(e){return null}}
-function fmt(m){const h=Math.floor(m/60)%24,mi=m%60;return AR(h)+':'+AR(String(mi).padStart(2,'0'))}
+function fmt(m){return T12m(m)}
 function left(d){const h=Math.floor(d/60),m=d%60;return 'باقي '+(h?AR(h)+' س ':'')+AR(m)+' د'}
 
 function ptu(u,rx,ry,cx,base){const x=cx+rx*(1-2*u);const k=Math.max(0,1-Math.pow((x-cx)/rx,2));return [x,base-ry*Math.sqrt(k)]}
