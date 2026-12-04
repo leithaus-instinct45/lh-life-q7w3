@@ -62,6 +62,7 @@ if(S)wLoad().catch(()=>{});
 /* ---- worship3: العبادات layout per approved mock (safe overlay) ---- */
 (function(){
 if(window.__W3)return; window.__W3=1;
+const A=function(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
 const PR=[['Fajr','الفجر'],['Sunrise','الشروق',1],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 const SUNNAH={title:'الوتر',sub:'بعد العشاء، أو آخر الليل',
   text:'«يا أهل القرآن أوتروا؛ فإن الله وتر يحب الوتر»',grade:'صحيح',
@@ -167,7 +168,7 @@ function paint(){
     const k=p[0],isTime=!!p[2],tm=t[k]?hm(t[k]):null;
     const done=!isTime&&PL[k]&&PL[k].prayed, past=tm!=null&&tm<=now, isNext=k===nk;
     const cls=['w3pr',done?'done':'',past?'past':'',isNext?'next':'',i===0?'first':'',i===PR.length-1?'last':''].filter(Boolean).join(' ');
-    const left=isNext&&nmin!=null?('باقي '+AR(Math.max(0,Math.round(nmin-now)))+' د'):'';
+    const left=isNext&&nmin!=null?('باقي '+A(Math.max(0,Math.round(nmin-now)))+' د'):'';
     rows+='<button class="'+cls+'" data-p="'+k+'" type="button">'
       +(isNext?'<span class="tag">الجاي</span>':'')
       +'<span class="nm">'+p[1]+'</span>'
@@ -182,7 +183,7 @@ function paint(){
     if(g[0]==='sleep'){chip='<span class="w3chip">بعد العشاء</span>'}
     else{const st=adhState(g[0]);
       if(st.done)chip='<span class="w3chip">تمت</span>';
-      else if(st.open)chip='<span class="w3chip on">مفتوحة الآن</span><span class="w3chip" style="margin-inline-start:6px">'+AR(st.d)+' من '+AR(st.t)+'</span>';
+      else if(st.open)chip='<span class="w3chip on">مفتوحة الآن</span><span class="w3chip" style="margin-inline-start:6px">'+A(st.d)+' من '+A(st.t)+'</span>';
       else chip='<span class="w3chip">'+g[2]+'</span>';
       var isDone=st.done;
     }
@@ -204,21 +205,21 @@ function paint(){
      '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
     +'<div class="w3strip"><i></i><b>'+(PR.find(function(p){return p[0]===nk})||['','الصلاة'])[1]+'</b>'
       +'<span class="tm">'+(t[nk]?lt(t[nk]):'--')+'</span>'
-      +(nmin!=null?'<span class="sep">·</span><span class="lft">باقي '+AR(Math.max(0,Math.round(nmin-now)))+' د</span>':'')
+      +(nmin!=null?'<span class="sep">·</span><span class="lft">باقي '+A(Math.max(0,Math.round(nmin-now)))+' د</span>':'')
     +'</div>'
-    +'<div class="w3sec"><h2>صلوات اليوم</h2><span class="ln"></span><span class="cnt">'+AR(pc)+' من '+AR(doneP)+'</span></div>'
+    +'<div class="w3sec"><h2>صلوات اليوم</h2><span class="ln"></span><span class="cnt">'+A(pc)+' من '+A(doneP)+'</span></div>'
     +'<div class="w3plist">'+rows+'</div>'
     +'<div class="w3sec"><h2>الأذكار</h2><span class="ln"></span><span class="cnt">مربوطة بمواعيدها</span></div>'
     +adh
     +'<div class="w3sec"><h2>عاداتك</h2><span class="ln"></span></div>'
     +'<div class="w3cnt">'
-      +'<div class="c"><button class="plus" data-c="salawat" type="button">+</button><b>'+AR(s.n)+'</b><span>الصلاة على النبي ﷺ</span></div>'
-      +'<div class="c"><button class="plus" data-c="quran" type="button">+</button><b>'+AR(q.n)+'</b><span>ورد القرآن · صفحة</span></div>'
-      +'<div class="c"><button class="plus" data-c="adhkar" type="button">+</button><b>'+AR(ad.done)+'</b><span>الأذكار</span></div>'
+      +'<div class="c"><button class="plus" data-c="salawat" type="button">+</button><b>'+A(s.n)+'</b><span>الصلاة على النبي ﷺ</span></div>'
+      +'<div class="c"><button class="plus" data-c="quran" type="button">+</button><b>'+A(q.n)+'</b><span>ورد القرآن · صفحة</span></div>'
+      +'<div class="c"><button class="plus" data-c="adhkar" type="button">+</button><b>'+A(ad.done)+'</b><span>الأذكار</span></div>'
     +'</div>'
     +'<div class="w3sec"><h2>سنة اليوم</h2><span class="ln"></span><span class="cnt">واحدة في المرة</span></div>'
     +sun
-    +'<button class="w3rep" id="w3rep" type="button"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="tx"><b>تقرير اليوم</b><span>'+AR(pc)+' صلوات · '+AR(ad.done)+' أذكار · '+(sdone?'سنة واحدة':'بدون سنة')+'</span></span><span style="color:var(--w3-mut)">‹</span></button>';
+    +'<button class="w3rep" id="w3rep" type="button"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="tx"><b>تقرير اليوم</b><span>'+A(pc)+' صلوات · '+A(ad.done)+' أذكار · '+(sdone?'سنة واحدة':'بدون سنة')+'</span></span><span style="color:var(--w3-mut)">‹</span></button>';
   root.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){w3Sheet(b.dataset.p)}});
   root.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){w3Adhkar(b.dataset.g)}});
   root.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){
@@ -230,7 +231,7 @@ function paint(){
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
-    const lines=[['صلوات اليوم',AR(pc)+' من '+AR(doneP)],['الأذكار',AR(ad.done)+' من '+AR(ad.tot)],['الصلاة على النبي',AR(s.n)],['ورد القرآن',AR(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
+    const lines=[['صلوات اليوم',A(pc)+' من '+A(doneP)],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',A(s.n)],['ورد القرآن',A(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
     w3Panel('تقرير اليوم',lines.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--w3-line);font-size:14px"><span style="color:var(--w3-mut)">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(''));
   };
 }
@@ -267,12 +268,12 @@ function w3Adhkar(g){
     +items.map(function(i){const c=AK[i[0]]||0,ok=c>=i[2];
       return '<button type="button" data-a="'+i[0]+'" style="display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--w3-line);padding:11px 0;color:inherit;font:inherit">'
       +'<span style="flex:1;font-size:13.5px;line-height:1.9;'+(ok?'opacity:.5':'')+'">'+esc(i[1])+'</span>'
-      +'<span style="font-size:13px;color:'+(ok?'var(--w3-red)':'var(--w3-mut)')+';white-space:nowrap">'+AR(c)+' / '+AR(i[2])+'</span></button>'}).join('');
+      +'<span style="font-size:13px;color:'+(ok?'var(--w3-red)':'var(--w3-mut)')+';white-space:nowrap">'+A(c)+' / '+A(i[2])+'</span></button>'}).join('');
   const ov=panel(g==='sleep'?'أذكار النوم':(g==='masa'?'أذكار المساء':'أذكار الصباح'),html);
   ov.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){
     const id=b.dataset.a,it=items.find(function(x){return x[0]===id});
     const c=(AK[id]||0)+1;wInc(id,1,it[2]);
-    const sp=b.querySelector('span:last-child');if(sp)sp.textContent=AR(Math.min(c,it[2]))+' / '+AR(it[2]);
+    const sp=b.querySelector('span:last-child');if(sp)sp.textContent=A(Math.min(c,it[2]))+' / '+A(it[2]);
     if(c>=it[2]){b.querySelector('span:first-child').style.opacity='.5';sp.style.color='var(--w3-red)'}
   }});
 }
