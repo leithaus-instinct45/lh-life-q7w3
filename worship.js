@@ -409,7 +409,7 @@ const CCSS=`
 }
 @media (max-width:699px){#worship.w3 .w3rail{display:none}}
 /* keep the rest of the app exactly as it was before the web fonts loaded */
-html body{font-family:Alexandria,system-ui,sans-serif}
+html body{font-family:Alexandria,system-ui,sans-serif!important}
 #worship.w3,#w3root,#w3sess{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
 #w3sess{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:radial-gradient(120% 55% at 100% 0%,rgba(253,54,27,.26),rgba(254,96,23,.10) 42%,transparent 68%),var(--w3-bg);color:var(--w3-fg);padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
 #w3sess .top{display:flex;align-items:flex-start;gap:10px}
