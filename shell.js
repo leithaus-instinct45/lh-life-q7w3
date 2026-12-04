@@ -253,8 +253,9 @@ function paintCount(){const el=document.getElementById('capc');if(!el)return;
 function capClose(){const w=document.getElementById('capwrap');if(w)w.remove()}
 function capOpen(){
  if(document.getElementById('capwrap'))return;
+ {const lg=document.getElementById('login');if(!S||(lg&&lg.getBoundingClientRect().width>0&&getComputedStyle(lg).display!=='none'))return}/* never open over the login screen */
  const w=document.createElement('div');w.className='capwrap';w.id='capwrap';
- w.innerHTML='<div class="cap"><h3>إضافة سريعة <span id="capc">'+svg('inbox')+' الوارد</span></h3>'
+ w.innerHTML='<style>#capwrap .cap{position:relative}#capwrap .capx{position:absolute;top:12px;left:14px;width:44px;height:44px;border-radius:999px;border:1px solid #3a2a26;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}#capwrap #capin.need{border-color:var(--lh-crimson,#9C1112);box-shadow:0 0 0 3px rgba(156,17,18,.35);transition:box-shadow .26s cubic-bezier(0.05,0.7,0.1,1.0)}#capwrap .capt:active{transform:scale(.96)}</style><div class="cap"><button class="capx" type="button" id="capx" aria-label="إغلاق">×</button><h3>إضافة سريعة <span id="capc">'+svg('inbox')+' الوارد</span></h3>'
   +'<input id="capin" placeholder="اكتب هنا… وبعدها اختار نوعها" autocomplete="off" enterkeyhint="done">'
   +'<div class="captypes">'
   +'<button class="capt" type="button" data-t="task">مهمة</button>'
@@ -270,7 +271,7 @@ function capOpen(){
  const inp=document.getElementById('capin');setTimeout(()=>{try{inp.focus()}catch(e){}},60);
  const numOf=t=>{const s=String(t).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[\u066B,\u066C]/g,'.');const m=s.match(/\d+(?:\.\d+)?/);return m?Number(m[0]):0};
  const saveTo=async type=>{
-  const t=inp.value.trim();if(!t){inp.focus();return}
+  const t=inp.value.trim();if(!t){inp.focus();inp.classList.add('need');setTimeout(()=>inp.classList.remove('need'),1400);toast('اكتب الأول وبعدها اختار النوع');return}
   const bt=document.getElementById('capsave');if(bt)bt.disabled=true;
   try{
    if(type==='task'){await ins('tasks',{title:t,area:'life'});toast('بقت مهمة');if(window.paintToday)window.paintToday();if(window.dTasks)dTasks()}
@@ -283,6 +284,7 @@ function capOpen(){
  };
  $$('#capwrap .capt').forEach(b=>b.onclick=()=>saveTo(b.dataset.t));
  document.getElementById('capsave').onclick=()=>saveTo('inbox');
+ document.getElementById('capx').onclick=()=>capClose();
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveTo('inbox')}});
  document.getElementById('capview').onclick=()=>{capClose();scr('inbox')};
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -329,4 +331,8 @@ css();
 const start=ls('lhTab');
 const known=['daily','tasks','habits','worship','journal','more','content','learn','money','notes','settings','inbox'];
 scr(known.includes(start)?start:'daily');
+
+/* the quick-add sheet never outlives a page change or a sign-out */
+try{const _go0=go;go=function(){capClose();return _go0.apply(this,arguments)}}catch(e){}
+try{const _sl0=showLogin;showLogin=function(){capClose();return _sl0.apply(this,arguments)}}catch(e){}
 })();
