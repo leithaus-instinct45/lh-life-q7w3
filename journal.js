@@ -7,8 +7,13 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const TD=()=>iso(new Date());
 const dName=s=>new Date(s+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 const PRS=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء'],['Duha','الضحى'],['Qiyam','قيام الليل'],['Witr','الوتر']];
+const FARD=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 const MOODS=[['😞','تعبان'],['😐','عادي'],['🙂','كويس'],['😄','حلو'],['🔥','ممتاز']];
+const FLDS=[['win','أحسن حاجة عملتها النهاردة'],['missed','حاجة معمّلتهاش وكنت عايزها'],['learned','حاجة اتعلمتها النهاردة'],['blessing','نعمة أشكر ربنا عليها']];
+const FID={win:'jwin',missed:'jmiss',learned:'jlearn',blessing:'jbl'};
 const css=`<style>
+#journal{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+@media (min-width:700px){#journal{padding-bottom:8px}}
 #journal .jhero{background:linear-gradient(160deg,#1b1512,#2a1d15 60%,#7a2b12);border-radius:22px;padding:20px 18px;color:#fff}
 #journal .jhero small{color:#f3c9a5;font-size:12px}
 #journal .jhero h1{margin:6px 0 0;font-size:22px;font-weight:800;letter-spacing:-.2px}
@@ -24,7 +29,7 @@ const css=`<style>
 #journal .moods{display:flex;gap:6px;margin:4px 0 12px}
 #journal .moods button{flex:1;padding:9px 0;border-radius:14px;border:1.5px solid #efe3d4;background:#fffdfa;font-size:19px;line-height:1;font-family:inherit}
 #journal .moods button.on{border-color:#FE9003;background:#fff3e2;box-shadow:0 0 0 3px #fde3c2 inset}
-#journal textarea.jbody{width:100%;min-height:150px;border:0;background:transparent;font-family:inherit;font-size:15.5px;line-height:1.9;color:#2a211a;resize:vertical;outline:none}
+#journal textarea.jbody{width:100%;min-height:130px;border:0;background:transparent;font-family:inherit;font-size:15.5px;line-height:1.9;color:#2a211a;resize:vertical;outline:none}
 #journal .jsave{font-size:11.5px;color:#8a7663;text-align:left;min-height:16px}
 #journal .jrow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #f3ebe1;cursor:pointer}
 #journal .jrow:last-child{border-bottom:0}
@@ -38,16 +43,30 @@ const css=`<style>
 #journal .jhint{display:block;font-size:11.5px;color:#9c8b78;line-height:1.6;margin-bottom:9px}
 #journal .chips{display:flex;flex-wrap:wrap;gap:7px}
 #journal .chip{border:1.5px solid #efe3d4;background:#fffdfa;color:#4a3a30;font-size:12.5px;padding:7px 12px;border-radius:20px}
+#journal .chip.sm{font-size:11.5px;padding:5px 11px}
 #journal .chip.on{background:linear-gradient(135deg,#FD361B,#FE9003);border-color:transparent;color:#fff}
-#journal .score{display:flex;align-items:center;gap:14px}
-#journal .ring{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
-#journal .ring i{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:800;color:#2a211a}
-#journal .score .sc{flex:1;text-align:right}
-#journal .score .sc b{display:block;font-size:15px;margin-bottom:3px}
-#journal .score .sc span{display:block;font-size:12px;color:#8a7663;line-height:1.7}
-
-#journal{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
-@media (min-width:700px){#journal{padding-bottom:8px}}
+#journal .jline{display:flex;align-items:baseline;gap:10px;margin-top:12px;font-size:13.5px;line-height:1.8}
+#journal .jline .k{color:#9c8b78;font-size:12px;min-width:40px;flex:0 0 auto}
+#journal .jline .v{flex:1}
+#journal .jline .v b{font-weight:800;color:#2a211a}
+#journal .jline .v s{text-decoration:none;color:#b3a294}
+#journal .jbar{height:6px;border-radius:99px;background:#f3e9dc;margin-top:7px;overflow:hidden}
+#journal .jbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FE9003,#FD361B)}
+#journal .jsplit{display:flex;gap:16px;margin-top:4px}
+#journal .jsplit .sp{flex:1;min-width:0}
+#journal .jsplit .sp i{display:block;font-style:normal;font-size:19px;font-weight:800;color:#2a211a}
+#journal .jsplit .sp span{display:block;font-size:11.5px;color:#9c8b78;margin-top:1px}
+#journal .jweek{display:flex;gap:6px;margin-top:12px;flex-direction:row-reverse}
+#journal .jweek .wd{flex:1;text-align:center;border-radius:12px;padding:7px 0 6px;background:#fbf4ea;border:1px solid #efe3d4}
+#journal .jweek .wd b{display:block;font-size:10.5px;color:#9c8b78;font-weight:600}
+#journal .jweek .wd i{display:block;font-style:normal;font-size:12.5px;font-weight:800;margin-top:3px;color:#4a3a30}
+#journal .jweek .wd.on{background:linear-gradient(160deg,#fff6ea,#ffe7cb);border-color:#f8d4a4}
+#journal .jweek .wd.on i{color:#b8560a}
+#journal .jprompt{font-size:14px;font-weight:800;color:#2a211a;margin:16px 0 7px}
+#journal details.jmore{margin-top:14px}
+#journal details.jmore summary{cursor:pointer;font-size:12.5px;color:#b8560a;list-style:none;outline:none}
+#journal details.jmore summary::-webkit-details-marker{display:none}
+#journal details.jmore .jlab:first-of-type{margin-top:12px}
 </style>`;
 jsc.insertAdjacentHTML('afterbegin',css);
 const sset=k=>{try{localStorage.setItem('lhJPin',k)}catch(e){}};
@@ -86,7 +105,7 @@ function lockScreen(){
   const v=$('#jpin').value.trim();if(!v)return;
   const h=await hpin(v,c.salt);
   if(h===c.hash){setUnlocked(true);draw()}else{$('#jpin').value='';toast('الرقم غلط',1)}};
- $('#jopen').onclick=go; $('#jpin').onkeydown=e=>{if(e.key==='Enter')go()};
+ $('#jopen').onclick=go;$('#jpin').onkeydown=e=>{if(e.key==='Enter')go()};
  setTimeout(()=>$('#jpin')&&$('#jpin').focus(),300);
 }
 let cur=TD();
@@ -95,56 +114,81 @@ async function editorScreen(){
  const body=(r&&r.body)||'',mood=r&&r.mood!=null?r.mood:null,grat=((r&&r.gratitude)||[])[0]||'';
  let past=[];try{past=(await sel('journal_days','select=*&order=day.desc&limit=8')).filter(x=>x.day!==day&&(x.body||'').trim())}catch(e){}
  const isToday=day===TD();
- let plog=[],hlog=[],habs=[],alog=[];
- try{[plog,hlog,habs,alog]=await Promise.all([sel('prayer_log','log_date=eq.'+day+'&select=*'),sel('habit_logs','log_date=eq.'+day+'&select=*'),sel('habits','select=*'),sel('adhkar_log','log_date=eq.'+day+'&select=*')])}catch(e){}
+ const wStart=iso(new Date(new Date(day+'T12:00').getTime()-6*864e5));
+ let plog=[],hlog=[],habs=[],alog=[],wplog=[];
+ try{[plog,hlog,habs,alog,wplog]=await Promise.all([
+   sel('prayer_log','log_date=eq.'+day+'&select=*'),
+   sel('habit_logs','log_date=eq.'+day+'&select=*'),
+   sel('habits','select=*'),
+   sel('adhkar_log','log_date=eq.'+day+'&select=*'),
+   sel('prayer_log','log_date=gte.'+wStart+'&log_date=lte.'+day+'&select=*')])}catch(e){}
  const prayed={};(plog||[]).forEach(x=>{if(x.prayed)prayed[x.prayer]=1});
  const hdone={};(hlog||[]).forEach(x=>{if(x.value)hdone[x.habit_id]=1});
  const hlist=(habs||[]).filter(h=>h.archived!==true);
  const aItems=(alog||[]).filter(x=>x.count>0).map(x=>String(x.item||''));
- const athDone={sabah:aItems.some(i=>i[0]==='s'),masa:aItems.some(i=>i[0]==='m'),wake:aItems.includes('wake'),sleep:aItems.includes('sleep')};
- const pDone=PRS.filter(p=>prayed[p[0]]).length,hDone=hlist.filter(h=>hdone[h.id]).length;
- const tot=PRS.length+hlist.length,dn=pDone+hDone,pct=tot?Math.round(dn/tot*100):0;
+ const ath={sabah:aItems.some(i=>i[0]==='s'),masa:aItems.some(i=>i[0]==='m'),wake:aItems.includes('wake'),sleep:aItems.includes('sleep')};
+ const pDone=PRS.filter(p=>prayed[p[0]]).length,pMiss=PRS.filter(p=>!prayed[p[0]]).map(p=>p[1]);
+ const hDone=hlist.filter(h=>hdone[h.id]).length,hMiss=hlist.filter(h=>!hdone[h.id]).map(h=>h.name);
+ const pPct=Math.round(pDone/PRS.length*100),hPct=hlist.length?Math.round(hDone/hlist.length*100):0;
+ const left=pMiss.length+hMiss.length+(ath.wake?0:1)+(ath.sleep?0:1);
+ const heroSub=left?('فاضل عليك '+(left===1?'حاجة واحدة':AR(left)+' حاجات')):'خلصت النهاردة، سجّل يومك';
+ const missTxt=(arr,n)=>arr.length?('<b>'+arr.slice(0,n).map(esc).join('، ')+'</b>'+(arr.length>n?' و'+AR(arr.length-n)+' كمان':'')):'';
+ const athChip=(k,lab)=>ath[k]?('<s>'+lab+'</s> ✓'):('<span class="chip sm" data-a="'+k+'">'+lab+'</span>');
+ const cells=[...Array(7)].map((_,i)=>{const d=iso(new Date(new Date(day+'T12:00').getTime()-(6-i)*864e5));
+  const n=(wplog||[]).filter(x=>x.log_date===d&&x.prayed&&FARD.indexOf(x.prayer)>=0).length;
+  return {d,n}});
+ const fullDays=cells.filter(c=>c.n>=FARD.length).length;
+ const pIdx=Math.floor(new Date(day+'T12:00').getTime()/864e5)%FLDS.length;
+ const mainF=FLDS[pIdx],otherF=FLDS.filter(f=>f[0]!==mainF[0]);
  const fld=(k,d)=>(r&&r[k]!=null?r[k]:d)||'';
- jsc.innerHTML=css+`<div class="jhero"><small>اليوميات${isToday?' · النهاردة':''}</small><h1>${dName(day)}</h1><p>${body.trim()?'مكتوبة':'لسه فاضية، سطر واحد يكفي'}</p></div>
- <div class="jcard"><b class="jt">صلوات النهاردة</b><span class="jhint">بتتعلّم لوحدها من اللي بتسجله في التطبيق — مش هتعلمها مرتين</span>
-  <div class="chips">${PRS.map(p=>`<span class="chip ${prayed[p[0]]?'on':''}">${p[1]}${prayed[p[0]]?' ✓':''}</span>`).join('')}</div></div>
- <div class="jcard"><b class="jt">عادات اليوم</b><span class="jhint">نفس الكلام: جاية من تاب العادات</span>
-  <div class="chips">${hlist.length?hlist.map(h=>`<span class="chip ${hdone[h.id]?'on':''}">${esc(h.name)}${hdone[h.id]?' ✓':''}</span>`).join(''):'<span class="jhint">مفيش عادات متسجلة لسه</span>'}</div></div>
- <div class="jcard"><b class="jt">أذكار اليوم</b><span class="jhint">الصباح والمساء من تاب العبادة · الاستيقاظ والنوم بتعلّمهم من هنا</span>
-  <div class="chips" id="jath">${[['wake','استيقاظ'],['sabah','صباح'],['masa','مساء'],['sleep','نوم']].map(a=>`<span class="chip ${athDone[a[0]]?'on':''}" data-a="${a[0]}">${a[1]}${athDone[a[0]]?' ✓':''}</span>`).join('')}</div></div>
- <div class="jcard"><b class="jt">درجة اليوم</b>
-  <div class="score"><div class="ring" style="background:conic-gradient(#FE9003 0 ${pct}%,#2a1c19 ${pct}% 100%)"><i dir="ltr">${pct}%</i></div>
-   <div class="sc"><b dir="ltr">${dn} / ${tot}</b><span>${AR(pDone)} صلوات · ${AR(hDone)} عادات · من أصل ${AR(tot)}</span><span class="jhint" style="margin:0">بتتحسب من نفس التكتات فوق، مش سؤال زيادة</span></div></div></div>
+ const anyOther=otherF.some(f=>String(fld(f[0],'')).trim());
+ const fInp=f=>'<input class="jinput" id="'+FID[f[0]]+'" value="'+esc(fld(f[0],''))+'" placeholder="'+f[1]+'">';
+ jsc.innerHTML=css+`<div class="jhero"><small>اليوميات${isToday?' · النهاردة':''}</small><h1>${dName(day)}</h1><p>${heroSub}</p></div>
+ <div class="jcard">
+  <b class="jt">فاضل عليك</b>
+  <div class="jline"><span class="k">صلوات</span><span class="v">${AR(pDone)} من ${AR(PRS.length)}${pMiss.length?' · فاضل '+missTxt(pMiss,3):' · كلهم ✓'}</span></div>
+  <div class="jbar"><i style="width:${pPct}%"></i></div>
+  <div class="jline"><span class="k">عادات</span><span class="v">${hlist.length?AR(hDone)+' من '+AR(hlist.length)+(hMiss.length?' · ناقص '+missTxt(hMiss,2):' · كلهم ✓'):'مفيش عادات متسجلة لسه'}</span></div>
+  <div class="jbar"><i style="width:${hPct}%"></i></div>
+  <div class="jline"><span class="k">أذكار</span><span class="v" id="jath">${athChip('wake','استيقظ')} · صباح ${ath.sabah?'✓':'✗'} · مساء ${ath.masa?'✓':'✗'} · ${athChip('sleep','نم')}</span></div>
+  <span class="jhint" style="margin:10px 0 0">الصباح والمساء بيتعلّموا من تاب العبادة، والصلاة والعادات من تاباتهم. مفيش حاجة بتتسجل مرتين.</span>
+ </div>
+ <div class="jcard"><b class="jt">درجة اليوم</b><span class="jhint">كل واحدة لوحدها، مش رقم واحد مخلوط</span>
+  <div class="jsplit">
+   <div class="sp"><i dir="ltr">${AR(pDone)}/${AR(PRS.length)}</i><span>صلوات · ${AR(pPct)}٪</span><div class="jbar"><i style="width:${pPct}%"></i></div></div>
+   <div class="sp"><i dir="ltr">${AR(hDone)}/${AR(hlist.length)}</i><span>عادات · ${AR(hPct)}٪</span><div class="jbar"><i style="width:${hPct}%"></i></div></div>
+  </div></div>
+ <div class="jcard"><b class="jt">الأسبوع ده</b><span class="jhint">${AR(fullDays)} من ${AR(7)} أيام فيها الخمس صلوات</span>
+  <div class="jweek">${cells.map(c=>`<div class="wd ${c.n>=FARD.length?'on':''}"><b dir="ltr">${AR(+c.d.slice(8))}</b><i dir="ltr">${AR(c.n)}/٥</i></div>`).join('')}</div></div>
  <div class="jcard">
   <div class="moods">${MOODS.map((m,i)=>`<button data-m="${i}" class="${mood===i?'on':''}" title="${m[1]}">${m[0]}</button>`).join('')}</div>
   <textarea class="jbody" id="jbody" placeholder="إيه اللي حصل النهاردة؟ وإيه اللي نفسك تعمله بكرة؟">${esc(body)}</textarea>
   <div class="jsave" id="jsave"></div>
-  <span class="jlab">أسئلة تساعدك (اختياري)</span>
-  <input class="jinput" id="jwin" value="${esc(fld('win',''))}" placeholder="أحسن حاجة عملتها النهاردة">
-  <div style="height:8px"></div>
-  <input class="jinput" id="jmiss" value="${esc(fld('missed',''))}" placeholder="حاجة معمّلتهاش وكنت عايزها">
-  <div style="height:8px"></div>
-  <input class="jinput" id="jlearn" value="${esc(fld('learned',''))}" placeholder="حاجة اتعلمتها">
-  <div style="height:8px"></div>
-  <input class="jinput" id="jbl" value="${esc(fld('blessing',''))}" placeholder="نعمة أشكر ربنا عليها">
-  <span class="jlab">امتنان (اختياري)</span>
-  <input class="jinput" id="jgrat" value="${esc(grat)}" placeholder="حاجة واحدة حمدت عليها النهاردة">
+  <div class="jprompt">${mainF[1]}</div>
+  ${fInp(mainF)}
+  <details class="jmore"${anyOther?' open':''}><summary>أسئلة تانية (اختياري)</summary>
+   ${otherF.map(f=>`<span class="jlab">${f[1]}</span>${fInp(f)}`).join('')}
+   <span class="jlab">امتنان (اختياري)</span>
+   <input class="jinput" id="jgrat" value="${esc(grat)}" placeholder="حاجة واحدة حمدت عليها النهاردة">
+  </details>
   <div class="jtop"><button id="jprev">‹ اليوم اللي فات</button><button id="jlock">🔒 اقفل</button><button id="jnext">${isToday?'':'اليوم التالي ›'}</button></div>
  </div>
  ${past.length?`<div class="jcard"><b style="font-size:13.5px">آخر الأيام</b>${past.map(p=>`<div class="jrow" data-d="${p.day}"><span class="d">${dName(p.day).replace(/،.*/,'')}</span><span class="t">${esc((p.body||'').replace(/\s+/g,' ').slice(0,90))}</span></div>`).join('')}</div>`:''}`;
  let h=null;const note=v=>{const s=$('#jsave');if(s)s.textContent=v};
+ const val=k=>{const e=$('#'+FID[k]);return e?(e.value||'').trim():''};
  const W0=fld('win',''),M0=fld('missed',''),L0=fld('learned',''),B0=fld('blessing','');
- const refl=()=>({win:($('#jwin').value||'').trim(),missed:($('#jmiss').value||'').trim(),learned:($('#jlearn').value||'').trim(),blessing:($('#jbl').value||'').trim()});
- const flushNow=async()=>{const b=$('#jbody').value,rf=refl();
-  if(b===body&&$('#jgrat').value===grat&&rf.win===W0&&rf.missed===M0&&rf.learned===L0&&rf.blessing===B0)return;
-  try{await saveEntry(day,Object.assign({body:b,gratitude:$('#jgrat').value.trim()?[$('#jgrat').value.trim()]:[]},rf));note('اتحفظ ✓')}catch(e){note('محفوظ على الجهاز، هيتزامن')}};
+ const refl=()=>({win:val('win'),missed:val('missed'),learned:val('learned'),blessing:val('blessing')});
+ const flushNow=async()=>{const b=$('#jbody').value,rf=refl(),g=$('#jgrat')?$('#jgrat').value.trim():'';
+  if(b===body&&g===grat&&rf.win===W0&&rf.missed===M0&&rf.learned===L0&&rf.blessing===B0)return;
+  try{await saveEntry(day,Object.assign({body:b,gratitude:g?[g]:[]},rf));note('اتحفظ ✓')}catch(e){note('محفوظ على الجهاز، هيتزامن')}};
  const deb=()=>{note('...');clearTimeout(h);h=setTimeout(flushNow,700)};
- $('#jbody').oninput=deb;$('#jgrat').oninput=deb;['#jwin','#jmiss','#jlearn','#jbl'].forEach(k=>{const e=$(k);if(e)e.oninput=deb});
+ $('#jbody').oninput=deb;
+ ['win','missed','learned','blessing'].forEach(k=>{const e=$('#'+FID[k]);if(e)e.oninput=deb});
+ if($('#jgrat'))$('#jgrat').oninput=deb;
  jsc.querySelectorAll('#jath .chip').forEach(c=>{c.onclick=async()=>{const k=c.dataset.a;
   if(c.classList.contains('on'))return;
-  if(k==='sabah'||k==='masa'){toast('علّم أذكار '+(k==='sabah'?'الصباح':'المساء')+' من تاب العبادة');return}
   try{await db('POST','adhkar_log?on_conflict=user_id,log_date,item',{log_date:day,item:k,count:1},{Prefer:'resolution=merge-duplicates,return=minimal'});
-   c.classList.add('on');c.textContent=c.textContent.trim()+' ✓';note('اتحفظ ✓')}catch(e){toast(e.message,1)}}});
+   c.outerHTML='<s>'+(k==='wake'?'استيقظ':'نم')+'</s> ✓';note('اتحفظ ✓')}catch(e){toast(e.message,1)}}});
  jsc.querySelectorAll('.moods button').forEach(b=>b.onclick=async()=>{const v=+b.dataset.m;
   jsc.querySelectorAll('.moods button').forEach(x=>x.classList.toggle('on',x===b));
   try{await saveEntry(day,{mood:v});note('اتحفظ ✓')}catch(e){note('هيتزامن')}});
