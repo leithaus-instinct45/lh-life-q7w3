@@ -83,7 +83,7 @@ function adhState(g){const arr=(AD&&AD[g])||[];let d=0;arr.forEach(function(i){i
   return {done:arr.length>0&&d===arr.length,d:d,t:arr.length,open:open}}
 
 const CSS=`
-#worship.w3{padding:0 16px 120px}
+#worship.w3{padding:0 16px 120px;background:radial-gradient(120% 55% at 100% 0%,rgba(255,155,49,.10),transparent 62%),linear-gradient(180deg,var(--w3-bg),var(--w3-bg))}
 #worship.w3 .w3date{font-size:11px;line-height:1.6;text-align:center;color:var(--w3-mut);margin:2px 0 8px}
 #worship.w3 .w3strip{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:0 0 6px;color:var(--w3-fg)}
 #worship.w3 .w3strip i{width:7px;height:7px;border-radius:50%;background:var(--w3-red);box-shadow:0 0 9px var(--w3-red);flex:none}
@@ -102,12 +102,12 @@ const CSS=`
 #worship.w3 .w3pr .th{position:relative;width:16px;align-self:stretch;flex:none;display:flex;align-items:center;justify-content:center}
 #worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:1px;background:var(--w3-line2);border-radius:2px}#worship.w3 .w3pr .th{border:0!important;background:none!important}
 #worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--w3-line2);box-shadow:0 0 0 2.5px var(--w3-bg)}
-#worship.w3 .w3pr.past .th i{background:var(--w3-red)}
-#worship.w3 .w3pr.past .th:before{background:var(--w3-red)}
+#worship.w3 .w3pr.past .th i{background:#FD361B;box-shadow:0 0 0 2.5px var(--w3-bg),0 0 8px rgba(253,54,27,.55)}
+#worship.w3 .w3pr.past .th:before{background:linear-gradient(180deg,#FF9B31,#FE9003,#FD361B,#9C1112);box-shadow:0 0 7px rgba(254,96,23,.35)}
 #worship.w3 .w3pr.first .th:before{top:50%}
 #worship.w3 .w3pr.last .th:before{bottom:50%}
 #worship.w3 .w3pr.done .nm{color:var(--w3-mut);font-size:15px!important}#worship.w3 .w3pr.done{padding:7px 0!important}#worship.w3 .w3pr.done .tm{font-size:11.5px!important;opacity:.6}
-#worship.w3 .w3pr.next{background:var(--w3-nextbg);border-radius:14px;padding:19px 12px 19px 8px;margin:4px -12px;border-bottom:0}
+#worship.w3 .w3pr.next{background:var(--w3-nextbg);box-shadow:inset 0 0 0 1px rgba(254,96,23,.18),inset -2px 0 0 0 rgba(254,96,23,.55);border-radius:14px;padding:19px 12px 19px 8px;margin:4px -12px;border-bottom:0}
 #worship.w3 .w3pr.next .nm{font-size:19px}
 #worship.w3 .w3pr.next .tm{color:var(--w3-fg);font-size:14px}
 #worship.w3 .w3pr.next .th i{background:transparent;border:2px solid var(--w3-red);width:10px;height:10px}
@@ -123,10 +123,10 @@ const CSS=`
 #worship.w3 .w3cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--w3-line);border-radius:16px;overflow:hidden;margin-top:6px}
 #worship.w3 .w3cnt .c{position:relative;padding:14px 8px 10px;text-align:center;border-inline-start:1px solid var(--w3-line)}
 #worship.w3 .w3cnt .c:first-child{border:0}
-#worship.w3 .w3cnt .c b{display:block;font-size:32px!important;font-weight:700;line-height:1.1;color:var(--w3-fg);background:none}
+#worship.w3 .w3cnt .c b{display:block;font-size:32px!important;font-weight:700;line-height:1.1;color:var(--w3-num);background:none}
 #worship.w3 .w3cnt .c span{display:block;font-size:10.5px;color:var(--w3-mut);margin-top:2px;line-height:1.4}
 #worship.w3 .w3cnt .c .plus{position:absolute;inset-inline-start:4px;top:4px;width:15px;height:15px;border-radius:50%;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);opacity:.55;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center}
-#worship.w3 .w3sun{border:1px solid var(--w3-line);border-radius:18px;padding:16px;margin-top:6px;background:var(--w3-card)}
+#worship.w3 .w3sun{border:1px solid var(--w3-line);border-radius:18px;padding:16px;margin-top:6px;background:radial-gradient(130% 80% at 100% 0%,rgba(255,155,49,.17),transparent 62%),var(--w3-card)}
 #worship.w3 .w3sun .w3hd{display:block!important}#worship.w3 .w3sun .w3hd b{display:block;font-size:20px;font-weight:700;color:var(--w3-flame);font-family:'Alexandria',sans-serif}
 #worship.w3 .w3sun .w3hd span{display:block;font-size:11.5px;color:var(--w3-mut);margin-top:2px}
 #worship.w3 .w3sun .txt{margin:14px 0 0;padding:6px 2px;border:0;border-radius:0;font-size:15px;line-height:2;text-align:center}
@@ -142,8 +142,8 @@ const CSS=`
 #worship.w3 .w3rep .tx{flex:1}
 #worship.w3 .w3rep .tx b{display:block;font-size:15px}
 #worship.w3 .w3rep .tx span{font-size:11px;color:var(--w3-mut)}
-html[data-theme=dark]{--w3-bg:#0A0A0A;--w3-fg:#F6F0F0;--w3-mut:rgba(246,240,240,.45);--w3-line:rgba(246,240,240,.09);--w3-line2:rgba(246,240,240,.18);--w3-red:#E8321C;--w3-flame:#FD361B;--w3-chip:rgba(246,240,240,.06);--w3-tagbg:rgba(232,50,28,.16);--w3-nextbg:linear-gradient(90deg,rgba(156,17,18,.06),rgba(156,17,18,.20));--w3-card:rgba(255,255,255,.02)}
-html[data-theme=light]{--w3-bg:#F7F4F1;--w3-fg:#1A1414;--w3-mut:rgba(26,20,20,.48);--w3-line:rgba(26,20,20,.10);--w3-line2:rgba(26,20,20,.34);--w3-red:#C21B12;--w3-flame:#D0331C;--w3-chip:rgba(26,20,20,.05);--w3-tagbg:rgba(194,27,18,.10);--w3-nextbg:linear-gradient(90deg,rgba(194,27,18,.03),rgba(194,27,18,.10));--w3-card:#FFFFFF}
+html[data-theme=dark]{--w3-bg:#0A0908;--w3-fg:#F6F0F0;--w3-mut:rgba(246,240,240,.45);--w3-line:#2C1B18;--w3-line2:rgba(254,144,3,.45);--w3-red:#E8321C;--w3-flame:#FD361B;--w3-chip:rgba(255,155,49,.07);--w3-tagbg:rgba(254,96,23,.17);--w3-nextbg:linear-gradient(270deg,rgba(254,96,23,.17),rgba(254,96,23,.045));--w3-card:#150F0D;--w3-num:#FFD9B0}
+html[data-theme=light]{--w3-bg:#F7F2ED;--w3-fg:#1A1414;--w3-mut:rgba(58,35,26,.55);--w3-line:#EBDCD2;--w3-line2:rgba(254,144,3,.55);--w3-red:#C21B12;--w3-flame:#D0331C;--w3-chip:rgba(58,35,26,.05);--w3-tagbg:rgba(194,27,18,.10);--w3-nextbg:linear-gradient(270deg,rgba(254,96,23,.16),rgba(254,96,23,.03));--w3-card:#FFFCF9;--w3-num:#3A231A}
 `;
 
 function pvPl(k){try{var r=PL[k];if(r)return r;if(window.__PV){var f=window.__PVPL||{};return f[k]||null}}catch(e){}return null}
