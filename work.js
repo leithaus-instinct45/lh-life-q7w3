@@ -4,6 +4,8 @@
   if(!SEC||!GRID) return;
   const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
   const host=document.createElement('div'); host.id='wdoor'; host.hidden=true; SEC.appendChild(host);
+  document.head.insertAdjacentHTML('beforeend','<style id="workcss2">#toast.wbottom{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}#wdoor .hero{margin:0 0 12px}#wdoor .wback{margin:0 0 10px}</style>');
+  let soonT=null;
 
   const showGrid=()=>{host.hidden=true;host.innerHTML='';GRID.hidden=false};
   const showDoor=html=>{GRID.hidden=true;host.innerHTML=html;host.hidden=false;
@@ -11,11 +13,11 @@
 
   async function clients(){
     showDoor('<button class="wback" type="button">‹ الشغل</button>'
-      +'<div class="wgh"><div class="wgt">العملاء</div><div class="wgs" id="wcs">…</div></div>'
+      +'<div class="hero"><small>الشغل</small><h1>العملاء</h1><p id="wcs">…</p></div>'
       +'<div id="wcl"></div><button class="waddrow" type="button" id="wadd">+ عميل جديد</button>');
     const r=await sel('clients','select=*&order=created_at.desc');
     const act=r.filter(c=>c.status==='active').length;
-    host.querySelector('#wcs').textContent=r.length?AR(act)+' شغال · '+AR(r.length)+' الكل':'مفيش عملاء لسه';
+    host.querySelector('#wcs').textContent=AR(act)+' شغال · '+AR(r.length)+' الكل';
     host.querySelector('#wcl').innerHTML=r.length?r.map(c=>
       '<button class="wrow" type="button" data-c="'+c.id+'"><span class="wr-main"><b>'+esc(c.name)+'</b>'
       +'<span class="chip">'+esc(c.stage||'—')+'</span><span class="wr-sub">'+esc(c.notes||c.status||'')+'</span></span>'
@@ -62,6 +64,7 @@
     if(d==='content'){go('content');return;}
     if(d==='learn'){go('learn');return;}
     toast('الباب ده بيتوصل في الخطوة الجاية');
+    try{const t=document.getElementById('toast');if(t){t.classList.add('wbottom');clearTimeout(soonT);soonT=setTimeout(function(){t.classList.remove('wbottom')},2700)}}catch(e){}
   });
 
   paintCard();
