@@ -20,6 +20,15 @@ html[data-theme=light] .chip:not(.on),html[data-theme=light] .seg button:not(.on
 html[data-theme=light] #daily .trow .bx{border-color:#b9a89c!important}
 #journal .jcard.jlock b{color:#2a1a14!important}
 #journal .jcard.jlock span{color:#6b5a4e!important}
+#habits .habit.done b,#habits .habit.done .hin b{text-decoration:none!important;opacity:1!important}
+#habits .habit.done{border-color:rgba(254,122,43,.55)!important}
+.hm{width:11px!important;height:11px!important;background:#3b2e29!important}
+html[data-theme=light] .hm{background:#e3d5ca!important}
+.heat{grid-template-rows:repeat(7,11px)!important;grid-auto-columns:11px!important;gap:3px!important}
+#sdoors{display:none}
+@media (min-width:700px){#sdoors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+#sdoors button{font:inherit;font-size:14px;font-weight:600;color:var(--snow);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 10px;cursor:pointer}
+html[data-theme=light] #sdoors button{background:#fff}}
 #daily #dcp{display:none}
 #daily #strip{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px}
 #sunarc{margin:2px 0 10px;padding:6px 4px 2px}
@@ -170,10 +179,26 @@ function fixIcons(){
     s.innerHTML=(k==='settings')?'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>':'<circle cx="12" cy="12" r="8"/>'
   })
 }
-function all(){try{fixIcons()}catch(e){}try{paintArc()}catch(e){}try{paintAlert()}catch(e){}}
+const HAR={'Al-Fajr':'الفجر','Morning Athkar':'أذكار الصباح','Al-Duha':'الضحى','Al-Qiyam':'قيام الليل','Night Athkar':'أذكار المساء'};
+function arHabits(){
+  const root=document.getElementById('habits');if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){let v=n.nodeValue;let c=v;for(const k in HAR){if(c.indexOf(k)>-1)c=c.split(k).join(HAR[k])}if(c!==v)n.nodeValue=c}
+}
+const DOORS=[['tasks','المهام'],['habits','العادات'],['worship','العبادات'],['journal','اليوميات'],['work','الشغل'],['notes','الملاحظات']];
+function paintDoors(){
+  const host=$1('#daily');if(!host||$1('#sdoors'))return;
+  const d=document.createElement('div');d.id='sdoors';
+  d.innerHTML=DOORS.map(function(x){return '<button type="button" data-go="'+x[0]+'">'+x[1]+'</button>'}).join('');
+  const f=$1('#dfoot');if(f&&f.parentNode===host)host.insertBefore(d,f.nextSibling);else host.appendChild(d);
+  d.querySelectorAll('button').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+}
+
+function all(){try{fixIcons()}catch(e){}try{arHabits()}catch(e){}try{paintDoors()}catch(e){}try{paintArc()}catch(e){}try{paintAlert()}catch(e){}}
 all();
 [600,1800,4000].forEach(ms=>setTimeout(all,ms));
-setInterval(function(){try{paintArc()}catch(e){}alertTick()},20000);
+setInterval(function(){try{paintArc()}catch(e){}try{arHabits()}catch(e){}alertTick()},20000);
+try{const hb=document.getElementById('habits');if(hb)new MutationObserver(function(){try{arHabits()}catch(e){}}).observe(hb,{childList:true,subtree:true})}catch(e){}
 try{const og=window.go;if(typeof og==='function'){window.go=function(id){const r=og.apply(this,arguments);setTimeout(all,50);return r}}}catch(e){}
 document.addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('nav button');if(b)setTimeout(all,80)});
 })();
