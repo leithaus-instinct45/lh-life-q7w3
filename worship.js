@@ -766,6 +766,12 @@ const CCSS=`
 *::-webkit-scrollbar-track{background:#0A0A0A}
 *::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
 *{scrollbar-width:thin;scrollbar-color:#2a1c19 #0A0A0A}
+html,body{scrollbar-color:#1a1210 #0A0A0A}
+html::-webkit-scrollbar{width:12px;height:12px}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#0A0A0A}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
+#w3sess[data-len] .ring .in b,#w3sess[data-n] .ring .in b{font-size:40px}
+#w3sess .tcol{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
@@ -908,7 +914,7 @@ function w3Session(g){
       +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FD361B"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="#2a1c19" stroke-width="6"></circle>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
-      +'<div class="in"><b>'+A(left)+'</b><span>باقي</span></div></div></div>'
+      +'<div class="in"><b>'+(left>0?A(left):'تمّ')+'</b><span>'+(left>0?'باقي من '+A(it[2]):'خلّصت')+'</span></div></div></div>'
       +'<div class="endbar">'+(idx>0?'<b class="back" id="w3back">› السابق</b>':'<span class="mut"></span>')
       +'<b class="fin" id="w3fin">خلّص</b>'
       +'<b class="next" id="w3next">التالي ‹</b></div>';
