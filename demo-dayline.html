@@ -103,6 +103,19 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .rings .r i{font-style:normal;font-size:10.5px;color:var(--mist)}
 .naskbox{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .note{font-size:10px;color:var(--mist);line-height:1.7;margin-top:6px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 16px 10px;margin-bottom:10px}
+.heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hdate{display:flex;flex-direction:column;gap:1px;font-size:11px;color:var(--mist);line-height:1.7}
+.hdate b{font-size:13px;color:var(--snow);font-weight:700}
+.hclock{font-family:'Noto Naskh Arabic',serif;font-size:19px;font-weight:600;color:var(--snow);white-space:nowrap;line-height:1.4}
+.arcw{position:relative;height:92px;margin:8px 0 0;display:flex;justify-content:center}
+.arcin{position:absolute;inset-inline:0;bottom:8px;text-align:center;line-height:1.5}
+.arcin b{display:block;font-size:12px;color:var(--crimson);font-weight:700}
+.arcin em{font-style:normal;font-family:'Noto Naskh Arabic',serif;font-size:14px;color:var(--snow)}
+.hrow{display:flex;justify-content:space-between;gap:2px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.hrow .t{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9.5px;color:var(--mist)}
+.hrow .t .naskh{font-size:12px;color:var(--snow);font-weight:600}
+.hrow .t.next,.hrow .t.next .naskh{color:var(--crimson)}
 .steps{display:flex;gap:6px;margin-top:10px}
 .stp{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:8px 6px;font-size:10.5px;color:var(--mist);background:transparent;font-family:inherit}
 .stp.on{border-color:var(--crimson);color:var(--snow)}
@@ -122,6 +135,7 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 </style></head><body>
 <div id="app">
  <div class="hd"><h1>العبادات</h1><button class="mini" id="rep">تقرير اليوم</button><button class="tgl" id="tgl">☀️</button></div>
+ <div id="hero"></div>
  <div class="prog" id="prog"></div>
  <div id="line" class="line"></div>
  <div id="cat" class="page"></div>
@@ -212,6 +226,26 @@ function nextAdhan(){
 }
 function cdLine(){const n=nextAdhan();return '<div class="cd">باقي '+n.txt+' على '+n.p.n+'</div>'}
 function tapTask(id){S.t=S.t||{};S.t[id]=!S.t[id];save();render()}
+const clockText=d=>{const h=d.getHours()%12||12,m=d.getMinutes();return AR(h)+':'+AR(String(m).padStart(2,'0'))+' '+(d.getHours()<12?'ص':'م')};
+function arcPct(){const d=new Date(),n=nextAdhan();const pi=P.findIndex(p=>p.id===n.p.id);
+ const prev=P[(pi+P.length-1)%P.length];const ps=hm2(prev.hm);
+ let ns=hm2(n.p.hm);if(ns<=ps)ns+=1440;
+ let cur=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;if(cur<ps)cur+=1440;
+ return {pct:Math.max(0,Math.min(1,(cur-ps)/(ns-ps))),n:n}}
+function heroHTML(){const d=new Date(),a=arcPct();
+ const wd=new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(d);
+ const gd=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(d);
+ let hj='';try{hj=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){hj=''}
+ return '<div class="hero"><div class="heroTop"><div class="hdate"><b>'+wd+'</b><span>'+gd+'</span><span>'+hj+'</span></div>'
+  +'<div class="hclock" id="hclock">'+clockText(d)+'</div></div>'
+  +'<div class="arcw"><svg width="220" height="92" viewBox="0 0 220 92"><path d="M 32 84 A 78 78 0 0 1 188 84" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>'
+  +'<path id="harc" d="M 32 84 A 78 78 0 0 1 188 84" fill="none" stroke="var(--flame)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+((1-a.pct)*100).toFixed(1)+'"/></svg>'
+  +'<div class="arcin"><b>'+a.n.p.n+'</b><em id="hcd">باقي '+a.n.txt+'</em></div></div>'
+  +'<div class="hrow">'+P.map(p=>'<div class="t'+(p.id===a.n.p.id?' next':'')+'"><span>'+p.n+'</span><span class="naskh">'+p.t+'</span></div>').join('')+'</div></div>'}
+function tickHero(){const c=document.getElementById('hclock');if(!c)return;
+ c.textContent=clockText(new Date());
+ const a=arcPct(),cd=document.getElementById('hcd'),ar=document.getElementById('harc');
+ if(cd)cd.textContent='باقي '+a.n.txt;if(ar)ar.setAttribute('stroke-dashoffset',((1-a.pct)*100).toFixed(1))}
 function render(){
  const it=items();
  const d0=new Date(),nm0=d0.getHours()*60+d0.getMinutes();
@@ -220,6 +254,7 @@ function render(){
  if(openIdx<0)openIdx=it.findIndex(x=>x.k!=='n'&&!x.done);
  const sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
+ $('#hero').innerHTML=heroHTML();
  $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+FRAC(sc.total,MAX)+'</em></div>'
   +'<div><div class="prow2"><span>الصلوات</span><span>'+PAIR(AR(dp),AR(5))+'</span></div><div class="bar"><i style="width:'+(dp/5*100)+'%"></i></div></div>'
   +'<div><div class="prow2"><span>الأذكار</span><span>'+PAIR(AR(dc),AR(CATS.length))+'</span></div><div class="bar"><i style="width:'+(dc/CATS.length*100)+'%"></i></div></div>'
@@ -245,7 +280,6 @@ function render(){
      +'<div class="ask">'+p.n+' مسجّلة — فاضل '+(rest.length?rest.join(' · '):'حاجة صغيرة')+'</div>'
      +stepStrip(p,false)+'</div>';
     return '<div class="open big"><div class="t"><b>'+p.n+'</b><span class="tag tagtime" style="font-size:14px">'+p.t+'</span></div>'
-     +cdLine()
      +'<div class="ask">صلّيت '+p.n+'؟</div>'
      +'<div class="btns"><button class="btn" onclick="ans(\''+p.id+'\',true)">صلّيت</button><button class="btn gh" onclick="ans(\''+p.id+'\',false)">لسه</button></div>'
      +'<div class="chips" style="padding:0"><button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 في المسجد · ٢</button>'
@@ -403,7 +437,7 @@ function selfTest(){
 }
 let TT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1500)}
 $('#tgl').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='light'?'dark':'light';$('#tgl').textContent=h.dataset.theme==='light'?'🌙':'☀️';try{localStorage.setItem('lh_demo_theme',h.dataset.theme)}catch(e){}};
-clearSeeded();
+clearSeeded();setInterval(tickHero,1000);
 $('#rep').onclick=report;
 try{const th=localStorage.getItem('lh_demo_theme');if(th){document.documentElement.dataset.theme=th;$('#tgl').textContent=th==='light'?'🌙':'☀️'}}catch(e){}
 Object.assign(window,{ans,tapM,openCat,nextDhikr,render,toast,report,selfTest,impact});
@@ -419,7 +453,7 @@ function askKeep(id,keep){S.nk=S.nk||{};S.nk[id]=keep?'keep':'drop';save();rende
 let SK=null;
 function prayerSheet(id){SK=['p',id];paintPrayer();}
 function paintPrayer(){const id=SK[1],p=P.find(x=>x.id===id),sun=SUN.filter(s=>s[2]===id);
- openSheet('<div class="shd"><b>'+p.n+'</b><span class="tag tagtime">'+p.t+'</span></div>'+cdLine()
+ openSheet('<div class="shd"><b>'+p.n+'</b><span class="tag tagtime">'+p.t+'</span></div>'
   +stepStrip(p,false)
   +'<button class="srow" style="margin-top:10px" onclick="openPost(\''+id+'\')"><span>أذكار بعد الصلاة</span><em class="tag" style="font-style:normal">'+(postDone(id)?'تم ✓':'لسه')+'</em></button>'
   +'<button class="btn" style="width:100%;margin-top:10px" onclick="closeSheet()">حفظ</button>');}
