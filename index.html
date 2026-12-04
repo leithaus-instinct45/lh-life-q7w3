@@ -82,6 +82,11 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 .prayers div{position:relative;cursor:pointer}.prayers i{position:absolute;top:2px;left:6px;font-style:normal;font-size:12px;color:#fff}.prayers .ok{border-color:var(--flame)}.prayers .ok b{color:var(--sun)}
 .mini{width:44px;height:44px;border-radius:50%;border:1px solid #3a2a26;background:none;color:var(--snow);font-size:22px}
 #lo{margin:18px auto 0;display:block;background:none;border:0;color:var(--mist);font:inherit;font-size:12px}
+.dclock{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:var(--mist)}
+#main{padding-bottom:calc(env(safe-area-inset-bottom) + 148px)!important}
+@media (min-width:700px){#main{padding-bottom:calc(env(safe-area-inset-bottom) + 156px)!important}}
+@media (min-width:1000px){#main{padding-bottom:124px!important}}
+.screen{padding-bottom:16px!important}
 </style>
 </head>
 <body>
@@ -91,7 +96,7 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 <div id="app" style="display:none">
 <main>
  <section class="screen on" id="daily">
-  <div class="dhead"><div><small id="date"></small><h1>صباح الخير يا محمد</h1></div></div>
+  <div class="dhead"><div><small id="date"></small><h1>صباح الخير يا محمد</h1><b class="dclock" id="dclock" dir="rtl">--:--</b></div></div>
   <div id="nx"></div>
   <div id="strip"></div>
   <div class="dsec"><h2>مهام النهارده</h2><button class="tall" id="tall" type="button">كله ›</button></div>
@@ -178,9 +183,9 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 <script src="v2.js?v=30"></script>
 <script src="worship.js?v=30"></script>
 <script src="habits.js?v=30"></script>
-<script src="shell.js?v=48"></script>
+<script src="shell.js?v=49"></script>
 <script src="notes.js?v=1"></script>
-<script src="today.js?v=46"></script>
+<script src="today.js?v=47"></script>
 <script src="tasks.js?v=32"></script>
 <script src="journal.js?v=37"></script>
 <script src="work.js?v=2"></script>
