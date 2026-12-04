@@ -73,6 +73,7 @@ function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_i
  return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.due_time?'<span class="ttime">'+fmtT(t.due_time)+'</span> ':''}${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+t.postponed_count:''}${kids.length?`<span class="tpill">${kd}/${kids.length} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+t.focus_minutes+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
 async function habitsPeek(){
+ return '';
  try{
   const hs=await sel('habits','archived=eq.false&active=eq.true&select=*&order=position.asc,created_at.asc&limit=3');
   if(!hs.length)return '';
