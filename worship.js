@@ -717,6 +717,21 @@ const CCSS=`
 @media (min-width:700px) and (orientation:portrait){#w3sess[data-len] .body{padding:2vh 40px 3vh;gap:22px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess[data-len] .body{padding:0 40px;gap:40px}}
 @media (min-width:1000px) and (orientation:landscape){#w3sess[data-len] .body{gap:64px}}
+
+/* ==== v46: one centred column, same as the rest of the app ==== */
+#w3sess .body{max-width:620px;margin:0 auto;width:100%}
+#w3sess .topglass,#w3sess .endbar{max-width:620px}
+#w3sess .tcol{justify-content:center}
+@media (min-width:700px) and (orientation:portrait){#w3sess .body{padding:2vh 0 3vh;gap:22px}}
+@media (min-width:700px) and (orientation:landscape){
+  #w3sess .body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:22px;padding:18px 0;justify-items:center}
+  #w3sess .tcol{justify-self:center;width:100%;max-width:620px}
+}
+@media (min-width:1000px) and (orientation:landscape){
+  #w3sess .body{gap:22px;padding:18px 0}
+  #w3sess .tcol{max-width:620px}
+  #w3sess .topglass,#w3sess .endbar{max-width:620px}
+}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
@@ -824,6 +839,7 @@ function w3Sheet(k){
 }
 
 /* ---- athkar session: one dhikr at a time, ring counter, tap anywhere ---- */
+function noTofu(t){return String(t==null?'':t).replace(/[\u06DD\u06DE\u06E9]/g,' ').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').trim()}
 function w3Session(g){
   const items=aItems(g),title=ANAME[g]||'الأذكار';
   if(!items.length){
@@ -853,11 +869,11 @@ function w3Session(g){
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
       +'<span class="clk">'+clk+'</span></div>'
       +'<div class="bar">'+segs()+'</div></div>'
-      +'<div class="body"><div class="tcol"><div class="txt">'+esc(it[1])+'</div><div class="hint" id="w3hint">اضغط في أي مكان للتسبيح</div></div>'
+      +'<div class="body"><div class="tcol"><div class="txt">'+esc(noTofu(it[1]))+'</div><div class="hint" id="w3hint">اضغط في أي مكان للتسبيح</div></div>'
       +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FD361B"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="#2a1c19" stroke-width="6"></circle>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
-      +'<div class="in"><b>'+A(left)+'</b><span>باقي من '+A(it[2])+'</span></div></div></div>'
+      +'<div class="in"><b>'+A(left)+'</b><span>باقي</span></div></div></div>'
       +'<div class="endbar">'+(idx>0?'<b class="back" id="w3back">› السابق</b>':'<span class="mut"></span>')
       +'<b class="fin" id="w3fin">خلّص</b>'
       +'<b class="next" id="w3next">التالي ‹</b></div>';
