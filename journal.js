@@ -131,7 +131,8 @@ async function editorScreen(){
  const hDone=hlist.filter(h=>hdone[h.id]).length,hMiss=hlist.filter(h=>!hdone[h.id]).map(h=>h.name);
  const pPct=Math.round(pDone/PRS.length*100),hPct=hlist.length?Math.round(hDone/hlist.length*100):0;
  const left=pMiss.length+hMiss.length+(ath.wake?0:1)+(ath.sleep?0:1);
- const heroSub=left?('فاضل عليك '+(left===1?'حاجة واحدة':AR(left)+' حاجات')):'خلصت النهاردة، سجّل يومك';
+ const doneN=pDone+hDone+(ath.wake?1:0)+(ath.sleep?1:0);
+ const heroSub=left===0?'خلصت النهاردة، سجّل يومك':(doneN===0?'لسه مفيش حاجة متسجلة النهاردة':'فاضل عليك '+(left===1?'حاجة واحدة':AR(left)+' حاجات'));
  const missTxt=(arr,n)=>arr.length?('<b>'+arr.slice(0,n).map(esc).join('، ')+'</b>'+(arr.length>n?' و'+AR(arr.length-n)+' كمان':'')):'';
  const athChip=(k,lab)=>ath[k]?('<s>'+lab+'</s> ✓'):('<span class="chip sm" data-a="'+k+'">'+lab+'</span>');
  const cells=[...Array(7)].map((_,i)=>{const d=iso(new Date(new Date(day+'T12:00').getTime()-(6-i)*864e5));
@@ -151,12 +152,12 @@ async function editorScreen(){
   <div class="jline"><span class="k">عادات</span><span class="v">${hlist.length?AR(hDone)+' من '+AR(hlist.length)+(hMiss.length?' · ناقص '+missTxt(hMiss,2):' · كلهم ✓'):'مفيش عادات متسجلة لسه'}</span></div>
   <div class="jbar"><i style="width:${hPct}%"></i></div>
   <div class="jline"><span class="k">أذكار</span><span class="v" id="jath">${athChip('wake','استيقظ')} · صباح ${ath.sabah?'✓':'✗'} · مساء ${ath.masa?'✓':'✗'} · ${athChip('sleep','نم')}</span></div>
-  <span class="jhint" style="margin:10px 0 0">الصباح والمساء بيتعلّموا من تاب العبادة، والصلاة والعادات من تاباتهم. مفيش حاجة بتتسجل مرتين.</span>
+  <span class="jhint" style="margin:10px 0 0">بتتجيب لوحدها من تابات الصلاة والعادات والعبادة.</span>
  </div>
- <div class="jcard"><b class="jt">درجة اليوم</b><span class="jhint">كل واحدة لوحدها، مش رقم واحد مخلوط</span>
+ <div class="jcard"><b class="jt">درجة اليوم</b><span class="jhint">كل واحدة لوحدها</span>
   <div class="jsplit">
-   <div class="sp"><i dir="ltr">${AR(pDone)}/${AR(PRS.length)}</i><span>صلوات · ${AR(pPct)}٪</span><div class="jbar"><i style="width:${pPct}%"></i></div></div>
-   <div class="sp"><i dir="ltr">${AR(hDone)}/${AR(hlist.length)}</i><span>عادات · ${AR(hPct)}٪</span><div class="jbar"><i style="width:${hPct}%"></i></div></div>
+   <div class="sp"><i dir="ltr">${AR(pDone)}/${AR(PRS.length)}</i><span>صلوات</span><div class="jbar"><i style="width:${pPct}%"></i></div></div>
+   <div class="sp"><i dir="ltr">${AR(hDone)}/${AR(hlist.length)}</i><span>عادات</span><div class="jbar"><i style="width:${hPct}%"></i></div></div>
   </div></div>
  <div class="jcard"><b class="jt">الأسبوع ده</b><span class="jhint">${AR(fullDays)} من ${AR(7)} أيام فيها الخمس صلوات</span>
   <div class="jweek">${cells.map(c=>`<div class="wd ${c.n>=FARD.length?'on':''}"><b dir="ltr">${AR(+c.d.slice(8))}</b><i dir="ltr">${AR(c.n)}/٥</i></div>`).join('')}</div></div>
