@@ -47,7 +47,7 @@ html[data-theme=light] #win .wb{background:rgba(0,0,0,.10)!important}
 #win .wo{border-radius:999px!important;padding:9px 18px!important;min-height:38px;background:rgba(156,17,18,.16)!important}
 #wins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #wins i{font-style:normal;font-size:12.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#2a1c19);background:var(--card,rgba(255,255,255,.04));color:var(--snow)}
-#wins i b{color:var(--sun,#FE9003);margin-inline-start:4px}`;
+#wins i b{color:var(--sun,#FE9003);margin-inline-start:4px}@media (max-width:430px){#wins{gap:6px}#wins i{padding:7px 10px;font-size:12px}}`;
 document.head.insertAdjacentHTML('beforeend','<style id="home5css">'+CSS+'</style>');
 let ROWS=[],WORK=null,OPEN=0,PRN=null,loaded=0,busy=0;
 const lab=t=>t.due_date&&t.due_date<td()?'متأخرة':(t.due_time?T12(t.due_time):(t.due_date===td()?'النهارده':''));
