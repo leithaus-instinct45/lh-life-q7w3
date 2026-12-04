@@ -36,7 +36,7 @@ async function wLoad(){
  const [t,pl,ak,ca]=rows;
  WT=t;PL={};pl.forEach(r=>PL[r.prayer]=r);AK={};ak.forEach(r=>AK[r.item]=r.count);CA=ca;
  window.__lhAK=function(){return AK};window.__lhPLs=function(){return PL};/* one source for اليوم and العبادات */
- if(!pl.length&&!ak.length&&!window.__wSeen){window.__wSeen=1;window.__lhOK=0;setTimeout(wLoad,1500)}else window.__wSeen=1;
+ if(!pl.length&&!ak.length){let c=[];try{c=await sel('habits','select=id&limit=1')}catch(e){}if(!c.length&&(window.__wC=(window.__wC||0)+1)<=40){window.__lhOK=0;setTimeout(wLoad,2500)}else window.__wC=0}
  if(!wtab){const h=new Date().getHours();wtab=h<12?'sabah':h<18?'salah':'masa'}
  wRender();wTick();
 }
