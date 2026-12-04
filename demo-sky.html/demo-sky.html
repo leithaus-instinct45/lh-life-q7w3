@@ -1,0 +1,176 @@
+<!doctype html><html lang="ar" dir="rtl" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leithaus · سما اليوم (تجربة)</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --snow:#F6F0F0;--mist:#9a8f8c;--line:#2a1c19;--card:rgba(255,255,255,.045);
+ --crimson:#9C1112;--flame:#FD361B;--blaze:#FE6017;--sun:#FE9003;--ember:#4A0607;
+ --skyTop:#06060A;--skyBot:#0A0A0A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0A0A0A;color:var(--snow);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:22px 14px 34px}
+h1{font-family:'Alexandria',sans-serif;font-size:15px;font-weight:700;margin:0 0 14px;width:100%;max-width:390px}
+.card{position:relative;width:100%;max-width:390px;height:170px;border-radius:24px;overflow:hidden;
+ border:1px solid var(--line);background:linear-gradient(180deg,var(--skyTop) 0%,var(--skyBot) 100%);
+ transition:background .45s linear}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.horizon{stroke:rgba(246,240,240,.16);stroke-width:1}
+.arc{fill:none;stroke:rgba(246,240,240,.22);stroke-width:1.4;stroke-linecap:round}
+.top{position:absolute;inset-inline:14px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.date{display:flex;flex-direction:column;gap:0;font-size:9.5px;color:rgba(246,240,240,.62);line-height:1.6}
+.date b{font-family:'Alexandria',sans-serif;font-size:11.5px;color:var(--snow);font-weight:700}
+.clock{font-family:'Noto Naskh Arabic',serif;font-size:14px;font-weight:600;color:var(--snow);white-space:nowrap;line-height:1.5}
+.chip{position:absolute;inset-inline:0;top:62px;margin:0 auto;width:max-content;display:flex;flex-direction:column;align-items:center;
+ gap:0;padding:6px 16px 7px;border-radius:20px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);line-height:1.15}
+.chip b{font-family:'Noto Naskh Arabic',serif;font-size:27px;font-weight:600;color:var(--snow);letter-spacing:.5px}
+.chip i{font-style:normal;font-size:8.5px;color:rgba(246,240,240,.6);margin-top:-2px}
+.chip em{font-style:normal;font-family:'Alexandria',sans-serif;font-size:10px;font-weight:700;color:var(--flame);margin-top:2px}
+.times{position:absolute;inset-inline:12px;bottom:8px;display:flex;justify-content:space-between;border-top:1px solid rgba(246,240,240,.1);padding-top:5px}
+.t{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;font-size:8.5px;color:rgba(246,240,240,.55);line-height:1.5}
+.t .n{font-family:'Noto Naskh Arabic',serif;font-size:11.5px;font-weight:600;color:rgba(246,240,240,.9);white-space:nowrap}
+.t span{white-space:nowrap}
+.t.next,.t.next .n{color:var(--flame)}
+.ctrl{width:100%;max-width:390px;margin-top:14px}
+.tlab{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;color:var(--mist);margin-bottom:6px}
+.tlab b{font-family:'Noto Naskh Arabic',serif;font-size:15px;color:var(--snow);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;direction:rtl}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:999px;background:linear-gradient(90deg,var(--line),rgba(246,240,240,.22))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:999px;background:var(--snow);border:0;margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:5px;border-radius:999px;background:rgba(246,240,240,.22)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:999px;background:var(--snow)}
+.ends{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mist);margin-top:2px}
+.btn{margin-top:12px;width:100%;border:1px solid var(--line);background:var(--card);color:var(--snow);
+ font:inherit;font-size:13px;padding:12px 16px;border-radius:999px;cursor:pointer}
+.btn:active{background:rgba(255,255,255,.09)}
+.note{max-width:390px;font-size:10px;color:var(--mist);line-height:1.9;margin-top:14px}
+</style></head><body>
+<h1>سما اليوم</h1>
+
+<section class="card" id="card">
+ <svg class="scene" id="scene" viewBox="0 0 390 170" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <radialGradient id="glowGrad"><stop offset="0" stop-color="#FFF3E0" stop-opacity=".95"/><stop offset=".45" stop-color="#FE9003" stop-opacity=".55"/><stop offset="1" stop-color="#FE6017" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="stars"></g>
+  <line class="horizon" x1="14" y1="112" x2="376" y2="112"/>
+  <path class="arc" id="arcPath" d="M 89 112 A 106 106 0 0 1 301 112"/>
+  <circle id="sunGlow" cx="89" cy="112" r="26" fill="url(#glowGrad)" opacity=".9"/>
+  <circle id="sun" cx="89" cy="112" r="5.4" fill="#FFF3E0"/>
+  <g id="birds" opacity="0"></g>
+ </svg>
+ <div class="top">
+  <div class="date"><b id="dayName">الجمعة</b><span id="gDate">٤ ديسمبر ٢٠٢٦</span><span id="hDate">٢٤ جمادى الآخرة ١٤٤٨</span></div>
+  <div class="clock" id="clock">٦:٤٠ ص</div>
+ </div>
+ <div class="chip"><b id="cd">٢٨</b><i>دقيقة</i><em id="nextName">العشاء</em></div>
+ <div class="times" id="times"></div>
+</section>
+
+<div class="ctrl">
+ <div class="tlab"><span>الوقت في اليوم</span><b id="tlabel">٦:٤٠ ص</b></div>
+ <input id="slider" type="range" min="240" max="1320" step="1" value="400">
+ <div class="ends"><span>٤:٠٠ ص</span><span>١٠:٠٠ م</span></div>
+ <button class="btn" id="play">شغّل الوقت</button>
+</div>
+<p class="note">المواعيد حقيقية لموقعك: الفجر ٥:٠٤ ص · الشروق ٦:٣٦ ص · الظهر ١١:٤٥ ص · العصر ٢:٣٦ م · المغرب ٤:٥٥ م · العشاء ٦:١٧ م.</p>
+
+<script>
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const P=[{id:'Fajr',n:'الفجر',hm:304},{id:'Sunrise',n:'الشروق',hm:396},{id:'Dhuhr',n:'الظهر',hm:705},
+ {id:'Asr',n:'العصر',hm:876},{id:'Maghrib',n:'المغرب',hm:1015},{id:'Isha',n:'العشاء',hm:1097}];
+const PRAY=P.filter(p=>p.id!=='Sunrise');
+const SUNRISE=396,SUNSET=1015;
+const $=s=>document.querySelector(s);
+const hhmm=m=>{const h=Math.floor(m/60)%24,mm=Math.round(m%60);const h12=h%12||12;
+ return AR(h12)+':'+AR(String(mm).padStart(2,'0'))+' '+(h<12?'ص':'م')};
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const rgb=a=>'rgb('+a.map(v=>Math.round(v)).join(',')+')';
+const ANCH=[
+ [240,'#06060A','#0A0A0A'],
+ [304,'#0B0A14','#1A0D0C'],
+ [360,'#1A1220','#4A1A10'],
+ [396,'#2A1A22','#B33A14'],
+ [450,'#22303C','#5A6470'],
+ [705,'#2C3D4A','#7E8C96'],
+ [876,'#2A3742','#8A7A62'],
+ [960,'#2A2028','#C05A22'],
+ [1015,'#1A1018','#9C1112'],
+ [1060,'#0D0A12','#3A1410'],
+ [1097,'#08080C','#0C0A0E'],
+ [1320,'#06060A','#0A0A0A']].map(a=>[a[0],hex(a[1]),hex(a[2])]);
+function skyAt(t){
+ if(t<=ANCH[0][0])return {top:ANCH[0][1],bot:ANCH[0][2]};
+ if(t>=ANCH[ANCH.length-1][0]){const l=ANCH[ANCH.length-1];return {top:l[1],bot:l[2]}}
+ for(let i=0;i<ANCH.length-1;i++){const a=ANCH[i],b=ANCH[i+1];
+  if(t>=a[0]&&t<=b[0]){const k=(t-a[0])/(b[0]-a[0]);
+   return {top:a[1].map((v,j)=>v+(b[1][j]-v)*k),bot:a[2].map((v,j)=>v+(b[2][j]-v)*k)}}}
+ return {top:ANCH[0][1],bot:ANCH[0][2]};
+}
+function nightF(t){if(t>=1060||t<=280)return 1;if(t>1015&&t<1060)return (t-1015)/45;if(t>280&&t<360)return 1-(t-280)/80;return 0}
+function nextPrayer(t){for(const p of PRAY)if(p.hm>t)return {p:p,left:p.hm-t};return {p:PRAY[0],left:PRAY[0].hm+1440-t}}
+function sunPos(t){
+ if(t<SUNRISE){const d=Math.min(26,(SUNRISE-t)*0.5);return {x:89,y:112+d,op:Math.max(0,1-d/20)}}
+ if(t>SUNSET){const d=Math.min(26,(t-SUNSET)*0.5);return {x:301,y:112+d,op:Math.max(0,1-d/20)}}
+ const p=(t-SUNRISE)/(SUNSET-SUNRISE);
+ return {x:195-106*Math.cos(Math.PI*p),y:112-106*Math.sin(Math.PI*p),op:1};
+}
+// stars: deterministic layout, no twinkle
+const stars=[];(()=>{let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ for(let i=0;i<46;i++){stars.push({x:8+rnd()*374,y:6+rnd()*104,r:rnd()<.75?1:.7+1.4*rnd(),o:.35+.65*rnd()})}})();
+const starsG=$('#stars');
+starsG.innerHTML=stars.map((s,i)=>'<circle id="st'+i+'" cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="'+s.r.toFixed(1)+'" fill="#F6F0F0" opacity="0"/>').join('');
+// birds: simple silhouettes, one crossing per sunrise window
+const birdsG=$('#birds');
+birdsG.innerHTML=[[0,'M0 0 q5 -6 10 0 q5 -6 10 0'],[26,'M0 0 q4 -5 8 0 q4 -5 8 0'],[52,'M0 0 q6 -7 12 0 q6 -7 12 0'],[18,'M0 0 q3 -4 6 0 q3 -4 6 0'],[64,'M0 0 q4 -4 7 0 q4 -4 7 0']]
+ .map((b,i)=>'<path id="b'+i+'" d="'+b[1]+'" fill="none" stroke="#F6F0F0" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>').join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t=400,playing=false,last=0;
+const slider=$('#slider');
+function render(){
+ const sky=skyAt(t);
+ document.documentElement.style.setProperty('--skyTop',rgb(sky.top));
+ document.documentElement.style.setProperty('--skyBot',rgb(sky.bot));
+ const d=new Date();
+ try{
+  $('#dayName').textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long'}).format(d);
+  $('#gDate').textContent=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(d);
+  $('#hDate').textContent=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d);
+ }catch(e){}
+ $('#clock').textContent=hhmm(t);
+ $('#tlabel').textContent=hhmm(t);
+ const n=nextPrayer(t);
+ $('#cd').textContent=AR(Math.max(0,Math.round(n.left)));
+ $('#nextName').textContent=n.p.n;
+ $('#times').innerHTML=PRAY.map(p=>'<div class="t'+(p.id===n.p.id?' next':'')+'"><span>'+p.n+'</span><span class="n">'+hhmm(p.hm)+'</span></div>').join('');
+ const sp=sunPos(t);
+ $('#sun').setAttribute('cx',sp.x.toFixed(1));$('#sun').setAttribute('cy',sp.y.toFixed(1));$('#sun').setAttribute('opacity',sp.op.toFixed(2));
+ $('#sunGlow').setAttribute('cx',sp.x.toFixed(1));$('#glow').setAttribute('cy',sp.y.toFixed(1));$('#glow').setAttribute('opacity',(sp.op*0.9).toFixed(2));
+ const nf=nightF(t);
+ stars.forEach((s,i)=>{const el=document.getElementById('st'+i);if(el)el.setAttribute('opacity',(nf*s.o).toFixed(2))});
+ const q=(t-400)/70;
+ const show=!reduce&&q>=0&&q<=1;
+ birdsG.setAttribute('opacity',show?(Math.sin(Math.PI*q)*0.9).toFixed(2):'0');
+ if(show){const base=390-520*q;
+  [[0,0],[26,10],[52,-6],[18,22],[64,16]].forEach((b,i)=>{const el=document.getElementById('b'+i);
+   if(el)el.setAttribute('transform','translate('+(base+b[0]).toFixed(1)+','+(44+b[1]+Math.sin(q*6+i)*2).toFixed(1)+')')})}
+ slider.value=Math.round(t);
+}
+function frame(ts){
+ if(!last)last=ts;
+ const dt=(ts-last)/1000;last=ts;
+ if(playing){t+=dt*36;if(t>=1320){t=240}render()}
+ requestAnimationFrame(frame);
+}
+slider.addEventListener('input',()=>{playing=false;$('#play').textContent='شغّل الوقت';t=Number(slider.value);render()});
+$('#play').addEventListener('click',()=>{
+ playing=!playing;$('#play').textContent=playing?'وقّف':'شغّل الوقت';
+ if(playing&&t>=1320)t=240;last=0});
+if(reduce){slider.addEventListener('change',()=>{t=Number(slider.value);render()})}
+render();requestAnimationFrame(frame);
+window.__setT=v=>{t=v;playing=false;render()};
+</script></body></html>
