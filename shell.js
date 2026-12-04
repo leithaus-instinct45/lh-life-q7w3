@@ -1,38 +1,189 @@
-/* Leithaus shell: 5 tabs (Today, Tasks, Habits, Work, Journal) + More page */
+/* Leithaus shell v44: 4 tabs (اليوم · المهام والعادات · اليوميات · المزيد), card pages, capture + Inbox */
 (function(){
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const mk=(id,html)=>{const s=document.createElement('section');s.className='screen';s.id=id;s.innerHTML=html;$('main').appendChild(s);return s};
-// Tasks screen
+const SV={
+tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',
+habits:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
+work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',
+worship:'<path d="M12 3v3M6 21V11a6 6 0 0112 0v10"/><path d="M10 21v-3.5a2 2 0 014 0V21"/>',
+notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',
+gear:'<path d="M4 7h9M18.5 7H20M4 17h4M13.5 17H20"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="10.5" cy="17" r="2.2"/>',
+inbox:'<path d="M3 12l3-7h12l3 7v6a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 12h5l1 2h6l1-2h5"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'
+};
+const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+SV[k]+'</svg>';
+const dcard=(to,t,sub,ic)=>'<button class="dcard" type="button" data-open="'+to+'"><span class="dci">'+svg(ic||to)+'</span><b>'+t+'</b><span class="dcs">'+sub+'</span></button>';
+const CSS=`
+.cardgrid{display:grid;grid-template-columns:1fr;gap:11px;margin-top:4px}
+.dcard{position:relative;background:var(--card);border:1px solid #241a17;border-radius:16px;padding:15px;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;text-align:right;font-family:inherit;color:var(--snow);cursor:pointer;width:100%}
+.dcard .dci{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--sun);background:rgba(253,54,27,.10);border:1px solid rgba(253,54,27,.18);margin-bottom:11px}
+.dcard .dci svg{width:18px;height:18px}
+.dcard b{font-size:14px;font-weight:600;line-height:1.5}
+.dcard .dcs{color:var(--mist);font-size:11.5px;margin-top:5px;line-height:1.6}
+.dcard:active{transform:scale(.985)}
+.dlink{display:block;margin-top:14px;color:var(--mist);font-size:12px;text-decoration:none;padding:10px 2px}
+@media (min-width:700px){#th .cardgrid{grid-template-columns:1fr 1fr}#more .cardgrid{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){#more .cardgrid{grid-template-columns:repeat(4,1fr)}}
+/* اليوم */
+.nxc{position:relative;background:linear-gradient(165deg,#1d1210,#161110);border:1px solid rgba(253,54,27,.26);border-radius:20px;padding:17px 18px;margin:0 0 12px}
+.nxk{font-size:11px;color:var(--sun);font-weight:600}
+.nxt{display:block;font-size:19px;font-weight:700;margin:8px 0 5px;line-height:1.45}
+.nxm{color:var(--mist);font-size:12px}
+.nxa{display:flex;gap:8px;margin-top:15px}
+.nxa button{font-family:inherit;border-radius:12px;padding:10px 15px;font-size:12.5px;cursor:pointer}
+.nxd{border:0;background:linear-gradient(135deg,#FD361B,#FE9003);color:#fff;font-weight:600}
+.nxo{background:none;border:1px solid #3a2a26;color:var(--mist)}
+.crow{display:flex;gap:8px;margin:0 0 16px}
+.cchip{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid #241a17;border-radius:12px;padding:9px 10px;font-size:11.5px;color:#d9cdc6;font-family:inherit;text-align:right;cursor:pointer}
+.cchip svg{width:15px;height:15px;flex:none;color:var(--sun);opacity:.9}
+.cchip b{font-weight:600;color:var(--snow);white-space:nowrap}
+.cchip span{color:var(--mist);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:460px){.cchip{padding:8px 9px;font-size:11px;gap:5px}.cchip svg{width:14px;height:14px}}
+.cchip .dot{width:5px;height:5px;border-radius:50%;background:#FD361B;flex:none}
+.cchip.c1{flex:1.6}
+.cchip i.rem{font-style:normal;color:#7d6b63}
+@media (max-width:460px){.cchip i.rem{display:none}.cchip.c1{flex:1.35}}
+.tsec{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.tsec h2{margin:0;font-size:15px}
+.tall{background:none;border:0;color:var(--mist);font-family:inherit;font-size:11.5px;cursor:pointer}
+/* الشغل */
+.wwrap{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;margin-top:2px}
+#wgrid{max-width:none!important}
+.wpanel{background:var(--card);border:1px solid #241a17;border-radius:16px;padding:14px 15px;display:none}
+.wpanel h4{margin:0 0 10px;font-size:12px;color:var(--sun);font-weight:600}
+.wpanel .it{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid #241a17;font-size:11.5px;color:#d9cdc6;line-height:1.6}
+.wpanel .it:first-child{border-top:0;padding-top:0}
+.wpanel .it i{width:6px;height:6px;border-radius:50%;background:#4a3a36;margin-top:6px;flex:none}
+.wpanel .it.hot i{background:#FD361B;box-shadow:0 0 10px #FD361B}
+.wpanel .mt{color:#7d6b63;font-size:10.5px;margin-top:3px;display:block}
+.wpanel .wempty{color:var(--mist);font-size:12px}
+@media (min-width:761px) and (max-width:999px){.wpanel{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;order:-1}.wpanel h4{grid-column:1/-1}.wpanel .it:nth-child(2){border-top:0;padding-top:0}}
+@media (min-width:1000px){.wwrap{grid-template-columns:340px minmax(0,1fr)}.wpanel{display:block}}
+@media (max-width:700px){#wgrid .wgg{grid-template-columns:1fr!important}}
+/* الإضافة السريعة */
+.capwrap{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.cap{width:100%;max-width:560px;background:#120d0c;border:1px solid #3a2a26;border-bottom:0;border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 20px);direction:rtl;max-height:92vh;overflow-y:auto}
+.cap h3{margin:0 0 14px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cap h3 span{font-size:11px;color:var(--mist);font-weight:400;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.cap h3 span svg{width:14px;height:14px}
+.cap input{width:100%;background:#161110;border:1px solid #3a2a26;color:var(--snow);border-radius:14px;padding:14px;font-family:inherit;font-size:14px;outline:none;box-sizing:border-box;margin:0}
+.caprow{display:flex;gap:8px;margin-top:10px}
+.caprow button{flex:1;border-radius:14px;padding:13px;font-family:inherit;font-size:13px;cursor:pointer}
+.capmic{border:1px solid #3a2a26;background:none;color:var(--snow);display:flex;align-items:center;justify-content:center;gap:7px}
+.capmic svg{width:17px;height:17px}
+.capmic.rec{border-color:var(--flame);color:var(--sun)}
+.capgo{border:0;background:linear-gradient(135deg,#FD361B,#FE9003);color:#fff;font-weight:600}
+.capview{border:0;background:none;color:var(--mist);font-size:12px;padding:12px 0 0;font-family:inherit;cursor:pointer}
+.capnote{color:var(--mist);font-size:11.5px;margin-top:12px;line-height:1.7}
+.ibrow{display:flex;gap:8px;margin-top:10px}
+.ibrow button{flex:1;border-radius:12px;padding:10px;font-family:inherit;font-size:12px;cursor:pointer}
+html[data-theme=light] .nxc{background:linear-gradient(165deg,#fff,#fdf6f0)}
+html[data-theme=light] .dcard{border-color:#eadfd6}
+html[data-theme=light] .wpanel{border-color:#eadfd6}
+html[data-theme=light] .cchip{border-color:#eadfd6}
+html[data-theme=light] .cap{background:#FAF4EE;color:#1a1210;border-color:#eadfd6}
+html[data-theme=light] .cap input{background:#fff;border-color:#e2d3c8;color:#1a1210}
+`;
+function css(){if(document.getElementById('v44css'))return;const s=document.createElement('style');s.id='v44css';s.textContent=CSS;document.head.appendChild(s)}
+
+/* ---- screens ---- */
+// المهام
 const tk=mk('tasks','<div class="hero"><small>المهام</small><h1 id="tkh1">كل شيء في قائمة واحدة</h1><p>اضغط على المهمة لإنهائها</p></div>');
-const tsec=$('#tl').previousElementSibling;tk.append(tsec,$('#tl'));
-// Habits screen
+const tsecOld=$('#tl').previousElementSibling;tk.append(tsecOld,$('#tl'));
+// العادات
 const hb=mk('habits','<div class="hero"><small>العادات</small><h1>عاداتك</h1><p>أي عادة تحافظ على السلسلة</p></div>');
 if($('#hb')){const sec=$('#hba').closest('.sec');hb.append(sec,$('#hsum'),$('#hb'))}
 else{hb.insertAdjacentHTML('beforeend','<div class="sec"><h2>العادات</h2><button class="add" id="hba">+ عادة</button></div><div id="hsum"></div><div id="hb"></div>');
  $('#hba').onclick=()=>sheet('عادة جديدة',CFG.habits.fields({}),async o=>{CFG.habits.clean(o);o.position=HB.length;await ins('habits',o);hLoad()})}
-// Journal screen (step 4)
+// اليوميات
 mk('journal','<div class="hero"><small>اليوميات</small><h1>يومية الليلة</h1><p>قيد البناء: الخطوة ٤ بعد التقويم والتذكيرات</p></div><div class="card"><b>جاهزة قريبا</b><span>بطاقة اليوم وأسئلة لماذا والصور. لم تُبنَ بعد.</span></div>');
-// More screen: tiles on top
-const tiles=[['worship','العبادة','الصلوات والقرآن والأذكار'],['content','المحتوى','الأفكار والمسودات'],['learn','نتعلم','كتب ودورات']];
-const mt=document.createElement('div');mt.className='tiles';mt.innerHTML=tiles.map(t=>`<button class="tile" data-go="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
-$('#more').prepend(mt);
-// Work: shortcuts to content & learn
-const wt=document.createElement('div');wt.className='tiles';wt.innerHTML=tiles.slice(1).map(t=>`<button class="tile" data-go="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');
-$('#work').prepend(wt);
-// Today: More link + prayer block opens worship
-const ml=document.createElement('button');ml.className='add';ml.style.cssText='display:block;width:100%;padding:12px;margin:14px 0 0';ml.textContent='المزيد ‹ العبادة · المحتوى · نتعلم · الفلوس';ml.dataset.go='more';$('#daily').appendChild(ml);
-const open=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad()};
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){open(g.dataset.go);return}if(e.target.closest('#pr')&&!e.target.closest('button'))open('worship')});
-// Daily news link (opens the Daily page, nothing loaded inside the app)
-const DL='https://leithaus-instinct45.github.io/ld-x7q4k9/';
-const dl=()=>`<a class="tile" href="${DL}" target="_blank" rel="noopener" style="display:block;text-decoration:none;grid-column:1/-1"><b>Leithaus Daily ‹</b><span>الأخبار اليومية، تفتح في صفحة منفصلة</span></a>`;
-wt.insertAdjacentHTML('afterbegin',dl());
-ml.insertAdjacentHTML('beforebegin','<div class="tiles" style="margin-top:14px">'+dl()+'</div>');
-// Nav
-const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',habits:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>'};
-const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['work','الشغل'],['journal','اليوميات']];
-$('nav').innerHTML=N.map(n=>`<button data-s="${n[0]}"><svg viewBox="0 0 24 24">${IC[n[0]]}</svg>${n[1]}</button>`).join('');
-$$('nav button').forEach(b=>b.onclick=()=>open(b.dataset.s));
-// Quiet page-level theme toggle, synced with the الإعدادات segmented control via lhTheme
+// المهام والعادات (صفحة بطاقتين)
+mk('th','<div class="hero"><small>المهام والعادات</small><h1>المهام والعادات</h1><p>يومك فيه حاجتين: اللي لازم تعمله، واللي بتحافظ عليه.</p></div><div class="cardgrid">'
+ +dcard('tasks','المهام','كل المهام في قائمة واحدة')
+ +dcard('habits','العادات','أي عادة تحافظ على السلسلة')+'</div>');
+
+// المزيد: انقل الفلوس والملاحظات والخروج لصفحاتهم، وبعدها ابني شبكة البطاقات
+const more=$('#more');
+const secMoney=$('#ma').closest('.sec'),msEl=$('#ms'),mlEl=$('#ml');
+const cardNt=$('#nt').closest('.card'),h2Nt=cardNt.previousElementSibling,loEl=$('#lo');
+const money=mk('money','<div class="hero"><small>الشغل</small><h1>الفلوس</h1><p>دخل ومصاريف الشهر، والمستحق.</p></div>');
+money.append(secMoney,msEl,mlEl);
+const notes=mk('notes','<div class="hero"><small>الملاحظات</small><h1>أفكارك</h1><p>كل اللي بتكتبه بيتحفظ في حسابك.</p></div>');
+notes.append(h2Nt,cardNt);
+const setg=mk('settings','<div class="hero"><small>الإعدادات</small><h1>الإعدادات</h1><p>المظهر والحساب.</p></div><h2>المظهر</h2><div class="seg" id="tseg"></div>');
+(function(){const box=setg.querySelector('#tseg');
+ [['auto','تلقائي'],['light','نهار'],['dark','ليل']].forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;
+  if((typeof TH==='function'?TH():'auto')===v)b.classList.add('on');
+  b.onclick=()=>{ls.set('lhTheme',v);if(typeof applyTheme==='function')applyTheme();box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+  box.appendChild(b)})})();
+setg.appendChild(loEl);
+more.innerHTML='<div class="hero"><small>المزيد</small><h1>المزيد</h1><p>كل حاجة تانية، من مكان واحد.</p></div><div class="cardgrid">'
+ +dcard('work','الشغل','العملاء، المحتوى، الفلوس، المواعيد')
+ +dcard('worship','العبادة','الصلوات والقرآن والأذكار')
+ +dcard('notes','الملاحظات','أفكارك ومسوداتك')
+ +dcard('settings','الإعدادات','المظهر، الحساب، الخروج')+'</div>'
+ +'<a class="dlink" href="https://leithaus-instinct45.github.io/ld-x7q4k9/" target="_blank" rel="noopener">Leithaus Daily ‹</a>';
+
+/* ---- nav ---- */
+const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',th:SV.tasks,journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const N=[['daily','اليوم'],['th','المهام والعادات'],['journal','اليوميات'],['more','المزيد']];
+$('nav').innerHTML=N.map(n=>`<button data-s="${n[0]}" type="button"><svg viewBox="0 0 24 24">${IC[n[0]]}</svg>${n[1]}</button>`).join('');
+const scr=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad();if(id==='inbox')paintInbox()};
+$$('nav button').forEach(b=>b.onclick=()=>scr(b.dataset.s));
+$$('[data-open]').forEach(b=>b.onclick=()=>scr(b.dataset.open));
+// الشغل: البطاقة تفتح صفحة الشغل
+// (المزيد → الشغل → البطاقات، والشغل فيه شبكة الأبواب)
+const PARENT={tasks:'th',habits:'th',worship:'more',content:'more',learn:'more',money:'more',notes:'more',settings:'more',inbox:'more'};
+if(typeof window.go==='function'){const og=window.go;window.go=function(id){const r=og.apply(this,arguments);const w=PARENT[id]||id;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===w));return r}}
+
+/* ---- capture + Inbox ---- */
+function paintCount(){const el=document.getElementById('capc');if(!el)return;
+ sel('inbox','handled=eq.false&select=id').then(r=>{el.innerHTML=svg('inbox')+' الـ Inbox · '+AR(r.length)}).catch(()=>{})}
+function capClose(){const w=document.getElementById('capwrap');if(w)w.remove()}
+function capOpen(){
+ if(document.getElementById('capwrap'))return;
+ const w=document.createElement('div');w.className='capwrap';w.id='capwrap';
+ w.innerHTML='<div class="cap"><h3>إضافة سريعة <span id="capc">'+svg('inbox')+' الـ Inbox</span></h3>'
+  +'<input id="capin" placeholder="اكتب حاجة… أو دوس المايك واتكلم" autocomplete="off" enterkeyhint="done">'
+  +'<div class="caprow"><button class="capmic" type="button" id="capmic">'+svg('mic')+' فويس</button><button class="capgo" type="button" id="capsave">حفظ في الـ Inbox</button></div>'
+  +'<button class="capview" type="button" id="capview">شوف الـ Inbox ›</button>'
+  +'<div class="capnote">أي حاجة بتنزل في الـ Inbox الأول، وتتصنّف بعدين: مهمة، ملاحظة، أو عميل. مفيش اختيار صفحة قبل التسجيل.</div></div>';
+ document.body.appendChild(w);
+ w.addEventListener('click',e=>{if(e.target===w)capClose()});
+ const inp=document.getElementById('capin');setTimeout(()=>{try{inp.focus()}catch(e){}},60);
+ const save=async()=>{
+  const t=inp.value.trim();if(!t){inp.focus();return}
+  const b=document.getElementById('capsave');b.disabled=true;const old=b.textContent;b.textContent='بيتحفظ…';
+  try{await ins('inbox',{body:t});capClose();toast('اتحفظ في الـ Inbox');paintCount()}
+  catch(e){b.disabled=false;b.textContent=old;toast(e.message,1)}
+ };
+ document.getElementById('capsave').onclick=save;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
+ document.getElementById('capview').onclick=()=>{capClose();scr('inbox')};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const mic=document.getElementById('capmic');
+ if(SR){let base='';const r=new SR();r.lang='ar-EG';r.interimResults=true;r.continuous=false;
+  r.onresult=ev=>{let s='';for(let i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;inp.value=(base+' '+s).trim()};
+  r.onerror=()=>{mic.classList.remove('rec');toast('المايك مش راضي يسمع',1)};
+  r.onend=()=>mic.classList.remove('rec');
+  mic.onclick=()=>{if(mic.classList.contains('rec')){try{r.stop()}catch(e){}return}base=inp.value;try{r.start();mic.classList.add('rec')}catch(e){toast('المايك مش متاح',1)}};
+ }else{mic.onclick=()=>toast('الفويس مش متاح على المتصفح ده، اكتبها وخلاص',1)}
+ paintCount();
+}
+async function paintInbox(){
+ if(!document.getElementById('inbox'))mk('inbox','<div class="hero"><small>الـ Inbox</small><h1>الـ Inbox</h1><p>كل حاجة اتسجلت بسرعة، مستنية تتصنّف.</p></div><div id="ibl"></div>');
+ const el=$('#ibl');if(!el)return;
+ let r=[];try{r=await sel('inbox','handled=eq.false&select=*&order=created_at.desc&limit=60')}
+ catch(e){el.innerHTML='<div class="card"><span>مش قادر أجيب الـ Inbox دلوقتي.</span></div>';return}
+ el.innerHTML=r.length?r.map(x=>'<div class="card"><b>'+esc(x.body)+'</b><span>'+(x.created_at?new Date(x.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long'}):'')+'</span><div class="ibrow"><button class="capgo" type="button" data-t="'+x.id+'">حوّلها لمهمة</button><button class="capmic" type="button" data-x="'+x.id+'">امسح</button></div></div>').join(''):'<div class="card"><span>الـ Inbox فاضي.</span></div>';
+ $$('#ibl [data-t]').forEach(b=>b.onclick=async()=>{const it=r.find(x=>x.id===b.dataset.t);if(!it)return;
+  try{await ins('tasks',{title:it.body,area:'life'});await upd('inbox',it.id,{handled:true});toast('بقت مهمة');paintInbox();paintCount();if(window.dTasks)dTasks();if(window.paintToday)window.paintToday()}catch(e){toast(e.message,1)}});
+ $$('#ibl [data-x]').forEach(b=>b.onclick=async()=>{try{await del('inbox',b.dataset.x);paintInbox();paintCount()}catch(e){toast(e.message,1)}});
+}
+const fab=document.getElementById('fab');if(fab)fab.onclick=capOpen;
+
+/* ---- theme toggle (quiet, synced with الإعدادات) ---- */
 const TCSS=`<style>
 .ttoggle{position:absolute;bottom:14px;inset-inline-end:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;font-family:inherit;z-index:3;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] .ttoggle{border-color:#efe3d4;background:rgba(255,253,250,.9);color:#2a1c19}
@@ -46,10 +197,11 @@ const paintT=()=>{const d=curT()==='dark';document.querySelectorAll('.ttoggle').
 const flipT=()=>{setT(curT()==='dark'?'light':'dark');paintT()};
 const injT=()=>{document.querySelectorAll('.hero,.jhero,#work .wgh').forEach(h=>{if(h.querySelector('.ttoggle'))return;if(getComputedStyle(h).position==='static')h.style.position='relative';const b=document.createElement('button');b.className='ttoggle';b.type='button';b.onclick=ev=>{ev.stopPropagation();flipT()};h.appendChild(b)});paintT()};
 ['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(injT,120),true));
-if(typeof window.go==='function'){const og=window.go;window.go=function(){const r=og.apply(this,arguments);setTimeout(injT,80);return r}}
+if(typeof window.go==='function'){const og2=window.go;window.go=function(){const r=og2.apply(this,arguments);setTimeout(injT,80);return r}}
 setTimeout(injT,300);setTimeout(injT,1200);
-
+css();
 
 const start=ls('lhTab');
-go(N.some(n=>n[0]===start)||['more','worship','content','learn'].includes(start)?start:'daily');
+const known=['daily','th','journal','more','tasks','habits','worship','content','learn','money','notes','settings','inbox'];
+scr(known.includes(start)?start:'daily');
 })();
