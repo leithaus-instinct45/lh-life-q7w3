@@ -757,7 +757,7 @@ const CCSS=`
 #w3sess .tcol{justify-self:stretch;align-self:center;flex:none;height:auto;max-height:100%}
 #w3sess .ring{justify-self:center;align-self:center;margin:0}
 @media (min-width:700px) and (orientation:portrait){#w3sess[data-len] .body{padding:2vh 0;gap:20px}}
-@media (min-width:700px) and (orientation:landscape){#w3sess[data-len] .body{padding:14px 0;gap:20px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess[data-len] .body{padding:14px 0;gap:20px;align-items:start}#w3sess .tcol{align-self:start}}
 
 #w3sess .tcol{scroll-padding-bottom:10px}
 #w3sess .txt{padding-bottom:4px}
