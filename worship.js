@@ -671,6 +671,16 @@ const CCSS=`
 @media (min-width:700px) and (orientation:portrait){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:270px;height:270px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:210px;height:210px}}
 @media (min-width:1000px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:270px;height:270px}}
+
+/* ==== v42: grid rows so the card can never push the ring ==== */
+#w3sess .body{display:grid;grid-template-columns:1fr;grid-template-rows:1fr auto;align-content:stretch;justify-items:center;align-items:stretch;gap:18px;padding:18px 0;overflow:hidden}
+#w3sess .tcol{height:100%;width:100%;min-height:0;overflow-y:auto;justify-content:flex-start}
+@media (min-width:700px) and (orientation:portrait){#w3sess .body{padding:2vh 40px 3vh;gap:22px}}
+@media (min-width:700px) and (orientation:landscape){
+  #w3sess .body{grid-template-columns:1fr auto;grid-template-rows:1fr;gap:40px;padding:0 40px;justify-items:stretch}
+  #w3sess .tcol{justify-self:end;max-width:520px}
+}
+@media (min-width:1000px) and (orientation:landscape){#w3sess .body{gap:64px}#w3sess .tcol{max-width:600px}}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
