@@ -323,4 +323,187 @@ window.wRender=function(){try{paint()}catch(e){}};
 window.wTick=function(){try{const s=document.getElementById('worship');if(s&&s.classList.contains('on'))paint()}catch(e){}};
 setInterval(function(){try{const s=document.getElementById('worship');if(s&&s.classList.contains('on'))paint()}catch(e){}},30000);
 setTimeout(paint,0);
+/* ---- chain page: day-order nodes, athkar pages, prayer choices (replaces the thread) ---- */
+const CHN=[
+  {id:'Fajr',kind:'p',label:'الفجر'},
+  {id:'sabah',kind:'a',label:'أذكار الصباح'},
+  {id:'Duha',kind:'p',label:'الشروق والضحى'},
+  {id:'Dhuhr',kind:'p',label:'الظهر'},
+  {id:'Asr',kind:'p',label:'العصر'},
+  {id:'masa',kind:'a',label:'أذكار المساء'},
+  {id:'Maghrib',kind:'p',label:'المغرب'},
+  {id:'Isha',kind:'p',label:'العشاء'},
+  {id:'sleep',kind:'a',label:'أذكار النوم'},
+  {id:'Witr',kind:'p',label:'الوتر'}
+];
+const ASET={sabah:'sabah',masa:'masa',sleep:'sleep',salah:'salah'};
+function aItems(g){return (AD&&AD[ASET[g]])||[]}
+function aDone(g){const it=aItems(g);if(!it.length)return false;for(let i=0;i<it.length;i++){if(pvAk(it[i][0])<it[i][2])return false}return true}
+function nodeTime(c){
+  const t=T();
+  if(c.kind==='a')return c.id==='sabah'?(t.Fajr||null):(c.id==='masa'?(t.Asr||null):(t.Isha||null));
+  return t[c.id]||null;
+}
+function chainModel(){
+  const n=nm();let nowSet=false;
+  return CHN.map(function(c){
+    const tm=nodeTime(c),mins=hm(tm);
+    let done;
+    if(c.kind==='p'){const r=pvPl(c.id);done=!!(r&&r.prayed)}
+    else done=aDone(c.id);
+    let st='ahead';
+    if(done)st='done';
+    else if(!nowSet&&mins!=null&&mins<=n){st='now';nowSet=true}
+    return {id:c.id,kind:c.kind,label:c.label,time:tm,state:st,pts:1};
+  });
+}
+window.lhChain=function(){const m=chainModel();return {nodes:m,done:m.filter(x=>x.state==='done').length,total:m.length}};
+
+const CCSS=`
+#worship.w3 .w3pts{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;color:var(--w3-mut)}
+#worship.w3 .w3pts b{font-size:15px;color:var(--w3-num);font-weight:700}
+#worship.w3 .w3chain{display:flex;flex-direction:column;gap:8px}
+#worship.w3 .w3cn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--w3-line);background:var(--w3-card);color:var(--w3-fg);font:inherit;text-align:right}
+#worship.w3 .w3cn .nm{font-size:16px;font-weight:600;flex:1;min-width:0}
+#worship.w3 .w3cn .tm{font-size:12px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#worship.w3 .w3cn .st{font-size:10.5px;padding:2px 9px;border-radius:999px;background:var(--w3-chip);color:var(--w3-mut);flex:none}
+#worship.w3 .w3cn .pt{font-size:11px;color:var(--w3-mut);flex:none;min-width:18px;text-align:center}
+#worship.w3 .w3cn.done{opacity:.62}
+#worship.w3 .w3cn.done .st{background:var(--w3-tagbg);color:var(--w3-red)}
+#worship.w3 .w3cn.done .pt{color:var(--w3-num)}
+#worship.w3 .w3cn.now{border-color:transparent;background:var(--w3-nextbg);box-shadow:inset 0 0 0 1px rgba(254,96,23,.22),inset -2px 0 0 0 rgba(254,96,23,.55)}
+#worship.w3 .w3cn.now .nm{font-size:18px}
+#worship.w3 .w3cn.now .st{background:var(--w3-tagbg);color:var(--w3-red);font-weight:600}
+#worship.w3 .w3set{display:flex;flex-direction:column;gap:14px}
+#worship.w3 .w3set .txt{font-size:15px;line-height:2;text-align:center;padding:6px 2px}
+`;
+(function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
+
+function paint(){
+  const root=ensure(); if(!root)return;
+  const t=T(), nk=nextKey(), nmin=nextMin(), now=nm();
+  const greg=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  const hj=hijri();
+  const model=chainModel();
+  const doneN=model.filter(function(x){return x.state==='done'}).length;
+  const S=window.lhSun||{};
+  const SU=typeof todaySunan==='function'?todaySunan():null;
+  const sdone=sunDone(), soff=sunOff();
+  const ad=adhkarTotals(), q=quranState(), s=salawat();
+
+  let rows='';
+  model.forEach(function(c){
+    const st=c.state==='done'?'تم':(c.state==='now'?'دلوقتي':'');
+    rows+='<button type="button" class="w3cn '+c.state+'" data-n="'+c.id+'" data-k="'+c.kind+'">'
+      +'<span class="nm">'+c.label+'</span>'
+      +(c.time?'<span class="tm">'+lt(c.time)+'</span>':'')
+      +(st?'<span class="st">'+st+'</span>':'')
+      +'<span class="pt">+'+A(1)+'</span>'
+      +'</button>';
+  });
+
+  let sun='';
+  if(SU){
+    sun=soff
+      ? '<div class="w3sun" style="text-align:center;padding:18px"><span style="font-size:12px;color:var(--w3-mut)">مش النهارده · السنة ترجع بكره إن شاء الله</span></div>'
+      : '<div class="w3sun" id="w3sc">'
+        +'<div class="w3hd2"><div class="tt"><b>'+SU.t+'</b><span>'+SU.w+'</span></div>'
+        +(sdone?'<span class="w3chip on">تمّت ✓</span>':'<button class="w3chip" id="w3sd" type="button">صلّيتها</button>')+'</div>'
+        +'<p class="txt">«'+SU.x+'»</p>'
+        +'<div class="meta"><span class="w3g">'+A(SU.g)+'</span><span class="w3s">'+A(SU.s)+'</span></div>'
+        +'<div class="w3more" id="w3more" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--w3-line);font-size:12px;line-height:1.9;color:var(--w3-mut)">'+A(SU.n?SU.n:'المصدر: '+SU.s)+'</div>'
+        +'<div class="note"><span>تذكير واحد في اليوم</span><button class="gh2" id="w3so" type="button">مش النهارده</button></div></div>';
+  }
+
+  try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
+  root.innerHTML=
+     '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
+    +'<div class="w3strip"><i></i><b>'+(PR.find(function(p){return p[0]===nk})||['','الصلاة'])[1]+'</b>'
+      +'<span class="tm">'+(t[nk]?lt(t[nk]):'--')+'</span>'
+      +(nmin!=null?'<span class="sep">·</span><span class="lft">'+rem(nmin-now)+'</span>':'')
+    +'</div>'
+    +'<div class="w3pts"><span>حسنات النهارده</span><b>'+A(doneN)+'</b><span>من '+A(model.length)+'</span></div>'
+    +'<div class="w3chain">'+rows+'</div>'
+    +(sun?'<div class="w3sec"><h2>سنة اليوم</h2><span class="ln"></span><span class="cnt">واحدة في المرة</span></div>'+sun:'')
+    +'<button class="w3rep" id="w3rep" type="button"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="tx"><b>تقرير اليوم</b><span>'+A(doneN)+' من '+A(model.length)+' · '+A(ad.done)+' ذكر</span></span></button>';
+
+  root.querySelectorAll('[data-n]').forEach(function(b){
+    b.onclick=function(){
+      if(b.dataset.k==='a'){w3Set(b.dataset.n)}
+      else{w3Sheet(b.dataset.n)}
+    };
+  });
+  const sc=document.getElementById('w3sc');if(sc)sc.onclick=function(e){if(e.target.closest('button'))return;const m=document.getElementById('w3more');if(m)m.style.display=(m.style.display==='none'?'block':'none')};
+  const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
+  const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
+  const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
+    const lines=[['حسنات النهارده',A(doneN)+' من '+A(model.length)],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',A(s.n)],['ورد القرآن',A(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
+    w3Panel('تقرير اليوم',lines.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--w3-line);font-size:14px"><span style="color:var(--w3-mut)">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(''));
+  };
+}
+
+/* prayer node: في البيت / في المسجد + السنة صليتها */
+function setPrayed(k,mosque){
+  const cur=pvPl(k)||{};
+  if(!cur.prayed)wTog(k);
+  const c2=pvPl(k)||{};
+  if(!!c2.in_mosque!==!!mosque)wTog(k,true);
+}
+function w3Sheet(k){
+  const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
+  const inM=!!row.in_mosque, done=!!row.prayed;
+  const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:12px">'+(t[k]?lt(t[k]):'--')+'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button type="button" class="w3chip '+(done&&!inM?'on':'')+'" data-x="home" style="flex:1;height:44px;font-size:13.5px">في البيت</button>'
+    +'<button type="button" class="w3chip '+(done&&inM?'on':'')+'" data-x="mosque" style="flex:1;height:44px;font-size:13.5px">في المسجد</button>'
+    +'</div>'
+    +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنة صليتها؟</div><div style="display:flex;gap:8px;margin-top:8px">'
+      +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+sun[0][1]+' · صليتها</button>'
+      +'<button type="button" class="w3chip" data-x="no" style="flex:1;height:38px;font-size:12.5px">لا</button></div>':'');
+  const ov=panel('صلاة '+((PR.find(function(p){return p[0]===k})||['',k])[1]),html);
+  ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
+    const x=b.dataset.x;
+    if(x==='home'){setPrayed(k,false);ov.remove();paint()}
+    else if(x==='mosque'){setPrayed(k,true);ov.remove();paint()}
+    else if(x==='s'){wTog(sun[0][0]);ov.remove();paint()}
+    else{ov.remove()}
+  }});
+}
+
+/* athkar node: one dhikr at a time, writes each count, ends with تم بحمد الله */
+function w3Set(g){
+  const items=aItems(g);
+  const names={sabah:'أذكار الصباح',masa:'أذكار المساء',sleep:'أذكار النوم'};
+  const title=names[g]||'الأذكار';
+  let i=0;
+  function draw(){
+    if(!items.length){
+      const ov=panel(title,'<div style="text-align:center;padding:22px 6px;font-size:13px;color:var(--w3-mut);line-height:1.9">المجموعة دي مش محمّلة في المكتبة بعد.<br>مش هخترع نصوص.</div>');
+      return;
+    }
+    if(i>=items.length)return finish();
+    const it=items[i],c=Math.min(pvAk(it[0]),it[2]),ok=c>=it[2];
+    const ov=panel(title,'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+      +'<span style="font-size:11px;color:var(--w3-mut)">'+A(i+1)+' من '+A(items.length)+'</span>'
+      +(ok?'<span class="w3chip on">خلصت</span>':'<span class="w3chip">'+A(c)+' من '+A(it[2])+'</span>')+'</div>'
+      +'<div class="w3set"><div class="txt">'+esc(it[1])+'</div>'
+      +'<button type="button" id="w3setb" class="w3chip '+(ok?'on':'')+'" style="height:52px;font-size:16px;width:100%">'+A(c)+' من '+A(it[2])+'</button></div>');
+    const b=document.getElementById('w3setb');
+    b.onclick=function(){
+      try{wInc(it[0],1,it[2])}catch(e){}
+      const nc=Math.min(pvAk(it[0])+1,it[2]);
+      if(nc>=it[2]){i++}
+      draw();
+    };
+  }
+  function finish(){
+    const ov=panel(title,'<div style="text-align:center;padding:18px 0 6px">'
+      +'<div style="font-size:19px;font-weight:700;margin-bottom:6px">تمّ بحمد الله</div>'
+      +'<div style="font-size:12px;color:var(--w3-mut);margin-bottom:16px">'+title+' · '+A(items.length)+' ذكر</div>'
+      +'<button type="button" id="w3setok" class="w3chip on" style="width:100%;height:44px;font-size:14px">تمام</button></div>');
+    document.getElementById('w3setok').onclick=function(){ov.remove();paint()};
+  }
+  draw();
+}
+window.w3Set=w3Set;
 })();
