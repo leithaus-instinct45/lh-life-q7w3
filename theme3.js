@@ -32,3 +32,15 @@ var s=document.getElementById('lhtok3'); if(!s){s=document.createElement('style'
 s.textContent=css;
 return 'lhtok3';
 })();
+
+/* theme auto: sunrise -> maghrib light, otherwise dark (wins over prefers-color-scheme) */
+(function(){try{
+  function sunT(){try{var d=new Date();var k='lhPT'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var T=JSON.parse(localStorage.getItem(k)||'null');if(!T)return null;
+    var m=function(v){if(!v)return null;var a=String(v).slice(0,5).split(':');var h=parseInt(a[0],10),mm=parseInt(a[1]||'0',10);return isNaN(h)?null:h*60+mm};
+    var r=m(T.Sunrise),g=m(T.Maghrib);if(r==null||g==null)return null;var nm=d.getHours()*60+d.getMinutes();return (nm>=r&&nm<g)?'light':'dark'}catch(e){return null}}
+  window.applyTheme=function(){var p=(typeof TH==='function')?TH():'auto';var r=p==='auto'?(sunT()||((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark')):p;document.documentElement.dataset.theme=r};
+  window.applyTheme();
+  setInterval(function(){try{if(((typeof TH==='function')?TH():'auto')==='auto')window.applyTheme()}catch(e){}},30000);
+  document.addEventListener('visibilitychange',function(){try{if(((typeof TH==='function')?TH():'auto')==='auto')window.applyTheme()}catch(e){}});
+}catch(e){}})();
