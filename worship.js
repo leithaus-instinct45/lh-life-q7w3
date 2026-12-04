@@ -100,7 +100,7 @@ const CSS=`
 #worship.w3 .w3pr .tm{align-self:center;margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #worship.w3 .w3pr .th{position:relative;width:16px;align-self:stretch;flex:none;display:flex;align-items:center;justify-content:center}
 #worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--w3-line2)}
-#worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--w3-line2)}
+#worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--w3-line2)}
 #worship.w3 .w3pr.past .th i{background:var(--w3-red)}
 #worship.w3 .w3pr.past .th:before{background:var(--w3-red)}
 #worship.w3 .w3pr.first .th:before{top:50%}
@@ -109,7 +109,7 @@ const CSS=`
 #worship.w3 .w3pr.next{background:var(--w3-nextbg);border-radius:14px;padding:19px 12px 19px 8px;margin:4px -12px;border-bottom:0}
 #worship.w3 .w3pr.next .nm{font-size:19px}
 #worship.w3 .w3pr.next .tm{color:var(--w3-fg);font-size:14px}
-#worship.w3 .w3pr.next .th i{background:transparent;border:2px solid var(--w3-red);width:11px;height:11px}
+#worship.w3 .w3pr.next .th i{background:transparent;border:2px solid var(--w3-red);width:10px;height:10px}
 #worship.w3 .w3pr .tag{align-self:center;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;background:var(--w3-tagbg);color:var(--w3-red);font-size:11px;font-weight:600;margin-inline-end:6px}
 #worship.w3 .w3pr.next:after{content:'';position:absolute;left:-4px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--w3-red)}
 #worship.w3 .w3ad{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--w3-line);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;text-align:right}
@@ -126,12 +126,12 @@ const CSS=`
 #worship.w3 .w3cnt .c span{display:block;font-size:10.5px;color:var(--w3-mut);margin-top:2px;line-height:1.4}
 #worship.w3 .w3cnt .c .plus{position:absolute;inset-inline-start:5px;top:5px;width:18px;height:18px;border-radius:50%;border:1px solid var(--w3-line2);background:transparent;color:var(--w3-mut);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
 #worship.w3 .w3sun{border:1px solid var(--w3-line);border-radius:18px;padding:16px;margin-top:6px;background:var(--w3-card)}
-#worship.w3 .w3sun .hd b{display:block;font-size:20px;font-weight:700;color:var(--w3-flame);font-family:'Alexandria',sans-serif}
-#worship.w3 .w3sun .hd span{display:block;font-size:11.5px;color:var(--w3-mut);margin-top:2px}
+#worship.w3 .w3sun .w3hd{display:block!important}#worship.w3 .w3sun .w3hd b{display:block;font-size:20px;font-weight:700;color:var(--w3-flame);font-family:'Alexandria',sans-serif}
+#worship.w3 .w3sun .w3hd span{display:block;font-size:11.5px;color:var(--w3-mut);margin-top:2px}
 #worship.w3 .w3sun .txt{margin:14px 0 0;padding:14px 12px;border:1px solid var(--w3-line);border-radius:12px;font-size:15px;line-height:2;text-align:center}
 #worship.w3 .w3sun .meta{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin-top:10px;background:none}
-#worship.w3 .w3sun .meta .g{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;background:var(--w3-chip);color:var(--w3-fg);font-size:10.5px;flex:none}
-#worship.w3 .w3sun .meta .s{font-size:11px;color:var(--w3-mut);line-height:1.7;background:none}
+#worship.w3 .w3sun .meta .w3g{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;background:var(--w3-chip);color:var(--w3-fg);font-size:10.5px;flex:none}
+#worship.w3 .w3sun .meta .w3s{font-size:11px;color:var(--w3-mut);line-height:1.7;background:none}
 #worship.w3 .w3sun .btns{display:flex;gap:10px;margin-top:14px}
 #worship.w3 .w3sun .btns .pri{flex:1;height:44px;border-radius:999px;border:0;background:var(--w3-red);color:#fff;font-size:15px;font-weight:600;font-family:inherit}
 #worship.w3 .w3sun .btns .gh{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--w3-line2);background:transparent;color:var(--w3-fg);font-size:13px;font-family:inherit}
@@ -196,9 +196,9 @@ function paint(){
   const sun=off
     ? '<div class="w3sun" style="text-align:center;padding:18px"><span style="font-size:12px;color:var(--w3-mut)">مش النهارده · السنة ترجع بكره إن شاء الله</span></div>'
     : '<div class="w3sun">'
-      +'<div class="hd"><b>'+SUNNAH.title+'</b><span>'+SUNNAH.sub+'</span></div>'
+      +'<div class="w3hd"><b>'+SUNNAH.title+'</b><span>'+SUNNAH.sub+'</span></div>'
       +'<p class="txt">'+SUNNAH.text+'</p>'
-      +'<div class="meta"><span class="g">'+SUNNAH.grade+'</span><span class="s">'+SUNNAH.src+'<br>'+SUNNAH.note+'</span></div>'
+      +'<div class="meta"><span class="w3g">'+SUNNAH.grade+'</span><span class="w3s">'+SUNNAH.src+'<br>'+SUNNAH.note+'</span></div>'
       +'<div class="btns">'+(sdone?'<button class="pri" type="button" disabled style="opacity:.75">تمّت النهارده ✓</button>':'<button class="pri" id="w3sd" type="button">صلّيتها</button>')+'<button class="gh" id="w3so" type="button">خفّف عني</button></div>'
       +'<div class="note">تذكير واحد في اليوم · تقدر تقول «مش النهارده»</div></div>';
   try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
