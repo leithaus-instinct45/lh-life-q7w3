@@ -79,11 +79,16 @@ window.SYNC=async function(method,path,body,extra){await ready;const {t,p}=parse
  return write(method,path,body,extra)};
 async function pullTable(t){try{const r=await net('GET',t+'?select=*&limit=1000','','return=representation');if(r.ok)T[t]=await r.json();else delete T[t];if(!T[t])T[t]=[];saveT(t)}catch(e){T[t]=T[t]||[]}}
 /* ---- status pill ---- */
-let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;z-index:60;font:600 11px Alexandria,sans-serif;padding:3px 9px;border-radius:99px;background:#FE9003;color:#0A0A0A;display:none;pointer-events:none';document.body.appendChild(pill)}
- const n=OB.length;pill.style.display=n?'block':'none';pill.textContent=navigator.onLine?('جاري المزامنة '+n):('محفوظ على الجهاز · '+n+' بانتظار النت')}
+let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);left:10px;z-index:40;font:600 11px Alexandria,sans-serif;padding:4px 11px;border-radius:99px;background:#2A1C19;border:1px solid #4a3a36;color:#F6F0F0;display:none;pointer-events:auto;cursor:pointer';pill.onclick=function(){try{flush()}catch(e){}};document.body.appendChild(pill)}
+ const n=OB.length;if(!n){pill.style.display='none';return}
+ const stuck=navigator.onLine&&lastSync&&(Date.now()-lastSync>15000);
+ pill.style.display='block';
+ pill.style.background=!navigator.onLine?'#2A1C19':(stuck?'#9C1112':'#2A1C19');
+ pill.textContent=!navigator.onLine?('محفوظ على الجهاز · '+n+' بانتظار النت'):(stuck?('مش متزامن · '+n+' · اضغط للمحاولة'):('جاري المزامنة '+n))}
 window.LHSYNC={status:()=>({err:LASTERR,pulling,flushing,pending:OB.length,failed,lastSync,online:navigator.onLine,rows:Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.length]))}),flush,pull,reset:async()=>{OB=[];saveOB();for(const t in T){T[t]=[];saveT(t)}}};
 addEventListener('online',()=>{badge();flush()});addEventListener('offline',badge);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush()}});
 setInterval(()=>{if(!document.hidden)flush()},60000);
+setInterval(function(){try{badge()}catch(e){}},5000);
 addEventListener('DOMContentLoaded',()=>{badge();setTimeout(flush,800)});
 })();
