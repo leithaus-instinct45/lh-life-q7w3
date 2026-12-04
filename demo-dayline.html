@@ -121,6 +121,7 @@ const SUN=[['Fajr_sunnah','سنة الفجر','Fajr'],['Dhuhr_before','قبلي�
 const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',items:[1,1,33,1]},
  {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',items:[1,1,33]},
  {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',items:[1,33]}];
+const POST=[{id:'pFajr',n:'أذكار بعد الفجر',items:[1,1,1]},{id:'pDhuhr',n:'أذكار بعد الضهر',items:[1,1,1]},{id:'pAsr',n:'أذكار بعد العصر',items:[1,1,1]},{id:'pMaghrib',n:'أذكار بعد المغرب',items:[1,1,1]},{id:'pIsha',n:'أذكار بعد العشاء',items:[1,1,1]}];
 const PRAYER_PTS=4,MASJID_PTS=2,SUNNAH_PTS=1,CAT_PTS=2,IMPACT_PTS=2,IMPACT_CAP=3;
 const PARTMAX=()=>[P.length*PRAYER_PTS,P.length*MASJID_PTS,SUN.length*SUNNAH_PTS,CATS.length*CAT_PTS,IMPACT_CAP*IMPACT_PTS];
 const MAX=PARTMAX().reduce((a,b)=>a+b,0);
@@ -235,31 +236,27 @@ function ans(id,v){S.p[id]=(S.p[id]===v)?undefined:v;if(v===false&&S.m[id])S.m[i
 function tapM(k){S.m[k]=!S.m[k];if(S.m[k]&&P.some(p=>p.id===k))S.p[k]=true;save();render()}
 let CUR=null,IDX=0;
 function openCat(id){CUR=CATS.find(c=>c.id===id);S.c[id]=S.c[id]||{};IDX=0;while(IDX<CUR.items.length&&(S.c[id][IDX]||0)>=CUR.items[IDX])IDX++;if(IDX>=CUR.items.length)IDX=0;drawCat()}
-function drawCat(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX],cur=st[IDX]||0;
- const off=540-540*Math.min(1,cur/tgt);
+function drawCat(){const c=CUR,st=S.c[c.id]||{},done=allDone(c);
+ const got=c.items.filter((t,k)=>(st[k]||0)>=t).length;
  $('#line').style.display='none';$('#cat').classList.add('on');
- $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>'+c.n+'</b><em>'+AR(IDX+1)+' من '+AR(c.items.length)+'</em></div>'
-  +'<div class="dots">'+c.items.map((x,i)=>'<i class="'+(i<=IDX?'on':'')+'"></i>').join('')+'</div>'
-  +'<div class="dcard"><div class="dtext">نص الذكر يظهر هنا</div><div class="dsrc">المصدر يظهر هنا</div>'
-  +'<div class="ring" id="ring"><svg width="200" height="200" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C1112"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
-  +'<circle cx="100" cy="100" r="86" fill="none" stroke="rgba(127,127,127,.18)" stroke-width="6"/><circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="'+off+'"/></svg>'
-  +'<div class="mid"><b id="cnt">'+AR(cur)+'</b><span>من '+AR(tgt)+'</span></div></div>'
-  +'<div class="hint">'+(cur>=tgt?'تم الذكر ✓':'دوس في أي مكان تسبّح')+'</div></div>'
-  +(allDone(c)?'<div class="card" style="text-align:center;padding:14px"><b style="font-size:15px;color:var(--sun)">خلصت '+c.n+' ✓</b><div style="font-size:11px;color:var(--mist);margin-top:4px">الخط هيسجّلها تم</div></div>'
-    +'<button class="btn" style="width:100%;margin-top:8px" onclick="finishCat()">رجوع للخط</button>'
-   :'<button class="btn" style="width:100%" onclick="bumpDhikr()">'+(cur>=tgt?'اللي بعده':'سبّح')+'</button>'
-    +'<div class="btns" style="margin-top:8px"><button class="btn gh" onclick="prevDhikr()">السابق</button><button class="btn gh" onclick="nextDhikr()">التالي</button></div>');
- $('#ring').onclick=()=>{const s=S.c[c.id];s[IDX]=Math.min(tgt,(s[IDX]||0)+1);save();const cc=s[IDX];
-  $('#cnt').textContent=AR(cc);$('#arc').setAttribute('stroke-dashoffset',String(540-540*Math.min(1,cc/tgt)));
-  if(cc>=tgt){toast('تم الذكر');drawCat()}};
+ $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>'+c.n+'</b><em>'+PAIR(AR(got),AR(c.items.length))+'</em></div>'
+  +c.items.map((t,k)=>{const g=Math.min(t,st[k]||0),fin=g>=t;
+   return '<div class="dcard" style="min-height:0;padding:14px;margin-bottom:8px;'+(fin?'border-color:var(--crimson)':'')+'" onclick="countDhikr('+k+')">'
+    +'<div class="dtext" style="font-size:15px;line-height:1.9">نص الذكر يظهر هنا</div>'
+    +'<div class="dsrc">المصدر يظهر هنا</div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">'
+    +'<span style="font-size:13px;color:'+(fin?'var(--sun)':'var(--mist)')+'">'+(fin?'تم ✓':PAIR(AR(g),AR(t)))+'</span>'
+    +'<span class="tag" style="font-size:10.5px">'+(fin?'':'دوس للتسبيح')+'</span></div></div>'}).join('')
+  +'<button class="btn" style="width:100%;margin-top:6px'+(done?'':';opacity:.4')+'"'+(done?'':' disabled')+' onclick="finishCat()">خلصت الأذكار</button>';
 }
+function countDhikr(k){const c=CUR,st=S.c[c.id]||{};st[k]=Math.min(c.items[k],(st[k]||0)+1);S.c[c.id]=st;save();drawCat()}
 function allDone(c){const st=S.c[c.id]||{};return c.items.every((t,i)=>(st[i]||0)>=t)}
 function bumpDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  st[IDX]=Math.min(tgt,(st[IDX]||0)+1);S.c[c.id]=st;save();
  if(st[IDX]>=tgt&&IDX<c.items.length-1)IDX++;
  drawCat()}
 function prevDhikr(){if(IDX>0){IDX--;drawCat()}else toast('أول ذكر')}
-function finishCat(){const c=CUR;save();render();toast('تم '+c.n)}
+function finishCat(){const c=CUR;save();closeSheet();render();toast('تم '+c.n)}
 function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if((st[IDX]||0)<tgt){st[IDX]=tgt;save()}
  if(IDX+1<c.items.length){IDX++;drawCat();return}
@@ -349,7 +346,11 @@ function paintPrayer(){const id=SK[1],p=P.find(x=>x.id===id),sun=SUN.filter(s=>s
   +srow(S.p[id]===true,'الفرض','sheetTap(\'p\',\''+id+'\')')
   +srow(!!S.m[id],'في المسجد','sheetTap(\'m\',\''+id+'\')')
   +sun.map(s=>srow(!!S.m[s[0]],s[1],'sheetTap(\'m\',\''+s[0]+'\')')).join('')
+  +'<button class="srow" style="margin-top:2px" onclick="openPost(\''+id+'\')"><span>أذكار بعد الصلاة</span><b>‹</b></button>'
   +'<button class="btn" style="width:100%;margin-top:10px" onclick="closeSheet()">حفظ</button>');}
+function openPost(pid){const m={Fajr:'pFajr',Dhuhr:'pDhuhr',Asr:'pAsr',Maghrib:'pMaghrib',Isha:'pIsha'};
+ const set=POST.find(x=>x.id===m[pid]);if(!set)return;
+ closeSheet();CUR=set;S.c[set.id]=S.c[set.id]||{};drawCat();}
 function sheetTap(k,id){if(k==='p'){S.p[id]=S.p[id]===true?undefined:true}else{S.m[id]=!S.m[id];if(S.m[id]&&P.some(p=>p.id===id))S.p[id]=true}
  save();render();if(SK&&SK[0]==='p')paintPrayer();else paintAthkar();}
 let AK=null,AI=0;
