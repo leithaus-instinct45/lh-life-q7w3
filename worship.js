@@ -400,6 +400,9 @@ const CCSS=`
 #worship.w3 .w3big .row{display:flex;align-items:center;gap:8px;margin-top:14px}
 #worship.w3 .w3big .go{flex:1;height:44px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--flame),var(--sun));color:#fff;font-family:inherit;font-size:15px;font-weight:700}
 #worship.w3 .w3big .cnt{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-family:inherit;font-size:11.5px}
+#w3sess .bar i.on{background:var(--w3-red);opacity:.45}
+#w3sess .bar i.f{background:var(--w3-red);opacity:1}
+#w3sess .endrow .back{color:var(--w3-mut)}
 #w3save{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:10060;background:#2a1c19;border:1px solid #4a3a36;color:#c9bdb8;font-size:11.5px;padding:6px 14px;border-radius:999px;display:none;font-family:inherit}
 #worship.w3 .w3big .tm{display:block;margin:0 0 3px;font-size:11.5px;color:var(--w3-mut);text-align:right;padding-inline-end:52px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #w3sess .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative;z-index:2}
@@ -630,8 +633,9 @@ function w3Session(g){
     panel(title,'<div style="text-align:center;padding:22px 6px;font-size:13px;color:var(--w3-mut);line-height:1.9">المجموعة دي مش محمّلة في المكتبة بعد.<br>مش هخترع نصوص.</div>');
     return;
   }
-  let idx=0;
+  let idx=-1;
   for(let i=0;i<items.length;i++){if(pvAk(items[i][0])<items[i][2]){idx=i;break}}
+  const allDone=idx<0; if(allDone)idx=items.length;
   const ov=document.createElement('div');ov.id='w3sess';document.body.appendChild(ov);
   let _moved=false,_sy=0,_sx=0;
   ov.addEventListener('touchstart',function(e){const t=e.touches[0];_sy=t.clientY;_sx=t.clientX;_moved=false},{passive:true});
@@ -639,7 +643,7 @@ function w3Session(g){
   ov.addEventListener('mousedown',function(e){_sy=e.clientY;_sx=e.clientX;_moved=false});
   ov.addEventListener('mousemove',function(e){if(e.buttons&&(Math.abs(e.clientY-_sy)>10||Math.abs(e.clientX-_sx)>10))_moved=true});
   function close(){ov.remove();paint()}
-  function segs(){let h='';items.forEach(function(it,i){h+='<i class="'+(i<idx?'f':'')+'"></i>'});return h}
+  function segs(){let h='';items.forEach(function(it,i){const ok=pvAk(it[0])>=it[2];h+='<i class="'+(ok?'f':(i===idx?'on':''))+'"></i>'});return h}
   function render(){
     if(idx>=items.length)return done();
     const it=items[idx],c=Math.min(pvAk(it[0]),it[2]),left=Math.max(0,it[2]-c);
@@ -656,8 +660,10 @@ function w3Session(g){
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="#2a1c19" stroke-width="6"></circle>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
       +'<div class="in"><b>'+A(left)+'</b><span>باقي من '+A(it[2])+'</span></div></div></div>'
-      +'<div class="endrow"><span>خلصت '+title.replace('أذكار ','')+'</span><b>التالي اللي بعده ›</b></div>';
+      +'<div class="endrow">'+(idx>0?'<b class="back" id="w3back">‹ السابق</b>':'<span>خلصت '+title.replace('أذكار ','')+'</span>')+'<b id="w3next">التالي اللي بعده ›</b></div>';
     document.getElementById('w3sx').onclick=function(e){e.stopPropagation();close()};
+    const bk=document.getElementById('w3back');if(bk)bk.onclick=function(e){e.stopPropagation();idx=Math.max(0,idx-1);render()};
+    const nx=document.getElementById('w3next');if(nx)nx.onclick=function(e){e.stopPropagation();idx++;render()};
     ov.onclick=function(e){
       if(e.target.id==='w3sx')return;
       if(_moved){_moved=false;return}
@@ -672,9 +678,10 @@ function w3Session(g){
   function done(){
     const next=CHN[CHN.findIndex(function(x){return x.id===g})+1];
     const t=T();
+    const dn=items.filter(function(it){return pvAk(it[0])>=it[2]}).length;
     ov.innerHTML='<div class="mid"><div class="big">تمّ بحمد الله</div>'
-      +'<div class="sub">'+A(items.length)+' من '+A(items.length)+' ذكر</div>'
-      +'<div class="pts">+'+A(1)+' حسنة</div></div>'
+      +'<div class="sub">خلّصت '+A(dn)+' من '+A(items.length)+' ذكر</div>'
+      +'<div class="pts">+'+A(dn)+' حسنة</div></div>'
       +'<div class="glow"></div>'
       +'<div class="foot"><div class="nx">'+(next?'الجاي · '+next.label+(t[next.id]?' · '+lt(t[next.id]):''):'السلسلة خلصت')+'</div><button type="button" id="w3ok">رجوع للسلسلة</button></div>';
     document.getElementById('w3ok').onclick=close;
