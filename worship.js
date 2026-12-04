@@ -69,6 +69,7 @@ const SUNAN=[{"id": "salah_five", "t": "الصلوات الخمس", "w": "خمس
 function todaySunan(){const d=new Date();const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/86400000);const i=((day%SUNAN.length)+SUNAN.length)%SUNAN.length;return SUNAN[i]}
 
 function lt(v){const a=String(v||'').slice(0,5).split(':').map(Number);if(a.length<2||isNaN(a[0]))return '--';const h=a[0]%24;return (h%12||12)+':'+String(a[1]).padStart(2,'0')+' '+(h<12?'ص':'م')}
+function rem(m){m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;if(h>0)return 'باقي '+A(h)+' س'+(mm?' '+A(mm)+' د':'');return 'باقي '+A(mm)+' د'}
 function nm(){const d=new Date();return d.getHours()*60+d.getMinutes()}
 function T(){return WT||{}}
 function nextKey(){const t=T(),n=nm();for(let i=0;i<PR.length;i++){const p=PR[i];if(p[2])continue;if(t[p[0]]&&hm(t[p[0]])>n)return p[0]}return 'Fajr'}
@@ -179,7 +180,7 @@ function paint(){
     const k=p[0],isTime=!!p[2],tm=t[k]?hm(t[k]):null;
     const done=!isTime&&pvPl(k)&&pvPl(k).prayed, past=tm!=null&&tm<=now, isNext=k===nk;
     const cls=['w3pr',done?'done':'',past?'past':'',isNext?'next':'',i===0?'first':'',i===PR.length-1?'last':''].filter(Boolean).join(' ');
-    const left=isNext&&nmin!=null?('باقي '+A(Math.max(0,Math.round(nmin-now)))+' د'):'';
+    const left=isNext&&nmin!=null?(rem(nmin-now)):'';
     rows+='<button class="'+cls+'" data-p="'+k+'" type="button">'
       +'<span class="nm">'+p[1]+'</span>'
       +(left?'<span class="tm" style="font-size:11.5px">'+left+'</span>':'')
@@ -219,9 +220,9 @@ function paint(){
      '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
     +'<div class="w3strip"><i></i><b>'+(PR.find(function(p){return p[0]===nk})||['','الصلاة'])[1]+'</b>'
       +'<span class="tm">'+(t[nk]?lt(t[nk]):'--')+'</span>'
-      +(nmin!=null?'<span class="sep">·</span><span class="lft">باقي '+A(Math.max(0,Math.round(nmin-now)))+' د</span>':'')
+      +(nmin!=null?'<span class="sep">·</span><span class="lft">'+rem(nmin-now)+'</span>':'')
     +'</div>'
-    +'<div class="w3sec"><h2>صلوات اليوم</h2><span class="ln"></span><span class="cnt">'+A(pc)+' من '+A(doneP)+'</span></div>'
+    +'<div class="w3sec"><h2>صلوات اليوم</h2><span class="ln"></span><span class="cnt">'+A(pc)+' من الخمسة'+'</span></div>'
     +'<div class="w3plist">'+rows+'</div>'
     +'<div class="w3sec"><h2>الأذكار</h2><span class="ln"></span><span class="cnt">مربوطة بمواعيدها</span></div>'
     +adh
@@ -251,7 +252,7 @@ function paint(){
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
-    const lines=[['صلوات اليوم',A(pc)+' من '+A(doneP)],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',A(s.n)],['ورد القرآن',A(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
+    const lines=[['صلوات اليوم',A(pc)+' من الخمسة'],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',A(s.n)],['ورد القرآن',A(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
     w3Panel('تقرير اليوم',lines.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--w3-line);font-size:14px"><span style="color:var(--w3-mut)">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(''));
   };
 }
