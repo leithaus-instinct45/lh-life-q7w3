@@ -147,7 +147,7 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 </head>
 <body>
 <div id="off">أوفلاين</div><div id="toast"></div>
-<div id="login"><img src="icons/icon-192.png" alt="Leithaus" width="84" height="84" style="border-radius:20px;margin-bottom:16px"><h1>Leithaus</h1><p>أول خطوة سؤال.<br>سجّل دخولك عشان تفتح يومك وبياناتك.</p>
+<div id="login"><img src="icons/icon-192.png" alt="Leithaus" width="84" height="84" style="border-radius:20px;margin-bottom:16px"><h1>Leithaus</h1><p>سجّل دخولك عشان تفتح يومك وبياناتك.</p>
 <form id="lf"><label>الإيميل</label><input id="em" type="email" autocomplete="username" required dir="ltr"><label>الباسورد</label><input id="pw" type="password" autocomplete="current-password" required dir="ltr"><div id="le"></div><button class="pri" id="lb">دخول</button></form></div>
 <div id="app" style="display:none">
 <main>
@@ -195,6 +195,11 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 #wgrid .wcard b{font-size:13.5px;font-weight:600;line-height:1.5}
 #wgrid .wcl{color:var(--mist);font-size:11.5px;margin-top:5px;line-height:1.6}
 @media (max-width:700px){#wgrid .wgg{grid-template-columns:repeat(2,1fr);gap:10px}#wgrid .wcard{min-height:104px;padding:13px}#wgrid .wgt{font-size:22px}}
+
+@media (min-width:700px){
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(58% 48% at 100% 108%,rgba(253,54,27,.16),rgba(10,10,10,0) 72%),radial-gradient(42% 38% at 100% 0%,rgba(254,144,3,.09),rgba(10,10,10,0) 70%)}
+  #login{max-width:440px;margin:auto;height:auto;max-height:92vh;border-radius:26px;border:1px solid rgba(255,255,255,.07);padding:34px 32px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+}
 </style>
   <div id="wgrid">
    <div class="wgh"><div class="wgt">الشغل</div><div class="wgs">ستة أبواب. كل باب بيفتح لوحده.</div></div>
