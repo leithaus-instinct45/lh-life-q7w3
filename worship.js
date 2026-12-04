@@ -482,9 +482,6 @@ const CCSS=`
 #w3sess[data-len="m"] .txt{font-size:20px;line-height:1.95}
 #w3sess[data-len="l"] .txt{font-size:17px;line-height:1.9}
 #w3sess[data-len="xl"] .txt{font-size:16px;line-height:1.85}
-#w3sess[data-len="m"] .ring{width:170px;height:170px}
-#w3sess[data-len="l"] .ring{width:140px;height:140px}
-#w3sess[data-len="xl"] .ring{width:124px;height:124px}
 #w3sess[data-len="m"] .ring .in b{font-size:46px}
 #w3sess[data-len="l"] .ring .in b{font-size:38px}
 #w3sess[data-len="xl"] .ring .in b{font-size:32px}
@@ -501,9 +498,6 @@ const CCSS=`
   #w3sess[data-len="m"] .txt{font-size:24px}
   #w3sess[data-len="l"] .txt{font-size:21px}
   #w3sess[data-len="xl"] .txt{font-size:19px}
-  #w3sess[data-len="m"] .ring{width:300px;height:300px}
-  #w3sess[data-len="l"] .ring{width:250px;height:250px}
-  #w3sess[data-len="xl"] .ring{width:215px;height:215px}
   #w3sess[data-len="m"] .ring .in b{font-size:76px}
   #w3sess[data-len="l"] .ring .in b{font-size:62px}
   #w3sess[data-len="xl"] .ring .in b{font-size:54px}
@@ -522,9 +516,6 @@ const CCSS=`
   #w3sess[data-len="m"] .txt{font-size:19px;max-width:430px}
   #w3sess[data-len="l"] .txt{font-size:16px;max-width:430px}
   #w3sess[data-len="xl"] .txt{font-size:15px;max-width:430px}
-  #w3sess[data-len="m"] .ring{width:150px;height:150px}
-  #w3sess[data-len="l"] .ring{width:130px;height:130px}
-  #w3sess[data-len="xl"] .ring{width:120px;height:120px}
   #w3sess[data-len="m"] .ring .in b{font-size:40px}
   #w3sess[data-len="l"] .ring .in b{font-size:34px}
   #w3sess[data-len="xl"] .ring .in b{font-size:30px}
@@ -579,9 +570,6 @@ const CCSS=`
   #w3sess[data-len="l"] .txt{font-size:18px}
   #w3sess[data-len="xl"] .txt{font-size:17px}
   #w3sess .ring{width:300px;height:300px}
-  #w3sess[data-len="m"] .ring{width:250px;height:250px}
-  #w3sess[data-len="l"] .ring{width:220px;height:220px}
-  #w3sess[data-len="xl"] .ring{width:200px;height:200px}
   #w3sess .ring .in b{font-size:72px}
   #w3sess[data-n="3"] .ring .in b{font-size:56px}
 }
@@ -593,9 +581,6 @@ const CCSS=`
   #w3sess[data-len="l"] .txt{font-size:16px}
   #w3sess[data-len="xl"] .txt{font-size:15px}
   #w3sess .ring{width:230px;height:230px;flex:none}
-  #w3sess[data-len="m"] .ring{width:200px;height:200px}
-  #w3sess[data-len="l"] .ring{width:180px;height:180px}
-  #w3sess[data-len="xl"] .ring{width:165px;height:165px}
   #w3sess .ring .in b{font-size:58px}
   #w3sess[data-n="3"] .ring .in b{font-size:46px}
   #w3sess .endrow{max-width:900px}
@@ -608,9 +593,6 @@ const CCSS=`
   #w3sess[data-len="l"] .txt{font-size:18px}
   #w3sess[data-len="xl"] .txt{font-size:17px}
   #w3sess .ring{width:300px;height:300px}
-  #w3sess[data-len="m"] .ring{width:255px;height:255px}
-  #w3sess[data-len="l"] .ring{width:225px;height:225px}
-  #w3sess[data-len="xl"] .ring{width:205px;height:205px}
   #w3sess .ring .in b{font-size:76px}
   #w3sess[data-n="3"] .ring .in b{font-size:58px}
 }
@@ -675,7 +657,6 @@ const CCSS=`
 #w3sess .foot #w3more{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:var(--snow);font-family:inherit;font-size:14px;font-weight:600;margin-bottom:8px}
 @media (min-width:700px) and (orientation:portrait){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:270px;height:270px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:210px;height:210px}}
-@media (min-width:1000px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len="m"] .ring,#w3sess[data-len="l"] .ring,#w3sess[data-len="xl"] .ring{width:270px;height:270px}}
 
 /* ==== v42: grid rows so the card can never push the ring ==== */
 #w3sess .body{display:grid;grid-template-columns:1fr;grid-template-rows:1fr auto;align-content:stretch;justify-items:center;align-items:stretch;gap:18px;padding:18px 0;overflow:hidden}
@@ -771,15 +752,21 @@ html::-webkit-scrollbar{width:12px;height:12px}
 html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#0A0A0A}
 html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
 #w3sess[data-len] .ring .in b,#w3sess[data-n] .ring .in b{font-size:40px}
-@media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){#w3sess .body,#w3sess[data-len] .body{max-width:780px;padding:6px 0 10px;gap:12px}#w3sess .ring{width:200px;height:200px}#w3sess .tcol{max-width:780px}}
+@media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){#w3sess .body,#w3sess[data-len] .body{max-width:780px;padding:6px 0 10px;gap:12px}#w3sess .tcol{max-width:780px}}
 /* ==== v59: one place that owns the ring size. The v44 block further up lists every
    data-len selector, so nothing later could beat it; these rules match that specificity
    and come last, so the ring is the same size on every dhikr at every width ==== */
 #w3sess .ring,#w3sess[data-len] .ring{width:210px;height:210px}
 @media (min-width:700px) and (orientation:portrait){#w3sess .ring,#w3sess[data-len] .ring{width:270px;height:270px}}
 @media (min-width:700px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:210px;height:210px}}
-@media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:200px;height:200px}}
+@media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:230px;height:230px}}
 @media (min-width:1100px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:270px;height:270px}}
+/* ==== v60: at 1000-1100 landscape the text card, the ring and the buttons are one group, centred in the column, 28px apart ==== */
+@media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){
+  #w3sess[data-len] .body{grid-template-rows:minmax(0,max-content) auto;align-content:center;gap:28px;padding:10px 0 14px}
+  #w3sess[data-len] .tcol{align-self:stretch;max-height:none}
+}
+
 #w3sess .tcol{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
