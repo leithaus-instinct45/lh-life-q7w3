@@ -1,18 +1,17 @@
 <!doctype html><html lang="ar" dir="rtl" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Leithaus · خط اليوم (تجربة ٢)</title>
+<title>Leithaus · خط اليوم (تجربة ٣)</title>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--night:#0A0A0A;--card:rgba(255,255,255,.045);--line:#2a1c19;--crimson:#9C1112;--flame:#FD361B;--sun:#FE9003;--snow:#F6F0F0;--mist:#9b8f8c;--tagbg:rgba(255,255,255,.06);--bg:#0A0A0A;--shadow:none}
+:root{--card:rgba(255,255,255,.045);--line:#2a1c19;--crimson:#9C1112;--flame:#FD361B;--sun:#FE9003;--snow:#F6F0F0;--mist:#9b8f8c;--tagbg:rgba(255,255,255,.06);--bg:#0A0A0A;--shadow:none}
 html[data-theme=light]{--card:#fff;--line:#eadfd6;--snow:#1a1210;--mist:#6b5f5a;--tagbg:#f7efe7;--bg:#f6efe7;--shadow:0 1px 2px rgba(26,18,16,.05)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--snow);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;transition:background .3s,color .3s}
 h1,b,strong{font-family:'Alexandria',system-ui,sans-serif;margin:0}
 #app{max-width:430px;margin:0 auto;padding:16px 14px 90px;min-height:100vh}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}
 .hd h1{font-size:20px;font-weight:800}
-.hd small{font-size:11px;color:var(--mist)}
-.tgl{border:1px solid var(--line);background:var(--card);color:var(--snow);border-radius:999px;padding:7px 12px;font:inherit;font-size:11px;cursor:pointer}
+.tgl,.mini{border:1px solid var(--line);background:var(--card);color:var(--snow);border-radius:999px;padding:7px 12px;font:inherit;font-size:11px;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 13px;box-shadow:var(--shadow)}
 .prog{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
 .prog .top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
@@ -21,6 +20,9 @@ h1,b,strong{font-family:'Alexandria',system-ui,sans-serif;margin:0}
 .bar i{display:block;height:3px;border-radius:999px;background:linear-gradient(90deg,var(--crimson),var(--flame));transition:width .5s cubic-bezier(0.05,0.7,0.1,1.0)}
 .prow2{font-size:11px;color:var(--mist);display:flex;justify-content:space-between;margin-bottom:4px}
 .prow2 span:last-child{color:var(--snow)}
+.ledger{display:flex;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--mist);margin-top:2px}
+.ledger span{background:var(--tagbg);border-radius:999px;padding:3px 9px}
+.ledger span b{color:var(--snow);font-family:'Alexandria'}
 .line{display:flex;flex-direction:column;gap:8px}
 .prow{transition:all .35s cubic-bezier(0.05,0.7,0.1,1.0)}
 .prow .row{display:flex;align-items:center;gap:9px}
@@ -32,15 +34,15 @@ html[data-theme=light] .chk{border-color:#d8c8bd}
 .chip{border:1px solid var(--line);background:none;color:var(--mist);border-radius:999px;padding:6px 11px;font:inherit;font-size:11px;cursor:pointer}
 .chip.on{background:var(--crimson);color:#fff;border-color:transparent}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-inline-start:33px}
-.score{font-size:11px;color:var(--mist);margin:2px 0 0}
 .open{border-radius:22px;padding:14px;background:linear-gradient(160deg,rgba(253,54,27,.14),rgba(254,144,3,.05));border:1px solid rgba(253,54,27,.35);display:flex;flex-direction:column;gap:10px;transition:all .4s cubic-bezier(0.05,0.7,0.1,1.0)}
 html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.07),rgba(254,144,3,.04));border-color:rgba(253,54,27,.3)}
 .open .t{display:flex;align-items:baseline;gap:8px}
 .open .t b{font-size:18px}
 .open .t span{font-size:11.5px;color:var(--sun)}
 .open .t em{font-style:normal;margin-inline-start:auto;font-size:11px;color:var(--mist)}
-.btns{display:flex;gap:8px}
-.btn{flex:1;text-align:center;padding:11px;border-radius:14px;border:0;font:inherit;font-size:12.5px;font-weight:700;background:var(--crimson);color:#fff;cursor:pointer}
+.ask{font-size:13.5px;font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:110px;text-align:center;padding:11px;border-radius:14px;border:0;font:inherit;font-size:12.5px;font-weight:700;background:var(--crimson);color:#fff;cursor:pointer}
 .btn.gh{background:none;border:1px solid var(--line);color:var(--mist);font-weight:400}
 .page{display:none;flex-direction:column;gap:10px}
 .page.on{display:flex}
@@ -51,7 +53,7 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .dots{display:flex;gap:4px}
 .dots i{flex:1;height:3px;border-radius:999px;background:var(--tagbg)}
 .dots i.on{background:var(--flame)}
-.dcard{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;min-height:420px;box-shadow:var(--shadow)}
+.dcard{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;min-height:400px;box-shadow:var(--shadow)}
 .dtext{font-size:16px;line-height:1.9;text-align:center}
 .dsrc{font-size:10.5px;color:var(--mist)}
 .ring{position:relative;width:200px;height:200px;cursor:pointer;user-select:none}
@@ -63,9 +65,14 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .hint.g{color:var(--sun)}
 .toast{position:fixed;inset-inline:0;bottom:24px;margin:0 auto;width:max-content;max-width:90%;background:var(--card);border:1px solid var(--line);color:var(--snow);font-size:12px;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .3s;z-index:50;box-shadow:var(--shadow)}
 .toast.on{opacity:1}
+.trow{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow b{font-family:'Alexandria'}
+.trow .ok{color:var(--sun)}
+.trow .bad{color:var(--flame)}
 </style></head><body>
 <div id="app">
- <div class="hd"><h1>العبادات</h1><button class="tgl" id="tgl">☀️</button></div>
+ <div class="hd"><h1>العبادات</h1><button class="mini" id="rep">تقرير اليوم</button><button class="tgl" id="tgl">☀️</button></div>
  <div class="prog" id="prog"></div>
  <div id="line" class="line"></div>
  <div id="cat" class="page"></div>
@@ -73,57 +80,71 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 <div class="toast" id="toast"></div>
 <script>
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const NUM=x=>{const r=Math.round(x*100)/100;return AR(String(r).replace('.','٫'))};
 const $=s=>document.querySelector(s);
-const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص',sun:[['Fajr_sunnah','سنة الفجر · ٢']]},
- {id:'Dhuhr',n:'الضهر',t:'١١:٤٥ ص',sun:[['Dhuhr_before','قبلية · ٤'],['Dhuhr_after','بعدية · ٢']]},
- {id:'Asr',n:'العصر',t:'٢:٣٦ م',sun:[]},
- {id:'Maghrib',n:'المغرب',t:'٤:٥٥ م',sun:[['Maghrib_after','بعدية · ٢']]},
- {id:'Isha',n:'العشاء',t:'٦:١٧ م',sun:[['Isha_after','بعدية · ٢']]}];
-const NAW=[['Witr','الوتر'],['Duha','الضحى'],['Qiyam','قيام الليل']];
-const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',items:[{c:1},{c:1},{c:33,target:1},{c:1}]},
- {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',items:[{c:1},{c:1},{c:33,target:1}]},
- {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',items:[{c:1},{c:33,target:1}]}];
-const KEY='lh_demo_dayline_v2';
-let S=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.p)return r}catch(e){}return{p:{},m:{},s:{},c:{}}})();
+const P=[{id:'Fajr',n:'الفجر',t:'٥:٠٤ ص'},{id:'Dhuhr',n:'الضهر',t:'١١:٤٥ ص'},{id:'Asr',n:'العصر',t:'٢:٣٦ م'},{id:'Maghrib',n:'المغرب',t:'٤:٥٥ م'},{id:'Isha',n:'العشاء',t:'٦:١٧ م'}];
+const SUN=[['Fajr_sunnah','سنة الفجر','Fajr'],['Dhuhr_before','قبلية الضهر','Dhuhr'],['Dhuhr_after','بعدية الضهر','Dhuhr'],['Maghrib_after','بعدية المغرب','Maghrib'],['Isha_after','بعدية العشاء','Isha'],['Witr','الوتر',null],['Duha','الضحى',null],['Qiyam','قيام الليل',null]];
+const CATS=[{id:'sabah',n:'أذكار الصباح',win:'الفجر ← الضحى',after:'Fajr',items:[1,1,33,1]},
+ {id:'masa',n:'أذكار المساء',win:'العصر ← المغرب',after:'Asr',items:[1,1,33]},
+ {id:'sleep',n:'أذكار النوم',win:'بعد العشاء',after:'Isha',items:[1,33]}];
+const PRAYER_PTS=4,MASJID_PTS=2,SUNNAH_PTS=1,CAT_PTS=2,IMPACT_PTS=2,IMPACT_CAP=3;
+const MAX=P.length*PRAYER_PTS+P.length*MASJID_PTS+SUN.length*SUNNAH_PTS+CATS.length*CAT_PTS+IMPACT_CAP*IMPACT_PTS;
+const KEY='lh_demo_dayline_v3';
+let S=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.p)return r}catch(e){}return{p:{},m:{},c:{},impact:0}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const catDone=c=>{const st=S.c[c.id]||{};return c.items.every((it,i)=>(st[i]||0)>=(it.target||it.c))};
-const catProg=c=>{const st=S.c[c.id]||{};return c.items.filter((it,i)=>(st[i]||0)>=(it.target||it.c)).length};
-function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:!!S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),prog:catProg(c),tot:c.items.length}))});return o}
-function score(){let tot=0,dn=0;P.forEach(p=>{tot++;if(S.p[p.id])dn++;p.sun.forEach(s=>{tot++;if(S.m[s[0]])dn++})});NAW.forEach(n=>{tot++;if(S.m[n[0]])dn++});CATS.forEach(c=>{tot++;if(catDone(c))dn++});return{tot:tot,dn:dn,pts:dn*2+Object.keys(S.p).filter(k=>S.m[k]).length}}
-function pct(){const sc=score();return Math.round(sc.dn/sc.tot*100)}
+const catDone=c=>{const st=S.c[c.id]||{};return c.items.every((t,i)=>(st[i]||0)>=t)};
+const catFrac=c=>{const st=S.c[c.id]||{};const got=c.items.reduce((a,t,i)=>a+Math.min(1,(st[i]||0)/t),0);return got/c.items.length};
+function score(){
+ const L={};
+ let pPts=0,mPts=0;P.forEach(p=>{if(S.p[p.id]===true)pPts+=PRAYER_PTS;if(S.m[p.id]===true)mPts+=MASJID_PTS});
+ let sPts=0;SUN.forEach(s=>{if(S.m[s[0]]===true)sPts+=SUNNAH_PTS});
+ let aPts=0;CATS.forEach(c=>{aPts+=catFrac(c)*CAT_PTS});
+ const iPts=Math.min(IMPACT_CAP,S.impact||0)*IMPACT_PTS;
+ L.prayers=pPts;L.masjid=mPts;L.sunnah=sPts;L.athkar=aPts;L.impact=iPts;
+ L.total=pPts+mPts+sPts+aPts+iPts;
+ L.pending=[];
+ P.forEach(p=>{if(S.p[p.id]===undefined)L.pending.push(p.n)});
+ SUN.forEach(s=>{if(S.m[s[0]]===undefined)L.pending.push(s[1])});
+ CATS.forEach(c=>{if(!catDone(c))L.pending.push(c.n)});
+ return L;
+}
+function items(){const o=[];P.forEach(p=>{o.push({k:'p',p:p,n:p.n,t:p.t,done:S.p[p.id]===true,ans:S.p[p.id]});CATS.filter(c=>c.after===p.id).forEach(c=>o.push({k:'c',c:c,n:c.n,t:c.win,done:catDone(c),frac:catFrac(c),tot:c.items.length}))});return o}
 function render(){
  const it=items(),openIdx=it.findIndex(x=>!x.done),sc=score();
- const dp=P.filter(p=>S.p[p.id]).length,dc=CATS.filter(c=>catDone(c)).length;
- $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+AR(pct())+'٪</em></div>'
+ const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
+ $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+NUM(sc.total)+' / '+AR(MAX)+'</em></div>'
   +'<div><div class="prow2"><span>الصلوات</span><span>'+AR(dp)+' / '+AR(5)+'</span></div><div class="bar"><i style="width:'+(dp/5*100)+'%"></i></div></div>'
   +'<div><div class="prow2"><span>الأذكار</span><span>'+AR(dc)+' / '+AR(CATS.length)+'</span></div><div class="bar"><i style="width:'+(dc/CATS.length*100)+'%"></i></div></div>'
-  +'<div class="score">'+AR(sc.pts)+' نقطة · '+AR(sc.dn)+' / '+AR(sc.tot)+'</div>';
+  +'<div class="ledger"><span>صلاة <b>'+NUM(sc.prayers)+'</b></span><span>مسجد <b>'+NUM(sc.masjid)+'</b></span><span>سنن <b>'+NUM(sc.sunnah)+'</b></span><span>أذكار <b>'+NUM(sc.athkar)+'</b></span><span>أثر <b>'+NUM(sc.impact)+'</b></span></div>';
  $('#line').innerHTML=it.map((x,i)=>{
   if(i===openIdx){
    if(x.k==='p'){const p=x.p;
-    const chips='<button class="chip" onclick="tapM(\''+p.id+'\')">🕌 مسجد</button>'
-     +p.sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+'</button>').join('');
-    return '<div class="open"><div class="t"><b>'+p.n+'</b><span>'+p.t+'</span><em>الجاية</em></div><div class="chips" style="padding:0">'+chips+'</div>'
-     +'<div class="btns"><button class="btn" onclick="tapP(\''+p.id+'\')">صلّيت ✓</button><button class="btn gh" onclick="toast(\'بعدين\')">بعدين</button></div></div>'}
-   return '<div class="open"><div class="t"><b>'+x.c.n+'</b><span>'+x.t+'</span><em>'+AR(x.prog)+' من '+AR(x.tot)+'</em></div><div class="hint">افتح الذكر وعدّ واحد واحد</div>'
-    +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'بعدين\')">بعدين</button></div></div>';
+    const sun=SUN.filter(s=>s[2]===p.id);
+    return '<div class="open"><div class="t"><b>'+p.n+'</b><span>'+p.t+'</span><em>الجاية</em></div>'
+     +'<div class="ask">صلّيت '+p.n+'؟</div>'
+     +'<div class="btns"><button class="btn" onclick="ans(\''+p.id+'\',true)">صلّيت</button><button class="btn gh" onclick="ans(\''+p.id+'\',false)">لسه</button></div>'
+     +'<div class="chips" style="padding:0"><button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 في المسجد · ٢</button>'
+     +sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+' · ١</button>').join('')+'</div></div>'}
+   return '<div class="open"><div class="t"><b>'+x.c.n+'</b><span>'+x.t+'</span><em>'+AR(Math.round(x.frac*x.tot))+' من '+AR(x.tot)+'</em></div>'
+    +'<div class="ask">أذكار '+x.c.n.replace('أذكار ','')+' لسه؟</div>'
+    +'<div class="btns"><button class="btn" onclick="openCat(\''+x.c.id+'\')">افتح الأذكار</button><button class="btn gh" onclick="toast(\'معلّقة، مش فايتة\')">بعدين</button></div></div>';
   }
-  if(x.k==='p'){const p=x.p;
-   return '<div class="card prow '+(x.done?'done':'')+'"><div class="row"><button class="chk" onclick="tapP(\''+p.id+'\')">✓</button>'
+  if(x.k==='p'){const p=x.p,sun=SUN.filter(s=>s[2]===p.id);
+   return '<div class="card prow '+(x.done?'done':'')+'"><div class="row"><button class="chk" onclick="ans(\''+p.id+'\',true)">✓</button>'
     +'<div style="flex:1"><b style="font-size:13px">'+p.n+'<span class="tag">'+p.t+'</span></b></div>'
     +'<button class="chip '+(S.m[p.id]?'on':'')+'" onclick="tapM(\''+p.id+'\')">🕌 مسجد</button></div>'
-    +(p.sun.length?'<div class="chips">'+p.sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>':'')+'</div>'}
+    +(sun.length?'<div class="chips">'+sun.map(s=>'<button class="chip '+(S.m[s[0]]?'on':'')+'" onclick="tapM(\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>':'')+'</div>'}
   return '<div class="card prow '+(x.done?'done':'')+'" style="cursor:pointer" onclick="openCat(\''+x.c.id+'\')"><div class="row">'
    +'<div style="width:24px;height:24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;'+(x.done?'background:var(--crimson);border-color:var(--crimson);color:#fff':'color:transparent')+'">✓</div>'
    +'<div style="flex:1"><b style="font-size:13px">'+x.n+'<span class="tag">'+x.t+'</span></b></div>'
-   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':AR(x.prog)+' من '+AR(x.tot))+'</span></div></div>'}).join('');
+   +'<span style="font-size:11px;color:'+(x.done?'var(--sun)':'var(--mist)')+'">'+(x.done?'تم ✓':NUM(x.frac*CAT_PTS)+' / '+AR(CAT_PTS))+'</span></div></div>'}).join('');
  $('#cat').classList.remove('on');$('#line').style.display='flex';
 }
-function tapP(id){S.p[id]=!S.p[id];save();render();toast(S.p[id]?'تمت ✓':'اتشالت')}
-function tapM(k){S.m[k]=!S.m[k];save();render()}
+function ans(id,v){S.p[id]=(S.p[id]===v)?undefined:v;if(v===false&&S.m[id])S.m[id]=false;save();render();toast(v?'تمت ✓':'معلّقة')}
+function tapM(k){S.m[k]=!S.m[k];if(S.m[k]&&P.some(p=>p.id===k))S.p[k]=true;save();render()}
 let CUR=null,IDX=0;
-function openCat(id){CUR=CATS.find(c=>c.id===id);S.c[id]=S.c[id]||{};IDX=0;while(IDX<CUR.items.length&&(S.c[id][IDX]||0)>=(CUR.items[IDX].target||CUR.items[IDX].c))IDX++;if(IDX>=CUR.items.length)IDX=0;drawCat()}
-function drawCat(){const c=CUR,st=S.c[c.id]||{},it=c.items[IDX],tgt=it.target||it.c,cur=st[IDX]||0;
+function openCat(id){CUR=CATS.find(c=>c.id===id);S.c[id]=S.c[id]||{};IDX=0;while(IDX<CUR.items.length&&(S.c[id][IDX]||0)>=CUR.items[IDX])IDX++;if(IDX>=CUR.items.length)IDX=0;drawCat()}
+function drawCat(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX],cur=st[IDX]||0;
  const off=540-540*Math.min(1,cur/tgt);
  $('#line').style.display='none';$('#cat').classList.add('on');
  $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>'+c.n+'</b><em>'+AR(IDX+1)+' من '+AR(c.items.length)+'</em></div>'
@@ -138,13 +159,55 @@ function drawCat(){const c=CUR,st=S.c[c.id]||{},it=c.items[IDX],tgt=it.target||i
   $('#cnt').textContent=AR(cc);$('#arc').setAttribute('stroke-dashoffset',String(540-540*Math.min(1,cc/tgt)));
   if(cc>=tgt){toast('تم الذكر');drawCat()}};
 }
-function nextDhikr(){const c=CUR,st=S.c[c.id]||{},it=c.items[IDX],tgt=it.target||it.c;
+function nextDhikr(){const c=CUR,st=S.c[c.id]||{},tgt=c.items[IDX];
  if((st[IDX]||0)<tgt){st[IDX]=tgt;save()}
  if(IDX+1<c.items.length){IDX++;drawCat();return}
  if(catDone(c)){toast(c.n+' تم ✓');render()}else{toast('كمّل الأذكار');drawCat()}}
+function report(){
+ const sc=score();
+ const lines=[['الصلوات ('+AR(5)+'×٤)',sc.prayers],['المسجد ('+AR(5)+'×٢)',sc.masjid],['السنن والنوافل ('+AR(SUN.length)+'×١)',sc.sunnah],['الأذكار ('+AR(CATS.length)+'×٢)',sc.athkar],['الأثر ('+AR(IMPACT_CAP)+'×٢ كحد أقصى)',sc.impact]];
+ const done=sc.pending.length===0;
+ $('#line').style.display='none';$('#cat').classList.add('on');
+ $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>تقرير اليوم</b><em>'+NUM(sc.total)+' / '+AR(MAX)+'</em></div>'
+  +'<div class="card">'+lines.map(l=>'<div class="trow"><span>'+l[0]+'</span><b>'+NUM(l[1])+'</b></div>').join('')
+  +'<div class="trow"><span>الإجمالي</span><b style="color:var(--sun)">'+NUM(sc.total)+'</b></div></div>'
+  +'<div class="card"><div class="trow"><span>صلّيت</span><b>'+AR(P.filter(p=>S.p[p.id]===true).length)+' / ٥</b></div>'
+  +'<div class="trow"><span>السنن</span><b>'+AR(SUN.filter(s=>S.m[s[0]]===true).length)+' / '+AR(SUN.length)+'</b></div>'
+  +'<div class="trow"><span>الأذكار</span><b>'+AR(CATS.filter(c=>catDone(c)).length)+' / '+AR(CATS.length)+'</b></div>'
+  +'<div class="trow"><span>أثرت في</span><b>'+AR(S.impact||0)+' ناس</b></div></div>'
+  +'<div class="card"><div class="trow"><span>معلّق (مش فايت)</span><b>'+AR(sc.pending.length)+'</b></div>'
+  +'<div style="font-size:11px;color:var(--mist);line-height:1.8">'+(sc.pending.length?sc.pending.join(' · '):'مفيش حاجة معلّقة')+'</div></div>'
+  +(done?'<div class="card" style="text-align:center;color:var(--sun);font-weight:700">قفلت كل حاجة ✓</div>':'')
+  +'<div class="btns"><button class="btn gh" onclick="impact()">سجّل أثر</button><button class="btn gh" onclick="selfTest()">اختبار الحساب</button></div>';
+}
+function impact(){S.impact=Math.min(IMPACT_CAP+2,(S.impact||0)+1);save();report()}
+function selfTest(){
+ const base={p:{},m:{},c:{},impact:0};
+ const run=(st)=>{const old=S;S=JSON.parse(JSON.stringify(st));const r=score();S=old;return r};
+ const A=JSON.parse(JSON.stringify(base));A.c.sabah={0:1,1:1,2:1};
+ const B1=JSON.parse(JSON.stringify(base));P.forEach(p=>B1.p[p.id]=true);
+ const B2=JSON.parse(JSON.stringify(B1));P.forEach(p=>B2.m[p.id]=true);
+ const C=JSON.parse(JSON.stringify(base));P.forEach(p=>C.p[p.id]=true);C.m.Fajr=true;C.m.Asr=true;
+ ['Fajr_sunnah','Dhuhr_before','Dhuhr_after','Maghrib_after','Isha_after','Witr'].forEach(k=>C.m[k]=true);
+ CATS.forEach(c=>{C.c[c.id]={};c.items.forEach((t,i)=>C.c[c.id][i]=t)});
+ C.impact=4;
+ const a=run(A),b1=run(B1),b2=run(B2),c=run(C);
+ $('#line').style.display='none';$('#cat').classList.add('on');
+ $('#cat').innerHTML='<div class="back" onclick="render()"><i>‹</i><b>اختبار الحساب</b><em>'+AR(MAX)+' نقطة</em></div>'
+  +'<div class="card">'
+  +'<div class="trow"><span>١) ٣ من ٨ أذكار في فئة ٢</span><b class="'+(Math.abs(a.athkar-0.75)<1e-9?'ok':'bad')+'">'+NUM(a.athkar)+'</b></div>'
+  +'<div class="trow"><span>٢أ) ٥ صلوات بدون مسجد</span><b class="'+(b1.total===20?'ok':'bad')+'">'+NUM(b1.total)+' / ٥٠</b></div>'
+  +'<div class="trow"><span>٢ب) ٥ صلوات كلها في المسجد</span><b class="'+(b2.total===30?'ok':'bad')+'">'+NUM(b2.total)+' / ٥٠</b></div>'
+  +'<div class="trow"><span>٣) صلاة ٥ + مسجد ٢ + سنن ٦ + أذكار ٣ + أثر ٤</span><b class="'+(c.total===42?'ok':'bad')+'">'+NUM(c.total)+' / ٥٠</b></div>'
+  +'</div><div class="card" style="font-size:11px;color:var(--mist);line-height:1.9">'
+  +'الحساب: الصلوات ٥×٤=٢٠ · المسجد ٥×٢=١٠ · السنن ٨×١=٨ · الأذكار ٣×٢=٦ · الأثر ٣×٢=٦ · المجموع ٥٠'
+  +'<br>حالة ٣: ٢٠ + (٢×٢=٤) + ٦ + ٦ + (٣×٢=٦) = ٤٢</div>'
+  +'<div class="btns"><button class="btn gh" onclick="report()">رجوع للتقرير</button></div>';
+}
 let TT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1500)}
 $('#tgl').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='light'?'dark':'light';$('#tgl').textContent=h.dataset.theme==='light'?'🌙':'☀️';try{localStorage.setItem('lh_demo_theme',h.dataset.theme)}catch(e){}};
+$('#rep').onclick=report;
 try{const th=localStorage.getItem('lh_demo_theme');if(th){document.documentElement.dataset.theme=th;$('#tgl').textContent=th==='light'?'🌙':'☀️'}}catch(e){}
-Object.assign(window,{tapP,tapM,openCat,nextDhikr,render,toast});
+Object.assign(window,{ans,tapM,openCat,nextDhikr,render,toast,report,selfTest,impact});
 render();
 </script></body></html>
