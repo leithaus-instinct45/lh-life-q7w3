@@ -254,7 +254,7 @@ function paint(){
     root.querySelectorAll('.w3pr.next .th i').forEach(function(d){d.style.setProperty('width','10px','important');d.style.setProperty('height','10px','important');d.style.setProperty('background','transparent','important');d.style.setProperty('border','2px solid var(--w3-red)','important')});
   }catch(e){}
   root.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){w3Sheet(b.dataset.p)}});
-  root.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){if(window.w3Set){window.w3Set(b.dataset.g)}else{w3Adhkar(b.dataset.g)}}});
+  root.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){w3Adhkar(b.dataset.g)}});
   root.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){
     const k=b.dataset.c;
     if(k==='salawat'){const s2=salawat();s2.n++;ls.set('lhSW',s2);if(navigator.vibrate)navigator.vibrate(12);paint();return}
@@ -323,118 +323,4 @@ window.wRender=function(){try{paint()}catch(e){}};
 window.wTick=function(){try{const s=document.getElementById('worship');if(s&&s.classList.contains('on'))paint()}catch(e){}};
 setInterval(function(){try{const s=document.getElementById('worship');if(s&&s.classList.contains('on'))paint()}catch(e){}},30000);
 setTimeout(paint,0);
-})();
-/* ---- chain: day-order node model + athkar set page (structure only, no restyle) ---- */
-(function(){
-if(window.__W3C)return; window.__W3C=1;
-function A(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
-function tt(v){if(!v)return null;var a=String(v).slice(0,5).split(':');var h=parseInt(a[0],10),m=parseInt(a[1]||'0',10);if(isNaN(h))return null;return h*60+m}
-function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
-function P(k){try{return (typeof PL!=='undefined'&&PL[k])||null}catch(e){return null}}
-function ADset(g){try{var k=(g==='sleep')?'masa':g;return (typeof AD!=='undefined'&&AD[k])||[]}catch(e){return []}}
-function cnt(id){try{return (typeof AK!=='undefined'&&AK[id])||0}catch(e){return 0}}
-function setDone(g){var it=ADset(g);if(!it.length)return false;for(var i=0;i<it.length;i++){if(cnt(it[i][0])<it[i][2])return false}return true}
-
-var CH=[
- {id:'Fajr',kind:'p',label:'الفجر'},
- {id:'sabah',kind:'a',label:'أذكار الصباح'},
- {id:'Duha',kind:'p',label:'الشروق والضحى',t:'Sunrise'},
- {id:'Dhuhr',kind:'p',label:'الظهر'},
- {id:'Asr',kind:'p',label:'العصر'},
- {id:'masa',kind:'a',label:'أذكار المساء'},
- {id:'Maghrib',kind:'p',label:'المغرب'},
- {id:'Isha',kind:'p',label:'العشاء'},
- {id:'sleep',kind:'a',label:'أذكار النوم'},
- {id:'Witr',kind:'p',label:'الوتر'}
-];
-
-function lhChain(){
-  var t=(typeof WT!=='undefined'&&WT)||{},n=nowMin(),nowSet=false,out=[];
-  CH.forEach(function(c){
-    var done=false,tm=null,time=null;
-    if(c.kind==='p'){
-      tm=tt(t[c.t||c.id]); time=t[c.t||c.id]||null;
-      var r=P(c.id); done=!!(r&&r.prayed);
-    }else{
-      done=setDone(c.id);
-      time=(c.id==='sabah'?(t.Fajr||null):(c.id==='masa'?(t.Asr||null):(t.Isha||null)));
-      tm=tt(time);
-    }
-    var st='ahead';
-    if(done)st='done';
-    else if(!nowSet&&tm!=null&&tm<=n){st='now';nowSet=true}
-    out.push({id:c.id,label:c.label,kind:c.kind,time:time,state:st,points:done?1:0});
-  });
-  var doneN=out.filter(function(x){return x.state==='done'}).length;
-  return {nodes:out,done:doneN,total:out.length,points:doneN};
-}
-window.lhChain=lhChain;
-
-function overlay(){
-  var ov=document.getElementById('w3setov');
-  if(ov)return ov;
-  ov=document.createElement('div');
-  ov.id='w3setov';
-  ov.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
-  document.body.appendChild(ov);
-  ov.onclick=function(e){if(e.target===ov)close()};
-  return ov;
-}
-function navPad(ov){
-  var nh=0;
-  try{var nb=document.querySelector('nav');if(nb){var r=nb.getBoundingClientRect();if(r.top>innerHeight*0.45&&r.height<260)nh=Math.round(innerHeight-r.top)}}catch(e){}
-  ov.style.paddingBottom=(nh+8)+'px';
-  return nh;
-}
-function dark(){return document.documentElement.getAttribute('data-theme')!=='light'}
-function close(){
-  var ov=document.getElementById('w3setov');
-  if(ov)ov.remove();
-  try{if(typeof w3paint==='function')w3paint()}catch(e){}
-}
-function card(inner){
-  var ov=overlay(),nh=navPad(ov);
-  var bg=dark()?'#150F0D':'#FFFCF9',bd=dark()?'#2C1B18':'#EBDCD2',fg=dark()?'#F6F0F0':'#1A1414',mut=dark()?'rgba(246,240,240,.45)':'rgba(58,35,26,.55)';
-  var mh=Math.max(260,Math.round(innerHeight-nh-30));
-  ov.innerHTML='<div style="width:100%;max-width:520px;background:'+bg+';border:1px solid '+bd+';border-bottom:0;border-radius:22px 22px 0 0;color:'+fg+';box-shadow:0 -18px 44px rgba(0,0,0,.5);padding:12px 18px calc(18px + env(safe-area-inset-bottom));max-height:'+mh+'px;overflow:auto">'
-    +'<div style="width:38px;height:4px;border-radius:999px;background:'+(dark()?'rgba(246,240,240,.22)':'rgba(58,35,26,.16)')+';margin:0 auto 10px"></div>'
-    +inner+'</div>';
-  return ov;
-}
-var NAMES={sabah:'أذكار الصباح',masa:'أذكار المساء',sleep:'أذكار النوم'};
-function w3Set(g){
-  var items=ADset(g); if(!items.length)return;
-  var i=0;
-  function draw(){
-    if(i>=items.length)return doneScreen();
-    var it=items[i],c=Math.min(cnt(it[0]),it[2]),ok=c>=it[2];
-    var fg=dark()?'#F6F0F0':'#1A1414',mut=dark()?'rgba(246,240,240,.45)':'rgba(58,35,26,.55)',red=dark()?'#E8321C':'#C21B12';
-    card('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-      +'<b style="font-size:16px">'+NAMES[g]+'</b>'
-      +'<span style="font-size:11px;color:'+mut+'">'+A(i+1)+' من '+A(items.length)+'</span>'
-      +'<button type="button" id="w3setx" style="background:none;border:0;color:'+mut+';font-size:22px;line-height:1;padding:0 2px">×</button></div>'
-      +'<div style="font-size:15px;line-height:2;text-align:center;padding:8px 2px 18px">'+esc(it[1])+'</div>'
-      +'<button type="button" id="w3setb" style="display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;border:0;border-radius:18px;padding:14px 0;font-family:inherit;font-size:15px;font-weight:600;background:'+(ok?red:(dark()?'rgba(255,155,49,.07)':'rgba(58,35,26,.05)'))+';color:'+(ok?'#fff':fg)+';box-shadow:inset 0 0 0 1px '+(dark()?'#2C1B18':'#EBDCD2')+'">'
-      +'<span style="font-size:26px;font-weight:700">'+A(c)+' من '+A(it[2])+'</span>'
-      +'<span style="font-size:11px;font-weight:400;opacity:.7">'+(ok?'خلصت · دوس لللي بعده':'دوس كل ما تخلصه')+'</span>'
-      +'</button>');
-    document.getElementById('w3setx').onclick=close;
-    document.getElementById('w3setb').onclick=function(){
-      var it2=items[i];
-      try{wInc(it2[0],1,it2[2])}catch(e){}
-      if(cnt(it2[0])>=it2[2]||c+1>=it2[2]){i++}
-      draw();
-    };
-  }
-  function doneScreen(){
-    var mut=dark()?'rgba(246,240,240,.45)':'rgba(58,35,26,.55)',fg=dark()?'#F6F0F0':'#1A1414';
-    card('<div style="text-align:center;padding:14px 0 6px">'
-      +'<div style="font-size:19px;font-weight:700;margin-bottom:6px">تمّ بحمد الله</div>'
-      +'<div style="font-size:12px;color:'+mut+';margin-bottom:16px">'+NAMES[g]+' · '+A(items.length)+' ذكر</div>'
-      +'<button type="button" id="w3setok" style="width:100%;height:44px;border:0;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;background:'+(dark()?'#E8321C':'#C21B12')+';color:#fff">تمام</button></div>');
-    document.getElementById('w3setok').onclick=close;
-  }
-  draw();
-}
-window.w3Set=w3Set;
 })();
