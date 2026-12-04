@@ -61,6 +61,8 @@ body,input,select,button{font-family:var(--lh-font-body)}
 /* ===== lines / surfaces ===== */
 .card,.tile,.sec{border-color:var(--lh-line)}
 html{background:var(--lh-bg)}html,body{min-height:100vh;min-height:100dvh}body{background:var(--lh-bg);color:var(--lh-ink)}
+.tag,.chip,.bar b{font-family:var(--lh-font-ar)}
+[dir=ltr]{unicode-bidi:isolate}
 
 /* ===== remove invented colours: green, blue-gray, orange, beige ===== */
 #hala button b{color:var(--lh-ink)!important}
