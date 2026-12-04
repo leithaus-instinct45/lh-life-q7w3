@@ -177,7 +177,7 @@ function menuFor(t){
   {t:'سجل المهمة',f:()=>{
     sel('task_activity','task_id=eq.'+t.id+'&select=*&order=at.desc&limit=30').then(a=>{
       const f=$('#sf');$('#st').textContent='سجل المهمة';
-      f.innerHTML='<div class="dact" style="font-size:13px;line-height:2">'+(a.length?a.map(x=>`${ACT[x.kind]||x.kind}${x.detail?' · '+esc(x.detail):''} — ${new Date(x.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`).join('<br>'):'مفيش نشاط بعد')+'</div>';
+      f.innerHTML='<div class="dact" style="font-size:13px;line-height:2">'+(a.length?a.map(x=>`${ACT[x.kind]||x.kind}${x.detail?' · '+esc(x.detail):''} — ${new Date(x.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}`).join('<br>'):'مفيش نشاط بعد')+'</div>';
       f.onsubmit=e=>e.preventDefault();$('#sheet').classList.add('on')}).catch(e=>toast(e.message,1))}},
   {t:'تعديل',f:()=>{const ET={g:()=>undefined};sheet('تعديل',[{name:'title',label:'المهمة',req:1,val:t.title},{name:'area',label:'المجال',type:'select',opts:AREAS,val:t.area},{name:'due_date',label:'الموعد',type:'date',val:t.due_date||''}],async o=>{if(!o.due_date)o.due_date=null;const tv=ET.g();if(tv!==undefined)o.due_time=tv;await upd('tasks',t.id,o);load()});try{const hh=window.__lhEditTime&&window.__lhEditTime(t);if(hh)ET.g=hh.get}catch(e){}}},
   {t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('tasks',t.id);load()}}}];
@@ -257,7 +257,7 @@ async function detail(t){
   ${kids.map(k=>`<div class="srow ${k.status==='done'?'on':''}" data-sid="${k.id}"><div class="bx">✓</div><span>${esc(k.title)}</span></div>`).join('')}
   <input id="dnew" placeholder="+ أضف مهمة فرعية واضغط Enter">
  </div>
- <div class="dact">${acts.length?acts.map(a=>`${ACT[a.kind]||a.kind}${a.detail?' · '+esc(a.detail):''} — ${new Date(a.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`).join('<br>'):'مفيش نشاط بعد'}</div>
+ <div class="dact">${acts.length?acts.map(a=>`${ACT[a.kind]||a.kind}${a.detail?' · '+esc(a.detail):''} — ${new Date(a.at).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}`).join('<br>'):'مفيش نشاط بعد'}</div>
  <div class="dbar"><button class="pri" id="dok">تم</button><button id="darc" style="background:#fff;color:#9C1112;border:1.5px solid #e9dfd2;border-radius:14px">لن أنفذها</button></div>
  </div>`;
  $('#sheet').classList.add('on');
