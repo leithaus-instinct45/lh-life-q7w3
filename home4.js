@@ -237,9 +237,9 @@ function paintHero4(){
   const pc=np.filter(function(p){return PL[p[0]]}).length;
   const q=quranState();const s=salawat();
   const nxt=nextPrayerName(T);
-  const parts=['الصلوات '+AR(pc)+'/٥'];
+  const parts=['الصلوات '+AR(pc)+' من ٥'];
   if(nxt&&nxt.m!=null)parts.push(nxt.n+' '+fmt(nxt.m));
-  parts.push('ورد '+AR(q.n)+'/'+AR(q.t));
+  parts.push('ورد '+AR(q.n)+' من '+AR(q.t));
   const txt=parts.join(' · ');
   $$('.hero p').forEach(function(e){if(e.closest('#worship'))return;if(e.textContent!==txt)e.textContent=txt});
 }
