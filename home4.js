@@ -86,9 +86,9 @@ const AYAT=[['وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا م
 const DUAA=[['اللهم إني أسألك العفو والعافية في الدنيا والآخرة','أبو داود'],['اللهم أعني على ذكرك وشكرك وحسن عبادتك','أبو داود'],['ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار','البقرة ٢٠١'],['اللهم إني أسألك الهدى والتقى والعفاف والغنى','مسلم'],['اللهم صلِّ على محمد وعلى آل محمد كما صليت على إبراهيم','البخاري'],['اللهم اجعل قلبي مطمئنًا بذكرك','دعاء'],['اللهم بلّغنا ما نرجو واجعل خير أيامنا يوم نلقاك','دعاء']];
 
 let PL={},AK={},loaded=0;
-function hasSess(){try{var j=JSON.parse(localStorage.lhSess||'{}');return !!(j&&j.access)}catch(e){return false}}
+async function hasSess(){try{if(typeof S==='undefined'||!S||!S.auth)return false;var r=await S.auth.getSession();return !!(r&&r.data&&r.data.session&&r.data.session.access_token)}catch(e){return false}}
 async function loadLogs(){
-  if(!hasSess())return false;
+  if(!(await hasSess()))return false;
   let ok=0;
   try{const pl=await sel('prayer_log','log_date=eq.'+today()+'&select=prayer,prayed');PL={};pl.forEach(function(r){if(r.prayed)PL[r.prayer]=1});ok++}catch(e){}
   try{const ak=await sel('adhkar_log','log_date=eq.'+today()+'&select=item,count');AK={};ak.forEach(function(r){AK[r.item]=r.count||0});ok++}catch(e){}
