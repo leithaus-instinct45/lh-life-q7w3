@@ -771,6 +771,7 @@ html::-webkit-scrollbar{width:12px;height:12px}
 html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#0A0A0A}
 html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
 #w3sess[data-len] .ring .in b,#w3sess[data-n] .ring .in b{font-size:40px}
+@media (min-width:700px) and (max-width:1100px) and (orientation:landscape){#w3sess .tcol{min-height:64vh}}
 #w3sess .tcol{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
