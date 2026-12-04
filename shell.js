@@ -133,14 +133,66 @@ more.innerHTML='<div class="hero"><small>المزيد</small><h1>المزيد</h
 /* ---- nav ---- */
 const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',tasks:SV.tasks,habits:SV.habits,worship:SV.worship,journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
 const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['worship','العبادات'],['journal','اليوميات'],['more','المزيد']];
-$('nav').innerHTML=N.map(n=>`<button data-s="${n[0]}" type="button"><svg viewBox="0 0 24 24">${IC[n[0]]}</svg>${n[1]}</button>`).join('');
+const NB=t=>'<button data-s="'+t[0]+'" type="button"><span class="ico"><svg viewBox="0 0 24 24">'+IC[t[0]]+'</svg><i class="nb" data-k="'+t[0]+'"></i></span><span class="lb">'+t[1]+'</span></button>';
+const NPLUS='<button id="navplus" type="button" aria-label="إضافة سريعة"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>';
+$('nav').innerHTML='<div class="pl" id="plb"><i class="pld"></i><span id="plt">الصلاة الجاية</span></div><div class="navrow">'
+ +N.slice(0,3).map(NB).join('')+NPLUS+N.slice(3).map(NB).join('')+'</div>';
+const NAVCSS=`<style>
+nav{flex-direction:column!important;padding:0!important;height:calc(116px + env(safe-area-inset-bottom))!important;padding-bottom:env(safe-area-inset-bottom)!important;justify-content:flex-start!important;gap:0!important}
+nav .pl{display:flex;align-items:center;justify-content:center;gap:6px;height:26px;flex:none;font-size:11px;color:var(--mist);border-bottom:1px solid rgba(255,255,255,.045)}
+nav .pl .pld{width:6px;height:6px;border-radius:50%;background:#5d4f49;display:block}
+nav .pl.soon{color:#FFB020;border-bottom-color:rgba(255,176,32,.22);background:rgba(255,176,32,.06)}
+nav .pl.soon .pld{background:#FFB020;box-shadow:0 0 0 3px rgba(255,176,32,.18)}
+nav .navrow{flex:1;display:flex;align-items:center;width:100%;max-width:1000px;margin:0 auto;padding:0 6px}
+nav button[data-s]{flex:1 1 0!important;min-width:0;gap:5px!important;padding:4px 0 2px!important;border-radius:13px;font-size:10px!important;max-width:none!important}
+nav button[data-s] .ico{position:relative;display:block;width:22px;height:22px}
+nav button[data-s] .ico svg{width:22px;height:22px;display:block}
+nav button[data-s] .lb{font-size:10px;line-height:1}
+nav button[data-s].on{background:rgba(253,54,27,.11);color:#FE7A2B}
+nav .nb{position:absolute;top:-6px;inset-inline-end:-15px;font-style:normal;font-size:9px;line-height:1;padding:3px 4px;border-radius:7px;white-space:nowrap;font-weight:600;display:none}
+nav .nb.on{display:block}
+nav .nb[data-k=tasks]{background:#FD361B;color:#fff}
+nav .nb[data-k=worship]{background:#1d1512;color:#FFB020;border:1px solid rgba(255,176,32,.35)}
+nav .nb[data-k=daily]{background:#1d1512;color:#d9c9be;border:1px solid #3a2a26}
+#navplus{width:50px;height:50px;flex:none;margin:0 8px;border-radius:50%;border:0;background:linear-gradient(135deg,#FD361B,#FE9003);box-shadow:0 6px 18px rgba(253,54,27,.4);display:grid;place-items:center;cursor:pointer;padding:0}
+#navplus svg{width:22px;height:22px}
+@media (max-width:699px){#navplus{display:none}.fab{bottom:calc(env(safe-area-inset-bottom) + 130px)!important}}
+@media (min-width:700px){
+ nav{position:fixed!important;left:0;right:0;bottom:0!important;top:auto!important;width:100%!important;z-index:12}
+ main{padding-bottom:calc(env(safe-area-inset-bottom) + 136px)!important}
+ .fab{display:none!important}
+}
+@media (min-width:1000px){
+ nav{height:80px!important}
+ nav .pl{height:20px;font-size:10.5px}
+ nav button[data-s] .ico,nav button[data-s] .ico svg{width:19px;height:19px}
+ nav button[data-s] .lb{font-size:11px}
+ #navplus{width:42px;height:42px}
+ #navplus svg{width:19px;height:19px}
+ main{padding-bottom:104px!important}
+}
+</style>`;
+document.head.insertAdjacentHTML('beforeend',NAVCSS);
+const nbNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const nbLeft=m=>m>=60?('باقي '+nbNum(Math.floor(m/60))+' س '+nbNum(m%60)+' د'):('باقي '+nbNum(m)+' د');
+window.navPaint=function(o){o=o||{};
+ const setB=(k,v)=>{const el=document.querySelector('nav .nb[data-k="'+k+'"]');if(!el)return;el.textContent=v||'';el.classList.toggle('on',!!v)};
+ setB('tasks',o.overdue>0?nbNum(o.overdue):'');
+ setB('worship',o.prayer&&o.prayer.time?o.prayer.time:'');
+ setB('daily',o.water!=null?nbNum(o.water)+'/'+nbNum(o.waterTarget||8):'');
+ const pl=document.getElementById('plb'),plt=document.getElementById('plt');
+ if(pl&&plt){const p=o.prayer;
+  if(p&&p.time)plt.textContent='الصلاة الجاية · '+(p.name||'')+' '+p.time+(p.mins!=null?' · '+nbLeft(p.mins):'');
+  else plt.textContent='الصلاة الجاية';
+  pl.classList.toggle('soon',!!(p&&p.mins!=null&&p.mins<=15));}};
 const scr=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad();if(id==='inbox')paintInbox()};
-$$('nav button').forEach(b=>b.onclick=()=>scr(b.dataset.s));
+$$('nav button[data-s]').forEach(b=>b.onclick=()=>scr(b.dataset.s));
+const npb=document.getElementById('navplus');if(npb)npb.onclick=()=>capOpen();
 $$('[data-open]').forEach(b=>b.onclick=()=>scr(b.dataset.open));
 // الشغل: البطاقة تفتح صفحة الشغل
 // (المزيد → الشغل → البطاقات، والشغل فيه شبكة الأبواب)
 const PARENT={content:'more',learn:'more',money:'more',notes:'more',settings:'more',inbox:'more',th:'tasks'};
-if(typeof window.go==='function'){const og=window.go;window.go=function(id){const r=og.apply(this,arguments);const w=PARENT[id]||id;$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===w));return r}}
+if(typeof window.go==='function'){const og=window.go;window.go=function(id){const r=og.apply(this,arguments);const w=PARENT[id]||id;$$('nav button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===w));return r}}
 
 /* ---- capture + Inbox ---- */
 function paintCount(){const el=document.getElementById('capc');if(!el)return;
