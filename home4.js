@@ -86,6 +86,9 @@ const AYAT=[['وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا م
 const DUAA=[['اللهم إني أسألك العفو والعافية في الدنيا والآخرة','أبو داود'],['اللهم أعني على ذكرك وشكرك وحسن عبادتك','أبو داود'],['ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار','البقرة ٢٠١'],['اللهم إني أسألك الهدى والتقى والعفاف والغنى','مسلم'],['اللهم صلِّ على محمد وعلى آل محمد كما صليت على إبراهيم','البخاري'],['اللهم اجعل قلبي مطمئنًا بذكرك','دعاء'],['اللهم بلّغنا ما نرجو واجعل خير أيامنا يوم نلقاك','دعاء']];
 
 let PL={},AK={},loaded=0;
+/* once العبادات has loaded, اليوم reads its live store: one source, no second copy that can disagree */
+function AKs(){return (window.__lhOK&&window.__lhAK)?window.__lhAK():AK}
+function PLs(){if(window.__lhOK&&window.__lhPLs){var p=window.__lhPLs(),o={};for(var k in p)if(p[k]&&p[k].prayed)o[k]=1;return o}return PL}
 function hasSess(){try{var j=JSON.parse(localStorage.lhSess||'{}');return !!(j&&j.access)}catch(e){return false}}
 async function loadLogs(){
   if(!hasSess())return false;
@@ -110,7 +113,7 @@ function quranState(){
 }
 function salawat(){let s=safe('lhSW',{});if(s.d!==today())s={d:today(),n:0,t:s.t||100};if(!s.t)s.t=100;return s}
 function adhkarTotals(){
-  let done=0,tot=0;['sabah','masa','salah'].forEach(function(g){const arr=(typeof AD!=='undefined'&&AD[g])?AD[g]:[];arr.forEach(function(i){tot++;if((AK[i[0]]||0)>=i[2])done++})});
+  let done=0,tot=0;['sabah','masa','salah'].forEach(function(g){const arr=(typeof AD!=='undefined'&&AD[g])?AD[g]:[];arr.forEach(function(i){tot++;if((AKs()[i[0]]||0)>=i[2])done++})});
   return {done:done,tot:tot};
 }
 function paintHala(){
@@ -118,13 +121,13 @@ function paintHala(){
   let el=$1('#hala');
   if(!el){el=document.createElement('div');el.id='hala';const sky=$1('#sky');host.insertBefore(el,sky?sky.nextSibling:host.children[1]||null)}
   const T=times();const np=(typeof WP!=='undefined'?WP:[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']]);
-  const pc=np.filter(function(p){return PL[p[0]]}).length;
+  const pc=np.filter(function(p){return PLs()[p[0]]}).length;
   const ad=adhkarTotals();const q=quranState();const s=salawat();
   const tiles=[
-    ['worship','var(--lh-accent,#FD361B)',loaded?AR(pc)+'/٥':'…','الصلوات'],
-    ['worship','var(--lh-accent,#FD361B)',loaded?(ad.tot?AR(ad.done)+'/'+AR(ad.tot):'—'):'…','الأذكار'],
-    ['quran','var(--lh-accent,#FD361B)',AR(q.n)+'/'+AR(q.t),'ورد القرآن'],
-    ['salawat','var(--lh-accent,#FD361B)',AR(s.n)+'/'+AR(s.t),'الصلاة على النبي']
+    ['worship','var(--lh-accent,#FD361B)',loaded?AR(pc)+' من ٥':'…','الصلوات'],
+    ['worship','var(--lh-accent,#FD361B)',loaded?(ad.tot?AR(ad.done)+' من '+AR(ad.tot):'—'):'…','الأذكار'],
+    ['quran','var(--lh-accent,#FD361B)',AR(q.n)+' من '+AR(q.t),'ورد القرآن'],
+    ['salawat','var(--lh-accent,#FD361B)',AR(s.n)+' من '+AR(s.t),'الصلاة على النبي']
   ];
   const sig=tiles.map(function(t){return t[2]+t[3]}).join('|');
   let cap=$1('#hlc');
@@ -190,7 +193,7 @@ function paintWin(){
   const w=adhkarWindow();
   if(!w){el.classList.remove('on');el.dataset.k='';return}
   const arr=(typeof AD!=='undefined'&&AD[w.tab])?AD[w.tab]:[];
-  const done=arr.filter(function(i){return (AK[i[0]]||0)>=i[2]}).length;
+  const done=arr.filter(function(i){return (AKs()[i[0]]||0)>=i[2]}).length;
   const sig=w.k+'|'+done+'|'+arr.length+'|'+(loaded?1:0);
   if(el.dataset.k!==sig){el.dataset.k=sig;el.style.setProperty('--a',w.a);
     el.innerHTML='<div class="wh"><span class="wn">'+w.n+'</span><span class="wt">'+w.w+'</span></div>'
@@ -234,7 +237,7 @@ function paintLine(){
 /* ---- hero line ---- */
 function paintHero4(){
   const T=times();const np=(typeof WP!=='undefined'?WP:[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']]);
-  const pc=np.filter(function(p){return PL[p[0]]}).length;
+  const pc=np.filter(function(p){return PLs()[p[0]]}).length;
   const q=quranState();const s=salawat();
   const nxt=nextPrayerName(T);
   const parts=['الصلوات '+AR(pc)+' من ٥'];
