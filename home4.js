@@ -92,13 +92,13 @@ function PLs(){if(window.__lhOK&&window.__lhPLs){var p=window.__lhPLs(),o={};for
 function hasSess(){try{var j=JSON.parse(localStorage.lhSess||'{}');return !!(j&&j.access)}catch(e){return false}}
 async function loadLogs(){
   if(!hasSess())return false;
+  /* an empty answer is only believable once the session is proven to work: habits always has rows for him,
+     so an empty habits answer means the session is not attached yet and nothing may be painted as zero */
+  let c;try{c=await sel('habits','select=id&limit=1')}catch(e){return false}
+  if(!c||!c.length)return false;
   let ok=0;
-  let PL0=false,AK0=false;
-  try{const pl=await sel('prayer_log','log_date=eq.'+today()+'&select=prayer,prayed');PL={};pl.forEach(function(r){if(r.prayed)PL[r.prayer]=1});PL0=!pl.length;ok++}catch(e){}
-  try{const ak=await sel('adhkar_log','log_date=eq.'+today()+'&select=item,count');AK={};ak.forEach(function(r){AK[r.item]=r.count||0});AK0=!ak.length;ok++}catch(e){}
-  if(ok===2&&!PL0&&!AK0){await new Promise(function(r){setTimeout(r,1500)});
-    try{const pl2=await sel('prayer_log','log_date=eq.'+today()+'&select=prayer,prayed');PL={};pl2.forEach(function(r){if(r.prayed)PL[r.prayer]=1});
-        const ak2=await sel('adhkar_log','log_date=eq.'+today()+'&select=item,count');AK={};ak2.forEach(function(r){AK[r.item]=r.count||0})}catch(e){ok=0}}
+  try{const pl=await sel('prayer_log','log_date=eq.'+today()+'&select=prayer,prayed');PL={};pl.forEach(function(r){if(r.prayed)PL[r.prayer]=1});ok++}catch(e){}
+  try{const ak=await sel('adhkar_log','log_date=eq.'+today()+'&select=item,count');AK={};ak.forEach(function(r){AK[r.item]=r.count||0});ok++}catch(e){}
   if(ok===2)loaded=Date.now();
   return ok===2;
 }
@@ -257,7 +257,7 @@ function paintAll(){
 }
 async function boot(){
   paintAll();
-  for(let i=0;i<40;i++){const ok=await loadLogs();if(ok)break;await new Promise(function(r){setTimeout(r,2500)})}
+  for(let i=0;i<120;i++){const ok=await loadLogs();if(ok){paintAll();break}await new Promise(function(r){setTimeout(r,2000)})}
   paintAll();
 }
 boot();
