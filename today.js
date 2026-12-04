@@ -157,7 +157,7 @@ function dHome(){
  var T0=null; try{T0=ls('lhPT'+today())}catch(e){T0=null}
  var PN=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
  var cd='';
- for(var qi=0;qi<PN.length;qi++){var mm0=hm2m(T0&&T0[PN[qi][0]]);if(mm0!=null&&mm0>nowM){var dm=mm0-nowM;cd='فاضل '+leftTxt(dm).replace('باقي ','')+' على '+PN[qi][1];break}}
+ for(var qi=0;qi<PN.length;qi++){var mm0=hm2m(T0&&T0[PN[qi][0]]);if(mm0!=null&&mm0>nowM){var dm=mm0-nowM;var hh2=Math.floor(dm/60),mm2=dm%60;var dtx=(hh2?arNum(hh2)+' س ':'')+arNum(mm2)+' د';cd='فاضل '+dtx+' على '+PN[qi][1];break}}
  var T=null; try{T=ls('lhPT'+today())}catch(e){T=null}
  var PR=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
  var f=hm2m(T&&T.Fajr), mg=hm2m(T&&T.Maghrib);
