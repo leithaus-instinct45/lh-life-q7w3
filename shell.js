@@ -315,14 +315,15 @@ html[data-theme=light] .ttoggle{border-color:#efe3d4;background:rgba(255,253,250
 .ttoggle:active{transform:scale(.94)}
 </style>`;
 document.head.insertAdjacentHTML('beforeend',TCSS);
-const curT=()=>{const t=ls('lhTheme')||'auto';if(t==='light'||t==='dark')return t;return (window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'};
+const modeT=()=>{const t=ls('lhTheme');return (t==='light'||t==='dark'||t==='auto')?t:'auto'};const sunMode=()=>{try{const d=new Date();const k='lhPT'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const T=JSON.parse(localStorage.getItem(k)||'null');if(!T)return null;const m=v=>{if(!v)return null;const a=String(v).slice(0,5).split(':');const h=parseInt(a[0],10),mm=parseInt(a[1]||'0',10);return isNaN(h)?null:h*60+mm};const r=m(T.Sunrise),g=m(T.Maghrib);if(r==null||g==null)return null;const nm=d.getHours()*60+d.getMinutes();return (nm>=r&&nm<g)?'light':'dark'}catch(e){return null}};const curT=()=>{const m=modeT();if(m==='light'||m==='dark')return m;const s=sunMode();return s||((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark')};
 const setT=t=>{try{ls('lhTheme',t)}catch(e){}document.documentElement.setAttribute('data-theme',t);try{if(typeof applyTheme==='function')applyTheme()}catch(e){}};
-const paintT=()=>{const d=curT()==='dark';document.querySelectorAll('.ttoggle').forEach(b=>{b.textContent=d?'☀️':'🌙';b.title=d?'وضع النهار':'وضع الليل';b.setAttribute('aria-label',b.title)})};
-const flipT=()=>{setT(curT()==='dark'?'light':'dark');paintT()};
+const paintT=()=>{const m=modeT(),d=curT()==='dark';document.querySelectorAll('.ttoggle').forEach(b=>{b.textContent=m==='auto'?(d?'🌙':'☀️'):(m==='light'?'☀️':'🌙');b.title=m==='auto'?('أوتوماتيك · '+(d?'دارك':'لايت')):(m==='light'?'لايت':'دارك');b.setAttribute('aria-label',b.title)})};
+const flipT=()=>{const m=modeT();const next=m==='auto'?'light':(m==='light'?'dark':'auto');try{ls('lhTheme',next)}catch(e){}document.documentElement.setAttribute('data-theme',curT());try{if(typeof applyTheme==='function')applyTheme()}catch(e){}paintT()};
 const injT=()=>{document.querySelectorAll('.hero,.jhero,#work .wgh').forEach(h=>{if(h.querySelector('.ttoggle'))return;if(getComputedStyle(h).position==='static')h.style.position='relative';const b=document.createElement('button');b.className='ttoggle';b.type='button';b.onclick=ev=>{ev.stopPropagation();flipT()};h.appendChild(b)});paintT()};
 ['click','touchend'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(injT,120),true));
 if(typeof window.go==='function'){const og2=window.go;window.go=function(){const r=og2.apply(this,arguments);setTimeout(injT,80);return r}}
 setTimeout(injT,300);setTimeout(injT,1200);
+setInterval(()=>{if(modeT()!=='auto')return;const t=curT();if(document.documentElement.getAttribute('data-theme')!==t){document.documentElement.setAttribute('data-theme',t);try{if(typeof applyTheme==='function')applyTheme()}catch(e){}}paintT()},60000);
 css();
 
 const start=ls('lhTab');
