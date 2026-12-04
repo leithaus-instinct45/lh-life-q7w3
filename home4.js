@@ -126,8 +126,8 @@ function paintHala(){
   const tiles=[
     ['worship','var(--lh-accent,#FD361B)',loaded?AR(pc)+' من ٥':'…','الصلوات'],
     ['worship','var(--lh-accent,#FD361B)',loaded?(ad.tot?AR(ad.done)+' من '+AR(ad.tot):'—'):'…','الأذكار'],
-    ['quran','var(--lh-accent,#FD361B)',AR(q.n)+' من '+AR(q.t),'ورد القرآن'],
-    ['salawat','var(--lh-accent,#FD361B)',AR(s.n)+' من '+AR(s.t),'الصلاة على النبي']
+    ['quran','var(--lh-accent,#FD361B)',loaded?AR(q.n)+' من '+AR(q.t):'…','ورد القرآن'],
+    ['salawat','var(--lh-accent,#FD361B)',loaded?AR(s.n)+' من '+AR(s.t):'…','الصلاة على النبي']
   ];
   const sig=tiles.map(function(t){return t[2]+t[3]}).join('|');
   let cap=$1('#hlc');
@@ -240,9 +240,9 @@ function paintHero4(){
   const pc=np.filter(function(p){return PLs()[p[0]]}).length;
   const q=quranState();const s=salawat();
   const nxt=nextPrayerName(T);
-  const parts=['الصلوات '+AR(pc)+' من ٥'];
+  const parts=['الصلوات '+(loaded?AR(pc)+' من ٥':'…')];
   if(nxt&&nxt.m!=null)parts.push(nxt.n+' '+fmt(nxt.m));
-  parts.push('ورد '+AR(q.n)+' من '+AR(q.t));
+  parts.push('ورد '+(loaded?AR(q.n)+' من '+AR(q.t):'…'));
   const txt=parts.join(' · ');
   $$('.hero p').forEach(function(e){if(e.closest('#worship'))return;if(e.textContent!==txt)e.textContent=txt});
 }
