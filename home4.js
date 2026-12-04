@@ -71,11 +71,11 @@ button.x,.x{min-width:40px;min-height:40px}
  #daily>#sky{grid-column:1/-1!important;grid-row:2!important}
  #daily>#hala{grid-column:1/-1!important;grid-row:3!important;margin:0 0 12px}
  #daily>#dhk{grid-column:1/-1!important;grid-row:4!important}
- #daily>#win{grid-column:1!important;grid-row:5!important}
- #daily>#strip{grid-column:1/-1!important;grid-row:5!important;align-self:start}
- #daily>#qr{grid-column:1/-1!important;grid-row:6!important}
- #daily>#sdoors{grid-column:1/-1!important;grid-row:7!important;margin-top:10px!important}
- #daily>#line{grid-column:1/-1!important;grid-row:8!important;text-align:center;padding:0}
+ #daily>#win{grid-column:1/-1!important;grid-row:5!important}
+ #daily>#strip{grid-column:1/-1!important;grid-row:6!important;align-self:start}
+ #daily>#qr{grid-column:1/-1!important;grid-row:7!important}
+ #daily>#sdoors{grid-column:1/-1!important;grid-row:8!important;margin-top:10px!important}
+ #daily>#line{grid-column:1/-1!important;grid-row:9!important;text-align:center;padding:0}
  #dhk .dh-x{font-size:27px}
 }
 `;
