@@ -25,6 +25,9 @@ html[data-theme=light] #daily .trow .bx{border-color:#b9a89c!important}
 .hm{width:11px!important;height:11px!important;background:#3b2e29!important}
 html[data-theme=light] .hm{background:#e3d5ca!important}
 .heat{grid-template-rows:repeat(7,11px)!important;grid-auto-columns:11px!important;gap:3px!important}
+#habits .stats{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}@media(min-width:700px){#habits .stats{grid-template-columns:repeat(4,1fr)!important}}
+#habits .stats div{padding:12px 8px!important;min-height:0!important}#habits .stats span{white-space:normal;line-height:1.35}
+#habits .heat{justify-content:center!important;margin-inline:auto!important;width:max-content;max-width:100%}
 #sdoors{display:none}
 @media (min-width:700px){#sdoors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
 #sdoors button{font:inherit;font-size:14px;font-weight:600;color:var(--snow);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 10px;cursor:pointer}
