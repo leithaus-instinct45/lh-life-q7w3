@@ -88,6 +88,12 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 @media (min-width:1000px){#main{padding-bottom:124px!important}}
 .screen{padding-bottom:16px!important}
 </style>
+<style id="lh-safe">
+/* iOS standalone: nav colour continues under the home indicator, status-bar band stays dark so its white text reads */
+nav{box-shadow:0 90px 0 0 #0E0A09}
+html[data-theme=light] nav{box-shadow:0 90px 0 0 #FAF4EE}
+html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0A0A0A;z-index:9999;pointer-events:none}
+</style>
 </head>
 <body>
 <div id="off">أوفلاين</div><div id="toast"></div>
@@ -179,19 +185,19 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 </div>
 <div id="sheet"><div><h3><span id="st"></span><button id="sx">×</button></h3><form id="sf"></form></div></div>
 <script src="sync.js?v=30"></script>
-<script src="app.js?v=30"></script>
-<script src="v2.js?v=30"></script>
-<script src="worship.js?v=30"></script>
+<script src="app.js?v=31"></script>
+<script src="v2.js?v=31"></script>
+<script src="worship.js?v=31"></script>
 <script src="habits.js?v=30"></script>
 <script src="shell.js?v=49"></script>
 <script src="notes.js?v=1"></script>
-<script src="today.js?v=57"></script>
-<script src="tasks.js?v=33"></script>
+<script src="today.js?v=58"></script>
+<script src="tasks.js?v=34"></script>
 <script src="journal.js?v=37"></script>
 <script src="work.js?v=2"></script>
-<script src="home2.js?v=6"></script>
-<script src="home3.js?v=1"></script>
-<script src="home4.js?v=2"></script>
+<script src="home2.js?v=7"></script>
+<script src="home3.js?v=2"></script>
+<script src="home4.js?v=3"></script>
 <script src="theme2.js?v=1"></script>
 <script src="theme3.js?v=1"></script>
 </body>
