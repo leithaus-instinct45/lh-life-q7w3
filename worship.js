@@ -761,6 +761,7 @@ const CCSS=`
 
 #w3sess .tcol{scroll-padding-bottom:10px}
 #w3sess .txt{padding-bottom:4px}
+#w3sess[data-len="l"] .tcol,#w3sess[data-len="xl"] .tcol{align-self:stretch;max-height:100%}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0A0A0A}
 *::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
@@ -856,8 +857,8 @@ function w3Sheet(k){
   const inM=!!row.in_mosque, done=!!row.prayed;
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:12px">'+(t[k]?lt(t[k]):'--')+'</div>'
     +'<div style="display:flex;gap:8px">'
-    +'<button type="button" class="w3chip '+(done&&!inM?'on':'')+'" data-x="home" style="flex:1;height:44px;font-size:13.5px">في البيت</button>'
-    +'<button type="button" class="w3chip '+(done&&inM?'on':'')+'" data-x="mosque" style="flex:1;height:44px;font-size:13.5px">في المسجد</button>'
+    +'<button type="button" class="w3chip '+(done&&!inM?'on':'')+'" data-x="home" style="flex:1;height:44px;font-size:13.5px;color:#FAF4EE;border:1px solid #5a4640;background:#1c1310;font-weight:600">في البيت</button>'
+    +'<button type="button" class="w3chip '+(done&&inM?'on':'')+'" data-x="mosque" style="flex:1;height:44px;font-size:13.5px;color:#FAF4EE;border:1px solid #5a4640;background:#1c1310;font-weight:600">في المسجد</button>'
     +'</div>'
     +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنة صليتها؟</div><div style="display:flex;gap:8px;margin-top:8px">'
       +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+String(sun[0][1]).split('·')[0].trim()+' صليتها</button>'
