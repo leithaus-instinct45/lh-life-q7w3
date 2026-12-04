@@ -60,9 +60,12 @@ html[data-theme=light] :is(#tasks,#habits,#worship,#more) .hero :is(h1,p,small,s
 button.x,.x{min-width:40px;min-height:40px}
 .chk{min-width:30px;min-height:30px}
 .ttoggle{width:40px!important;height:40px!important}
-#line{text-align:center;font-size:12px;color:var(--mist);line-height:1.9;margin:4px 0 6px;padding:0 8px}
-#line b{font-weight:700;color:var(--snow);opacity:.75;font-size:11px}
-#line span{display:block}
+#line{margin:10px 0 104px;padding:0;display:grid;gap:10px}
+#line .ln{border-radius:20px;padding:14px 18px;text-align:center;background:linear-gradient(160deg,rgba(254,144,3,.10),rgba(254,144,3,.03));border:1px solid rgba(254,144,3,.28)}
+#line .ln b{display:block;font-size:12px;font-weight:700;color:var(--sun,#FE9003);letter-spacing:.3px;margin-bottom:4px;opacity:1}
+#line .ln span{display:block;font-size:17px;line-height:1.9;color:var(--snow);opacity:1}
+#line .ln small{display:block;font-size:12px;color:var(--mist);margin-top:2px}
+@media (min-width:900px){#line{grid-template-columns:1fr 1fr}}
 @media(min-width:1100px){
  #daily.on{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)!important;grid-auto-rows:auto;column-gap:30px}
  #daily>#sky{grid-column:1/-1!important;grid-row:2!important}
@@ -137,7 +140,9 @@ function nextPrayerName(T){
 }
 
 /* ---- ذكر الساعة ---- */
-function dhikrIdx(){return Math.floor(Date.now()/3600000)%DHIKR.length}
+const GOALS=[33,33,100,33,100,100,100];
+function dhikrIdx(){const st=Math.floor(Date.now()/3600000)%DHIKR.length;let c={};try{c=dhikrStore().c||{}}catch(e){}
+  for(let k=0;k<DHIKR.length;k++){const i=(st+k)%DHIKR.length;if((c[i]||0)<GOALS[i])return i}return st}
 function dhikrStore(){
   let s=safe('lhDZ',{});if(s.d!==today())s={d:today(),c:{}};if(!s.c)s.c={};
   return s;
@@ -145,15 +150,15 @@ function dhikrStore(){
 function paintDhk(){
   const host=$1('#daily');if(!host)return;
   let el=$1('#dhk');
-  if(!el){el=document.createElement('div');el.id='dhk';const h=$1('#hala');host.insertBefore(el,(h||$1('#sky')).nextSibling);el.onclick=function(){const i=dhikrIdx();const s=dhikrStore();s.c[i]=(s.c[i]||0)+1;ls.set('lhDZ',s);if(navigator.vibrate)navigator.vibrate(10);paintDhk()}}
+  if(!el){el=document.createElement('div');el.id='dhk';const h=$1('#hala');host.insertBefore(el,(h||$1('#sky')).nextSibling);el.onclick=function(){const i=dhikrIdx();const s=dhikrStore();s.c[i]=(s.c[i]||0)+1;ls.set('lhDZ',s);if(s.c[i]===GOALS[i]){try{toast('ما شاء الله، كملت '+DHIKR[i][0])}catch(e){}}if(navigator.vibrate)navigator.vibrate(10);paintDhk()}}
   const i=dhikrIdx(),s=dhikrStore(),n=s.c[i]||0,d=DHIKR[i];
   const tot=Object.keys(s.c).reduce(function(a,k){return a+s.c[k]},0);
   const sig=i+'|'+n+'|'+tot;
   if(el.dataset.k===sig)return;el.dataset.k=sig;
-  const goal=33;
+  const goal=GOALS[i];
   el.innerHTML='<div class="dh-t">ذكر الساعة · '+AR(i+1)+' من '+AR(DHIKR.length)+'</div>'
    +'<div class="dh-x" style="color:'+d[1]+'">'+d[0]+'</div>'
-   +'<div class="dh-r"><span class="dh-n" style="color:'+d[1]+'">'+AR(n)+'</span><span class="dh-u">مرة النهارده · إجمالي '+AR(tot)+'</span></div>'
+   +'<div class="dh-r"><span class="dh-n" style="color:'+d[1]+'">'+AR(n)+'</span><span class="dh-u">من '+AR(goal)+' · إجمالي النهارده '+AR(tot)+'</span></div>'
    +'<div class="dh-b"><i style="width:'+Math.min(100,n/goal*100)+'%;background:'+d[1]+'"></i></div>';
 }
 
@@ -215,7 +220,7 @@ function paintLine(){
   const a=AYAT[doy%AYAT.length],u=DUAA[(doy+3)%DUAA.length];
   const sig=a[0]+u[0];
   if(el.dataset.k===sig)return;el.dataset.k=sig;
-  el.innerHTML='<span><b>آية اليوم</b> '+a[0]+' · '+a[1]+'</span><span><b>دعاء اليوم</b> '+u[0]+'</span>';
+  el.innerHTML='<div class="ln"><b>آية اليوم</b><span>'+a[0]+'</span><small>'+a[1]+'</small></div><div class="ln"><b>دعاء اليوم</b><span>'+u[0]+'</span><small>'+u[1]+'</small></div>';
 }
 
 /* ---- hero line ---- */
