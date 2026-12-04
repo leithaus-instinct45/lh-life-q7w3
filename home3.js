@@ -79,7 +79,7 @@ function nextPrayer(){
   if(T2){const m=mins(T2.Fajr);if(m!=null)return{name:'الفجر',m:m,left:m+1440-nm,tm:true}}
   return {done:true};
 }
-const fmt=m=>AR(String(Math.floor(m/60)%24).padStart(2,'0'))+':'+AR(String(m%60).padStart(2,'0'));
+const fmt=m=>T12m(m);
 function leftTxt(n){const h=Math.floor(n/60),m=n%60;return 'باقي '+(h?AR(h)+' س ':'')+AR(m)+' د'}
 function habitsTxt(){const b=$1('#dch b');const t=b?b.textContent.trim():'';return /\d|[٠-٩]/.test(t)?t:null}
 function plural(n,one,two,many){return n===0?'مفيش '+many:n===1?one:n===2?two:AR(n)+' '+many}
