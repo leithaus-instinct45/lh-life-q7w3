@@ -147,7 +147,7 @@ function paintHero(){
   if(p&&!p.done)parts.push(p.name+' '+fmt(p.m));
   if(h)parts.push('عادات '+h);
   const txt=parts.join(' · ');
-  ['tasks','habits','worship','journal','more'].forEach(function(id){const e=document.querySelector('#'+id+' .hero p');if(e&&e.textContent!==txt)e.textContent=txt});
+  ['tasks','habits','journal','more'].forEach(function(id){const e=document.querySelector('#'+id+' .hero p');if(e&&e.textContent!==txt)e.textContent=txt});
 }
 
 /* ===== sky arc ===== */
