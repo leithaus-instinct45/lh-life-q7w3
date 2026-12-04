@@ -391,10 +391,10 @@ const CCSS=`
 #worship.w3 .w3big .cnt{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-family:inherit;font-size:11.5px}
 #worship.w3 .w3big .tm{position:absolute;top:12px;right:14px;font-size:11.5px;color:var(--w3-mut)}
 #w3sess .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative;z-index:2}
-#w3sess .mid .big{font-size:33px;font-family:'Alexandria',sans-serif;font-weight:700;line-height:1.4}
+#w3sess .mid .big{font-size:34px;font-family:'Alexandria',sans-serif;font-weight:700;line-height:1.4}
 #w3sess .mid .sub{font-size:12.5px;color:var(--w3-mut)}
 #w3sess .mid .pts{margin-top:10px;font-size:13px;padding:7px 18px;border-radius:999px;background:rgba(253,54,27,.13);border:1px solid rgba(253,54,27,.32);color:#FFD9B0}
-#w3sess .glow{position:absolute;left:0;right:0;bottom:0;height:240px;background:radial-gradient(58% 100% at 50% 100%,rgba(253,54,27,.28),rgba(254,144,3,.10) 46%,transparent 74%);pointer-events:none}
+#w3sess .glow{position:absolute;left:0;right:0;bottom:0;height:240px;background:radial-gradient(58% 100% at 50% 100%,rgba(255,155,49,.26),rgba(253,54,27,.06) 46%,transparent 74%);pointer-events:none}
 #w3sess .foot{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:2;padding-bottom:2px}
 #w3sess .nx{font-size:11.5px;color:var(--w3-mut);text-align:center}
 #w3sess #w3ok{width:100%;height:46px;border-radius:999px;border:1px solid var(--w3-line);background:transparent;color:var(--w3-fg);font-family:inherit;font-size:14px}
@@ -412,25 +412,25 @@ const CCSS=`
 #w3sess .top{display:flex;align-items:flex-start;gap:10px}
 #w3sess .top .tt{flex:1;text-align:center}
 #w3sess .top .tt b{display:block;font-size:21px;font-family:'Alexandria',sans-serif;font-weight:700}
-#w3sess .top .tt span{display:block;font-size:11px;color:var(--w3-mut);margin-top:3px}
+#w3sess .top .tt span{display:block;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11px;color:rgba(255,217,176,.55);margin-top:3px}
 #w3sess .top .x{width:38px;height:38px;border-radius:50%;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-size:15px;font-family:inherit;flex:none;display:flex;align-items:center;justify-content:center}
 #w3sess .top .clk{font-size:12px;color:var(--w3-mut);width:52px;padding-top:8px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #w3sess .bar{display:flex;gap:5px;margin:14px 0 0}
 #w3sess .bar i{flex:1;height:2px;border-radius:2px;background:rgba(246,240,240,.13)}
-#w3sess .bar i.f{background:linear-gradient(270deg,#FE9003,#FD361B)}
+#w3sess .bar i.f{background:linear-gradient(270deg,#FFD9B0,#FF9B31)}
 #w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:0}
 #w3sess .tcol{display:flex;flex-direction:column;align-items:center;gap:14px}
-#w3sess .txt{font-size:26px;line-height:2.1;max-width:620px;font-weight:500}
-#w3sess .hint{font-size:11px;color:var(--w3-mut)}
+#w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-size:27px;line-height:2.15;max-width:620px;font-weight:500}
+#w3sess .hint{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.55);letter-spacing:0}
 #w3sess .ring{margin-top:6px}
 #w3sess .ring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
-#w3sess .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(253,54,27,.35))}
+#w3sess .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 12px rgba(255,155,49,.42))}
 #w3sess .ring .in{display:flex;flex-direction:column;align-items:center;gap:2px}
-#w3sess .ring .in b{font-size:62px;font-weight:700;line-height:1;color:#FFE3C9;text-shadow:0 0 18px rgba(255,155,49,.35)}
-#w3sess .ring .in span{font-size:12px;color:var(--w3-mut)}
+#w3sess .ring .in b{font-family:'Noto Naskh Arabic',serif;font-size:64px;font-weight:700;line-height:1;color:#FFE3C9;text-shadow:0 0 20px rgba(255,155,49,.45)}
+#w3sess .ring .in span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12px;color:rgba(255,217,176,.6)}
 #w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 2px 2px}
-#w3sess .endrow span{font-size:11.5px;color:var(--w3-mut)}
-#w3sess .endrow b{font-size:12.5px;color:var(--w3-fg);font-weight:600}
+#w3sess .endrow span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.5)}
+#w3sess .endrow b{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12.5px;color:#FFD9B0;font-weight:600}
 @media (min-width:700px) and (orientation:portrait){
   #w3sess .body{gap:26px;padding:0 30px}
   #w3sess .txt{font-size:30px;line-height:2.1;max-width:600px}
@@ -599,8 +599,8 @@ function w3Session(g){
       +'<span class="clk">'+clk+'</span></div>'
       +'<div class="bar">'+segs()+'</div>'
       +'<div class="body"><div class="tcol"><div class="txt">'+esc(it[1])+'</div><div class="hint">اضغط في أي مكان للتسبيح</div></div>'
-      +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FE9003"/><stop offset="1" stop-color="#FD361B"/></linearGradient></defs>'
-      +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="rgba(254,144,3,.18)" stroke-width="6"></circle>'
+      +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9B0"/><stop offset="1" stop-color="#FF9B31"/></linearGradient></defs>'
+      +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="rgba(255,155,49,.16)" stroke-width="6"></circle>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
       +'<div class="in"><b>'+A(c)+'</b><span>من '+A(it[2])+'</span></div></div></div>'
       +'<div class="endrow"><span>خلصت '+title.replace('أذكار ','')+'</span><b>التالي اللي بعده ›</b></div>';
