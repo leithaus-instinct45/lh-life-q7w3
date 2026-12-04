@@ -91,7 +91,7 @@ const CSS=`
 #worship.w3 .w3strip .sep{color:var(--w3-mut)}
 #worship.w3 .w3strip .lft{color:var(--w3-mut);font-size:12px}
 #worship.w3 .w3sec{display:flex;align-items:center;gap:10px;margin:20px 0 6px;font-size:12px;color:var(--w3-fg)}
-#worship.w3 .w3sec h2{margin:0;font-size:12.5px;font-weight:600;font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
+#worship.w3 .w3sec h2{margin:0;font-size:12.5px;font-weight:600;color:var(--w3-fg)!important;font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
 #worship.w3 .w3sec .ln{flex:1;height:1px;background:var(--w3-line)}
 #worship.w3 .w3sec .cnt{font-size:11px;color:var(--w3-mut)}
 #worship.w3 .w3plist{position:relative}
@@ -99,7 +99,7 @@ const CSS=`
 #worship.w3 .w3pr .nm{font-size:17px;font-weight:600;align-self:center}
 #worship.w3 .w3pr .tm{align-self:center;margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #worship.w3 .w3pr .th{position:relative;width:16px;align-self:stretch;flex:none;display:flex;align-items:center;justify-content:center}
-#worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--w3-line2)}
+#worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--w3-line2)}#worship.w3 .w3pr .th{border:0!important;background:none!important}
 #worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--w3-line2)}
 #worship.w3 .w3pr.past .th i{background:var(--w3-red)}
 #worship.w3 .w3pr.past .th:before{background:var(--w3-red)}
@@ -117,8 +117,8 @@ const CSS=`
 #worship.w3 .w3ad .tx b{display:block;font-size:15px;font-weight:600}
 #worship.w3 .w3ad .tx span{font-size:11.5px;color:var(--w3-mut)}
 #worship.w3 .w3ad.done .tx b{color:var(--w3-mut)}
-#worship.w3 .w3chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:999px;background:var(--w3-chip);color:var(--w3-mut);font-size:11px;white-space:nowrap;border:0}
-#worship.w3 .w3chip.on{background:var(--w3-tagbg);color:var(--w3-red)}
+#worship.w3 .w3chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:999px;background:var(--w3-chip)!important;color:var(--w3-mut)!important;font-size:11px;white-space:nowrap;border:0}
+#worship.w3 .w3chip.on{background:var(--w3-tagbg)!important;color:var(--w3-red)!important}
 #worship.w3 .w3cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--w3-line);border-radius:16px;overflow:hidden;margin-top:6px}
 #worship.w3 .w3cnt .c{position:relative;padding:14px 8px 10px;text-align:center;border-inline-start:1px solid var(--w3-line)}
 #worship.w3 .w3cnt .c:first-child{border:0}
