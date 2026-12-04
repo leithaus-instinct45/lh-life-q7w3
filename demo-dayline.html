@@ -106,12 +106,13 @@ html[data-theme=light] .open{background:linear-gradient(160deg,rgba(253,54,27,.0
 .steps{display:flex;gap:6px;margin-top:10px}
 .stp{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:8px 6px;font-size:10.5px;color:var(--mist);background:transparent;font-family:inherit}
 .stp.on{border-color:var(--crimson);color:var(--snow)}
-.stp i{width:7px;height:7px;border-radius:999px;border:1.5px solid var(--line);display:block;flex:0 0 auto}
-.stp.on i{background:var(--crimson);border-color:var(--crimson)}
+.stp b{white-space:nowrap;font-size:10px;font-weight:500}
+.stp i{width:7px;height:7px;border-radius:999px;border:1.5px solid var(--mist);opacity:.45;display:block;flex:0 0 auto}
+.stp.on i{background:var(--crimson);border-color:var(--crimson);opacity:1}
 .stp em{font-style:normal;font-size:9px;opacity:.75}
 .steps.mini{gap:4px;margin-top:0;flex:0 0 auto}
 .steps.mini .stp{flex:0 0 auto;padding:0;border:0;gap:0}
-.steps.mini .stp i{width:6px;height:6px;border-width:1.2px}
+.steps.mini .stp i{width:7px;height:7px;border-width:1.4px}
 .head{font-size:15.5px;font-weight:600;line-height:1.95;margin:2px 0 10px;color:var(--snow)}
 .head b{font-weight:700}
 .miss{font-size:12.5px;line-height:1.95;color:var(--snow)}
@@ -144,7 +145,7 @@ const stepsOf=p=>{const sun=SUN.filter(s=>s[2]===p.id);const out=[];
  out.push({k:'p',n:'الفرض',pts:PRAYER_PTS,done:S.p[p.id]===true});
  out.push({k:'m',n:'المسجد',pts:MASJID_PTS,done:!!S.m[p.id],opt:true});
  if(sun.length)out.push({k:'s',n:'السنة',pts:sun.length*SUNNAH_PTS,done:sun.every(x=>S.m[x[0]]===true)});
- out.push({k:'a',n:'أذكار بعد الصلاة',pts:0,done:postDone(p.id)});
+ out.push({k:'a',n:'أذكار الصلاة',pts:0,done:postDone(p.id)});
  return out};
 const unitDone=p=>stepsOf(p).every(st=>st.opt||st.done);
 function stepStrip(p,mini){const st=stepsOf(p);
