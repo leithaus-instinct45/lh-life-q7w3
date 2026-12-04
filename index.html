@@ -27,10 +27,10 @@
  if(mm){
   var base=new Date();base.setHours(parseInt(mm[1],10),parseInt(mm[2],10),0,0);
   var off=base.getTime()-Date.now(),RD=window.Date;
-  var D=function(a,b,c,d,e,f,g){
-   if(!(this instanceof D))return RD(a);
-   if(a===undefined)return new RD(RD.now()+off);
-   return new RD(a,b,c,d,e,f,g);
+  var D=function(){
+   var a=[].slice.call(arguments);
+   if(!a.length)return new RD(RD.now()+off);
+   return new (Function.prototype.bind.apply(RD,[null].concat(a)))();
   };
   D.prototype=RD.prototype;D.now=function(){return RD.now()+off};D.parse=RD.parse;D.UTC=RD.UTC;
   window.Date=D;
