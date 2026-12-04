@@ -400,26 +400,34 @@ const CCSS=`
   #worship.w3 .w3rail b.done{background:var(--w3-red);border-color:var(--w3-red)}
 }
 @media (max-width:699px){#worship.w3 .w3rail{display:none}}
-#w3sess{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--w3-bg);color:var(--w3-fg);padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
-#w3sess .top{display:flex;align-items:center;gap:10px}
-#w3sess .top b{font-size:15px;flex:1;text-align:center}
-#w3sess .top .x{background:none;border:0;color:var(--w3-mut);font-family:inherit;font-size:12.5px;padding:6px 0}
-#w3sess .top .n{font-size:11.5px;color:var(--w3-mut);min-width:44px;text-align:left}
-#w3sess .bar{display:flex;gap:4px;margin:12px 0 0}
-#w3sess .bar i{flex:1;height:3px;border-radius:2px;background:rgba(246,240,240,.14)}
-#w3sess .bar i.f{background:var(--w3-red)}
-#w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:10px 0}
-#w3sess .txt{font-size:21px;line-height:2.1;max-width:620px}
-#w3sess .hint{font-size:10.5px;color:var(--w3-mut)}
-#w3sess .foot{display:flex;flex-direction:column;align-items:center;gap:6px}
-#w3sess .ring{position:relative;width:104px;height:104px}
-#w3sess .ring svg{transform:rotate(-90deg)}
-#w3sess .ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--w3-fg)}
-#w3sess .left{font-size:11px;color:var(--w3-mut)}
+#w3sess{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:radial-gradient(120% 55% at 100% 0%,rgba(253,54,27,.26),rgba(254,96,23,.10) 42%,transparent 68%),var(--w3-bg);color:var(--w3-fg);padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+#w3sess .top{display:flex;align-items:flex-start;gap:10px}
+#w3sess .top .tt{flex:1;text-align:center}
+#w3sess .top .tt b{display:block;font-size:21px;font-family:'Alexandria',sans-serif;font-weight:700}
+#w3sess .top .tt span{display:block;font-size:11px;color:var(--w3-mut);margin-top:3px}
+#w3sess .top .x{width:38px;height:38px;border-radius:50%;border:1px solid var(--w3-line);background:transparent;color:var(--w3-mut);font-size:15px;font-family:inherit;flex:none;display:flex;align-items:center;justify-content:center}
+#w3sess .top .clk{font-size:12px;color:var(--w3-mut);width:52px;padding-top:8px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#w3sess .bar{display:flex;gap:5px;margin:14px 0 0}
+#w3sess .bar i{flex:1;height:2px;border-radius:2px;background:rgba(246,240,240,.13)}
+#w3sess .bar i.f{background:linear-gradient(270deg,#FE9003,#FD361B)}
+#w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:6px 0}
+#w3sess .txt{font-size:26px;line-height:2.1;max-width:620px;font-weight:500}
+#w3sess .hint{font-size:11px;color:var(--w3-mut)}
+#w3sess .foot{display:flex;flex-direction:column;align-items:center;gap:2px;padding-bottom:6px}
+#w3sess .ring{position:relative;width:210px;height:210px;display:flex;align-items:center;justify-content:center}
+#w3sess .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+#w3sess .ring .in{display:flex;flex-direction:column;align-items:center;gap:2px}
+#w3sess .ring .in b{font-size:52px;font-weight:700;line-height:1;color:#FFE3C9}
+#w3sess .ring .in span{font-size:12px;color:var(--w3-mut)}
+#w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:8px}
+#w3sess .endrow span{font-size:11.5px;color:var(--w3-mut)}
+#w3sess .endrow b{font-size:12.5px;color:var(--w3-fg);font-weight:600}
 @media (min-width:700px){
-  #w3sess .body{flex-direction:row-reverse;align-items:center;justify-content:space-between;text-align:right;gap:28px;padding:0 20px}
-  #w3sess .txt{font-size:22px}
-  #w3sess .foot{flex-direction:column}
+  #w3sess .body{flex-direction:row-reverse;align-items:center;justify-content:space-between;text-align:right;gap:30px;padding:0 30px}
+  #w3sess .txt{font-size:24px;max-width:430px}
+  #w3sess .foot{align-items:center}
+  #w3sess .ring{width:190px;height:190px}
+  #w3sess .ring .in b{font-size:46px}
 }
 #w3done{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--w3-bg);color:var(--w3-fg);padding:16px 20px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
 #w3done .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
@@ -552,13 +560,18 @@ function w3Session(g){
   function render(){
     if(idx>=items.length)return done();
     const it=items[idx],c=Math.min(pvAk(it[0]),it[2]),left=Math.max(0,it[2]-c);
-    const pct=it[2]?c/it[2]:0,R=46,C2=2*Math.PI*R;
-    ov.innerHTML='<div class="top"><button type="button" class="x" id="w3sx">خرج</button><b>'+title+'</b><span class="n">'+A(idx+1)+' من '+A(items.length)+'</span></div>'
+    const pct=it[2]?c/it[2]:0,R=95,C2=2*Math.PI*R;
+    const clk=(function(){const d=new Date();let h=d.getHours()%12;if(!h)h=12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'ص':'م')})();
+    ov.innerHTML='<div class="top"><span class="clk">'+clk+'</span>'
+      +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
+      +'<button type="button" class="x" id="w3sx">×</button></div>'
       +'<div class="bar">'+segs()+'</div>'
-      +'<div class="body"><div class="txt">'+esc(it[1])+'</div><div class="hint">اضغط في أي مكان لتعد</div></div>'
-      +'<div class="foot"><div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="'+R+'" fill="none" stroke="rgba(246,240,240,.14)" stroke-width="3"></circle>'
-      +'<circle cx="52" cy="52" r="'+R+'" fill="none" stroke="var(--w3-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
-      +'<span>'+A(left)+'</span></div><div class="left">باقي '+A(left)+'</div></div>';
+      +'<div class="body"><div class="txt">'+esc(it[1])+'</div><div class="hint">اضغط في أي مكان للتسبيح</div></div>'
+      +'<div class="foot"><div class="ring"><svg width="210" height="210"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FE9003"/><stop offset="1" stop-color="#FD361B"/></linearGradient></defs>'
+      +'<circle cx="105" cy="105" r="'+R+'" fill="none" stroke="rgba(254,144,3,.18)" stroke-width="4"></circle>'
+      +'<circle cx="105" cy="105" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
+      +'<div class="in"><b>'+A(c)+'</b><span>من '+A(it[2])+'</span></div></div>'
+      +'<div class="endrow"><span>خلصت '+title.replace('أذكار ','')+'</span><b>التالي اللي بعده ›</b></div></div>';
     document.getElementById('w3sx').onclick=function(e){e.stopPropagation();close()};
     ov.onclick=function(e){
       if(e.target.id==='w3sx')return;
