@@ -431,16 +431,25 @@ const CCSS=`
 #w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 2px 2px}
 #w3sess .endrow span{font-size:11.5px;color:var(--w3-mut)}
 #w3sess .endrow b{font-size:12.5px;color:var(--w3-fg);font-weight:600}
-@media (min-width:700px){
+@media (min-width:700px) and (orientation:portrait){
+  #w3sess .body{gap:26px;padding:0 30px}
+  #w3sess .txt{font-size:30px;line-height:2.1;max-width:600px}
+  #w3sess .hint{font-size:12.5px}
+  #w3sess .ring{width:280px;height:280px}
+  #w3sess .ring .in b{font-size:72px}
+  #w3sess .ring .in span{font-size:14px}
+  #w3sess .bar{max-width:620px;margin:16px auto 0;width:100%}
+  #worship.w3 .w3chain{max-width:720px}
+}
+@media (min-width:700px) and (orientation:landscape){
   #w3sess .body{flex-direction:row;align-items:center;justify-content:center;gap:44px;padding:0 40px}
   #w3sess .tcol{align-items:flex-end;text-align:right;max-width:420px;min-width:300px}
-  #w3sess .ring{margin-top:0}
+  #w3sess .ring{margin-top:0;width:220px;height:220px}
   #w3sess .txt{font-size:25px;max-width:420px}
-  #w3sess .ring{width:220px;height:220px}
   #w3sess .ring .in b{font-size:52px}
   #w3sess .bar{max-width:720px;margin:14px auto 0;width:100%}
 }
-@media (min-width:1000px){
+@media (min-width:1000px) and (orientation:landscape){
   #w3sess .body{gap:70px}
   #w3sess .tcol{max-width:560px;min-width:420px}
   #w3sess .txt{font-size:31px;line-height:2.05;max-width:560px}
