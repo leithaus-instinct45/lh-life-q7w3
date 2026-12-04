@@ -4,7 +4,7 @@ const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dback=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
 const SRC=[['','يدوي'],['prayer:Fajr','تلقائي: الفجر'],['prayer:Duha','تلقائي: الضحى'],['prayer:Qiyam','تلقائي: القيام'],['prayer:Witr','تلقائي: الوتر'],['adhkar:sabah','تلقائي: أذكار الصباح'],['adhkar:masa','تلقائي: أذكار المساء'],['mosque','تلقائي: كل الصلوات في المسجد']];
 const STARTER=[['Al-Fajr 🌅','prayer:Fajr'],['Morning Athkar ☀️','adhkar:sabah'],['Al-Duha 🌄','prayer:Duha'],['Al-Qiyam 🛐','prayer:Qiyam'],['All prayers at the mosque 🕌','mosque'],['Night Athkar 🌙','adhkar:masa'],['Learn Quran ☪️'],['Start the day after Fajr 🌅'],['Make the bed 🛌'],['Read a book 30 mins 📖'],['English learning session 🇺🇸'],['Business learning session 📊'],['Sadaqa 😊'],['Above the bad ❌'],['Prepare tomorrow tasks 📋'],['Journaling 📓'],['Brush teeth 🪥'],['Drink water 3-4L 🚰'],['Sleep before 12 AM 😴']];
-CFG.habits={table:'habits',name:h=>h.name,clean:o=>{o.target=Math.max(1,Number(o.target)||1);o.unit=o.kind==='auto'?(o.unit||null):(o.kind==='count'?(o.unit||null):null)},
+CFG.habits={table:'habits',name:h=>(window.lhHN?window.lhHN(h.name):h.name),clean:o=>{o.target=Math.max(1,Number(o.target)||1);o.unit=o.kind==='auto'?(o.unit||null):(o.kind==='count'?(o.unit||null):null)},
  fields:h=>[{name:'name',label:'اسم العادة',req:1,val:h.name},{name:'kind',label:'النوع',type:'select',opts:[['check','تمام / لأ'],['count','عدّاد'],['auto','تلقائي من العبادة']],val:h.kind||'check'},{name:'target',label:'الهدف اليومي (للعدّاد)',type:'number',val:h.target||1},{name:'unit',label:'للعدّاد: الوحدة · للتلقائي: المصدر (prayer:Fajr / prayer:Duha / prayer:Qiyam / prayer:Witr / adhkar:sabah / adhkar:masa / mosque)',val:h.unit}],
  extra:(h,reload)=>[{t:'أرشفة (إخفاء)',f:async()=>{await upd('habits',h.id,{archived:true});reload()}}]};
 function autoDone(h,d){const s=h.unit||'';const p=PLg[d]||{};
@@ -19,6 +19,9 @@ const hAge=h=>Math.max(1,Math.min(400,Math.floor((new Date(dstr(new Date())+'T12
 function hRate(h,n){const m=Math.min(n,hAge(h));let c=0;for(let i=0;i<m;i++)if(hDone(h,dback(i)))c++;return Math.round(100*c/m)}
 function hTotal(h){let c=0;for(let i=0;i<400;i++)if(hDone(h,dback(i)))c++;return c}
 function heat(fn,weeks){const cells=[];const dow=new Date().getDay();for(let w=weeks-1;w>=0;w--)for(let r=0;r<7;r++){const back=w*7+(dow-r);if(back<0){cells.push('<i class="hm" style="visibility:hidden"></i>');continue}const v=fn(back);cells.push(`<i class="hm l${v<=0?0:v<.34?1:v<.67?2:v<1?3:4}" title="${dback(back)}"></i>`)}return `<div class="heat" style="grid-template-columns:none">${cells.join('')}</div>`}
+/* display-only Arabic labels for the English names that came from the sheet seed; the stored name is never changed */
+const HNAR={'Al-Fajr 🌅':'الفجر 🌅','Morning Athkar ☀️':'أذكار الصباح ☀️','Al-Duha 🌄':'الضحى 🌄','Al-Qiyam 🛐':'القيام 🛐','All prayers at the mosque 🕌':'كل الصلوات في المسجد 🕌','Night Athkar 🌙':'أذكار المساء 🌙','Learn Quran ☪️':'تعلّم القرآن ☪️','Start the day after Fajr 🌅':'ابدأ يومك بعد الفجر 🌅','Make the bed 🛌':'ترتيب السرير 🛌','Read a book 30 mins 📖':'قراءة كتاب ٣٠ دقيقة 📖','English learning session 🇺🇸':'جلسة تعلّم الإنجليزي 🇺🇸','Business learning session 📊':'جلسة تعلّم البزنس 📊','Sadaqa 😊':'صدقة 😊','Above the bad ❌':'فوق السيئ ❌','Prepare tomorrow tasks 📋':'تجهيز مهام بكرة 📋','Journaling 📓':'اليوميات 📓','Brush teeth 🪥':'غسل الأسنان 🪥','Drink water 3-4L 🚰':'شرب ٣-٤ لتر ماء 🚰','Sleep before 12 AM 😴':'النوم قبل ١٢ ص 😴'};
+const HN=n=>HNAR[String(n||'').trim()]||n;window.lhHN=HN;
 const N=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function hMount(){
  if($('#hb'))return;
@@ -42,13 +45,13 @@ function hRender(){
  $('#hsum').innerHTML=`<div class="card"><div class="stats" style="grid-template-columns:repeat(4,1fr)"><div><strong>${N(dn)} من ${N(HB.length)}</strong><span>النهارده</span></div><div><strong>${N(avg(7))}٪</strong><span>الأسبوع</span></div><div><strong>${N(avg(30))}٪</strong><span>الشهر</span></div><div><strong>${N(best)}</strong><span>أطول سلسلة حالية</span></div></div>${heat(i=>day(i),13)}</div>`;
  $('#hb').innerHTML=HB.map(h=>{const cnt=h.kind==='count',au=h.kind==='auto';const v=(HL[h.id]&&HL[h.id][t]&&HL[h.id][t].value)||0;const d0=hDone(h,t);const s=hStreak(h);
   const dots=[6,5,4,3,2,1,0].map(i=>`<i class="hd ${hDone(h,dback(i))?'on':''}"></i>`).join('');
-  return `<div class="card habit ${d0?'done':''}" data-h="${h.id}"><div class="row"><button class="chk hchk" data-t="${h.id}" aria-label="${esc(h.name)}">${cnt?`<small>${N(v)}</small>`:'✓'}</button><div style="flex:1" class="hinfo" data-i="${h.id}"><b>${esc(h.name)}</b><span>${cnt?N(v)+' من '+N(h.target)+' '+esc(h.unit||''):au?'تلقائي من العبادة':'أسبوع '+N(hRate(h,7))+'٪ · شهر '+N(hRate(h,30))+'٪'}</span><div class="hds">${dots}</div></div><div class="strk"><strong>${N(s)}</strong><span>${s?'🔥 يوم':'يوم'}</span></div>${mbtn(h.id)}</div></div>`}).join('');
+  return `<div class="card habit ${d0?'done':''}" data-h="${h.id}"><div class="row"><button class="chk hchk" data-t="${h.id}" aria-label="${esc(HN(h.name))}">${cnt?`<small>${N(v)}</small>`:'✓'}</button><div style="flex:1" class="hinfo" data-i="${h.id}"><b>${esc(HN(h.name))}</b><span>${cnt?N(v)+' من '+N(h.target)+' '+esc(h.unit||''):au?'تلقائي من العبادة':'أسبوع '+N(hRate(h,7))+'٪ · شهر '+N(hRate(h,30))+'٪'}</span><div class="hds">${dots}</div></div><div class="strk"><strong>${N(s)}</strong><span>${s?'🔥 يوم':'يوم'}</span></div>${mbtn(h.id)}</div></div>`}).join('');
  $$('#hb [data-t]').forEach(b=>b.onclick=()=>hTog(b.dataset.t));
  $$('#hb [data-i]').forEach(b=>b.onclick=()=>hDetail(b.dataset.i));
  bindM('#hb',CFG.habits,HB,hLoad);
 }
 function hDetail(id){
- const h=HB.find(x=>x.id===id);const f=$('#sf');$('#st').textContent=h.name;
+ const h=HB.find(x=>x.id===id);const f=$('#sf');$('#st').textContent=HN(h.name);
  f.innerHTML=`<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><strong>${N(hStreak(h))}</strong><span>سلسلة حالية</span></div><div><strong>${N(hBest(h))}</strong><span>أطول سلسلة</span></div><div><strong>${N(hTotal(h))}</strong><span>أيام كاملة</span></div><div><strong>${N(hRate(h,7))}٪</strong><span>آخر ٧ أيام</span></div><div><strong>${N(hRate(h,30))}٪</strong><span>آخر ٣٠ يوم</span></div><div><strong>${N(hRate(h,90))}٪</strong><span>آخر ٩٠ يوم</span></div></div>${heat(i=>hDone(h,dback(i))?1:0,17)}<button type="button" class="pri" id="hdm">خيارات (تعديل / ترتيب / حذف)</button>`;
  f.onsubmit=e=>e.preventDefault();$('#hdm').onclick=()=>{rowMenu(CFG.habits,h,HB,hLoad)};$('#sheet').classList.add('on');
 }
