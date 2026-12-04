@@ -170,7 +170,7 @@ function windows(){
   if(f!=null){[[f,'الفجر'],[dh,'الضهر'],[as,'العصر'],[mg,'المغرب'],[is,'العشاء']].forEach(function(p){if(p[0]!=null&&nm>=p[0]&&nm<p[0]+20)out.push({k:'salah',p:1,n:'أذكار ما بعد الصلاة',w:'بعد '+p[1],d:'أول ٢٠ دقيقة بعد الصلاة',tab:'salah',a:'var(--lh-accent,#FD361B)',from:p[0],to:p[0]+20})})}
   if(f!=null&&sr!=null&&nm>=f&&nm<sr)out.push({k:'sabah',p:2,n:'أذكار الصباح',w:fmt(f)+' — '+fmt(sr),d:'من الفجر لحد الشروق',tab:'sabah',a:'#E08A2B',from:f,to:sr});
   if(as!=null&&mg!=null&&nm>=as&&nm<mg)out.push({k:'masa',p:2,n:'أذكار المساء',w:fmt(as)+' — '+fmt(mg),d:'من العصر للمغرب',tab:'masa',a:'var(--lh-accent,#FD361B)',from:as,to:mg});
-  if(is!=null&&(nm>=is||nm<f))out.push({k:'sleep',p:3,n:'أذكار النوم',w:'بعد العشاء',d:'قبل ما تنام',tab:'sabah',a:'var(--lh-accent,#FD361B)',from:is,to:f});
+  if(is!=null&&(nm>=is||nm<f))out.push({k:'sleep',p:3,n:'أذكار النوم',w:'بعد العشاء',d:'قبل ما تنام',tab:'sleep',a:'var(--lh-accent,#FD361B)',from:is,to:f});
   out.sort(function(a,b){return a.p-b.p});
   return out;
 }
