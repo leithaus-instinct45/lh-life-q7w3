@@ -82,7 +82,7 @@ async function run(){
   ls.set('lhNotionLast',Date.now());
   return {sent:list.length,how};
 }
-function state(){if(!on())return 'متوقف';return 'شغال'+(jOn()?' · اليوميات مفتوحة':'')+(ls('lhNotionLast')?' · آخر تصدير '+new Date(ls('lhNotionLast')).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'')}
+function state(){if(!on())return 'متوقف';return 'شغال'+(jOn()?' · اليوميات مفتوحة':'')+(ls('lhNotionLast')?' · آخر تصدير '+new Date(ls('lhNotionLast')).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}):'')}
 function ask(title,body,okTxt,ok){
   const f=$('#sf');$('#st').textContent=title;
   f.innerHTML='<div style="text-align:start;line-height:1.7;font-size:14px;margin-bottom:12px">'+body+'</div><button type="button" class="pri" id="nk1">'+okTxt+'</button><button type="button" class="pri" id="nk2" style="background:#3a2a25">إلغاء</button>';
