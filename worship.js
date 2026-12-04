@@ -772,6 +772,14 @@ html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#0A0A0A}
 html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#2a1c19;border-radius:8px;border:2px solid #0A0A0A}
 #w3sess[data-len] .ring .in b,#w3sess[data-n] .ring .in b{font-size:40px}
 @media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){#w3sess .body,#w3sess[data-len] .body{max-width:780px;padding:6px 0 10px;gap:12px}#w3sess .ring{width:200px;height:200px}#w3sess .tcol{max-width:780px}}
+/* ==== v59: one place that owns the ring size. The v44 block further up lists every
+   data-len selector, so nothing later could beat it; these rules match that specificity
+   and come last, so the ring is the same size on every dhikr at every width ==== */
+#w3sess .ring,#w3sess[data-len] .ring{width:210px;height:210px}
+@media (min-width:700px) and (orientation:portrait){#w3sess .ring,#w3sess[data-len] .ring{width:270px;height:270px}}
+@media (min-width:700px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:210px;height:210px}}
+@media (min-width:1000px) and (max-width:1100px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:200px;height:200px}}
+@media (min-width:1100px) and (orientation:landscape){#w3sess .ring,#w3sess[data-len] .ring{width:270px;height:270px}}
 #w3sess .tcol{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
