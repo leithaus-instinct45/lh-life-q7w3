@@ -50,7 +50,7 @@ html[data-theme=light]{
 .hero h1,.hero p,.hero small,.jhero h1,.jhero p,.jhero small{color:var(--lh-warm)!important}
 html[data-theme=light] .hero,html[data-theme=light] .jhero{background:linear-gradient(140deg,#0A0A0A 0%,#4A0607 52%,#9C1112 100%)!important;color:var(--lh-warm)!important}
 /* ===== accent fills: darkness holds the text (night on flame = 5.39; white on flame = 3.67, fails) ===== */
-.seg button.on,.chip.on,.hd.on,.pf,.fab,#wfin,.prow.done .pf,.habit.done .hchk{
+.seg button.on,.chip.on,.hd.on,.fab,#wfin,.prow.done .pf,.habit.done .hchk{
   background:linear-gradient(135deg,var(--lh-accent),var(--lh-accent-2))!important;
   border-color:transparent!important;color:var(--lh-on-accent)!important}
 .fab svg{stroke:var(--lh-on-accent)}
@@ -127,6 +127,19 @@ html[data-theme=light] .mo,html[data-theme=light] small{color:var(--lh-ink-2)}
 #journal .jcard .jhint,#journal .jcard .jlab,#journal .jcard details.jmore summary,#journal .jcard .sp span,#journal .jcard .wd i,#journal .jcard .k,#journal .jcard #jath s{color:var(--lh-ink-2)!important}
 #journal .jcard span.chip{color:var(--lh-ink)!important;min-height:44px!important;min-width:44px!important;height:auto!important;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
 #journal .jcard .wd i{color:var(--lh-ink)!important}
+
+/* prayer/habit check: done = filled, not-done = empty outline (state must be readable) */
+.prow:not(.done) .pf,.habit:not(.done) .hchk{background:transparent!important;border:2px solid var(--lh-ink-2)!important;color:transparent!important;opacity:1!important}
+.prow.done .pf,.habit.done .hchk{background:var(--lh-crimson)!important;border:2px solid var(--lh-crimson)!important;color:var(--lh-warm)!important;opacity:1!important}
+.prow:not(.done) b{opacity:1}
+
+/* rounded controls everywhere (his rule): chips, inputs, small buttons */
+.dchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.dchips button{min-height:44px!important;height:auto!important;padding:0 16px;border-radius:999px!important;border:1px solid var(--lh-line)!important;background:var(--lh-surface-2)!important;color:var(--lh-ink)!important;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.dchips button.pri2{background:linear-gradient(135deg,var(--lh-accent),var(--lh-accent-2))!important;border-color:transparent!important;color:var(--lh-on-accent)!important}
+.habit:not(.done) .hchk{background:transparent!important;border:2px solid var(--lh-ink-2)!important;color:transparent!important}
+input[type=text],input[type=number],input[type=search],input[type=date],textarea,#nt,#jbody,#nsearch{border-radius:16px!important;background:var(--lh-surface-2)!important;color:var(--lh-ink)!important;border:1px solid var(--lh-line)!important;padding:10px 12px}
+.x.mo,#tall,#agall,#agm,#jprev,#jlock,#jnext,#lo,#sx,#qo,.qo{border-radius:999px!important}
 `;
 var s=document.getElementById('lhtok'); if(!s){s=document.createElement('style');s.id='lhtok';document.head.appendChild(s)}
 s.textContent=css;
