@@ -75,8 +75,17 @@ function kick(){setTimeout(flush,0)}
 /* ---- entry point replacing db() ---- */
 window.SYNC=async function(method,path,body,extra){await ready;const {t,p}=parse(path);
  if(!T[t]){T[t]=[];if(navigator.onLine)await pullTable(t)}
+ if(method==='GET'&&navigator.onLine&&typeof S!=='undefined'&&S&&!FRESH[t]&&!(T[t]&&T[t].length))await prime(t);
  if(method==='GET'){if(navigator.onLine&&!pulling&&Date.now()-lastSync>20000)setTimeout(()=>{flush().then(pull)},0);return query(t,p)}
  return write(method,path,body,extra)};
+/* read path only: an empty local table is never served as the answer while the server has not been asked.
+   The first GET on such a table waits for one shared, paged read of it (all callers share it), so a cold
+   device cannot answer "nothing" before the data has arrived. Skipped if a write happened meanwhile. */
+const FRESH={},PT={};
+function prime(t){if(FRESH[t])return Promise.resolve();if(PT[t])return PT[t];const v=wv;
+ return PT[t]=(async()=>{try{let all=[],off=0;for(let i=0;i<20;i++){const r=await net('GET',t+'?select=*&limit=1000&offset='+off,null,'return=representation');if(!r.ok)return;const j=await r.json();all=all.concat(j);if(j.length<1000)break;off+=1000}
+  if(v===wv&&!OB.length){T[t]=all;saveT(t);FRESH[t]=1}}catch(e){}finally{delete PT[t]}})()}
+ready.then(()=>{if(navigator.onLine&&typeof S!=='undefined'&&S)['prayer_log','adhkar_log','habits','habit_logs','tasks','clients','custom_adhkar','settings'].forEach(t=>{if(!(T[t]&&T[t].length))prime(t)})});
 async function pullTable(t){try{const r=await net('GET',t+'?select=*&limit=1000','','return=representation');if(r.ok)T[t]=await r.json();else delete T[t];if(!T[t])T[t]=[];saveT(t)}catch(e){T[t]=T[t]||[]}}
 /* ---- status pill ---- */
 let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);left:10px;z-index:40;font:600 11px Alexandria,sans-serif;padding:4px 11px;border-radius:99px;background:#2A1C19;border:1px solid #4a3a36;color:#F6F0F0;display:none;pointer-events:auto;cursor:pointer';pill.onclick=function(){try{flush()}catch(e){}};document.body.appendChild(pill)}
