@@ -421,7 +421,7 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
 #w3sess .bar{display:flex;gap:5px;margin:14px 0 0}
 #w3sess .bar i{flex:1;height:2px;border-radius:2px;background:rgba(246,240,240,.13)}
 #w3sess .bar i.f{background:linear-gradient(270deg,#FFD9B0,#FF9B31)}
-#w3sess .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:0}
+#w3sess .body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:0}
 #w3sess .tcol{display:flex;flex-direction:column;align-items:center;gap:14px}
 #w3sess .txt{font-family:'Noto Naskh Arabic',serif;font-size:28px;line-height:2.2;max-width:620px;font-weight:500}
 #w3sess .hint{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.55);letter-spacing:0}
@@ -433,13 +433,21 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
 #w3sess .ring .in span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12px;color:rgba(255,217,176,.6)}
 #w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 2px 2px}
 #w3sess .endrow span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.5)}
+#w3sess.long .body{justify-content:flex-start;gap:14px;padding:8px 0 4px}
+#w3sess.long .txt{font-size:20px;line-height:1.95}
+#w3sess.long .ring{width:170px;height:170px}
+#w3sess.long .ring .in b{font-size:46px}
+#w3sess.long .ring .in span{font-size:11px}
 #w3sess .endrow b{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12.5px;color:#FFD9B0;font-weight:600}
 @media (min-width:700px) and (orientation:portrait){
-  #w3sess .body{gap:26px;padding:0 30px}
-  #w3sess .txt{font-size:30px;line-height:2.1;max-width:600px}
+  #w3sess .body{justify-content:flex-start;gap:26px;padding:6vh 30px 0}
+  #w3sess .txt{font-size:31px;line-height:2.1;max-width:620px}
   #w3sess .hint{font-size:12.5px}
-  #w3sess .ring{width:280px;height:280px}
-  #w3sess .ring .in b{font-size:72px}
+  #w3sess .ring{width:380px;height:380px}
+  #w3sess .ring .in b{font-size:100px}
+  #w3sess.long .txt{font-size:24px}
+  #w3sess.long .ring{width:210px;height:210px}
+  #w3sess.long .ring .in b{font-size:56px}
   #w3sess .ring .in span{font-size:14px}
   #w3sess .bar{max-width:620px;margin:16px auto 0;width:100%}
   #worship.w3 .w3chain{max-width:720px}
@@ -451,6 +459,9 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
   #w3sess .txt{font-size:25px;max-width:420px}
   #w3sess .ring .in b{font-size:52px}
   #w3sess .bar{max-width:720px;margin:14px auto 0;width:100%}
+  #w3sess.long .txt{font-size:20px;max-width:420px}
+  #w3sess.long .ring{width:160px;height:160px}
+  #w3sess.long .ring .in b{font-size:42px}
 }
 @media (min-width:1000px) and (orientation:landscape){
   #w3sess .body{gap:70px}
@@ -597,6 +608,7 @@ function w3Session(g){
     const it=items[idx],c=Math.min(pvAk(it[0]),it[2]),left=Math.max(0,it[2]-c);
     const pct=it[2]?c/it[2]:0,R=105,C2=2*Math.PI*R;
     const clk=(function(){const d=new Date();let h=d.getHours()%12;if(!h)h=12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'ص':'م')})();
+    ov.classList.toggle('long',it[1].length>110);
     ov.innerHTML='<div class="top"><button type="button" class="x" id="w3sx">×</button>'
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
       +'<span class="clk">'+clk+'</span></div>'
@@ -605,7 +617,7 @@ function w3Session(g){
       +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9B0"/><stop offset="1" stop-color="#FF9B31"/></linearGradient></defs>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="rgba(255,155,49,.16)" stroke-width="6"></circle>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="url(#w3gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C2+'" stroke-dashoffset="'+(C2*(1-pct))+'"></circle></svg>'
-      +'<div class="in"><b>'+A(c)+'</b><span>من '+A(it[2])+'</span></div></div></div>'
+      +'<div class="in"><b>'+A(left)+'</b><span>باقي من '+A(it[2])+'</span></div></div></div>'
       +'<div class="endrow"><span>خلصت '+title.replace('أذكار ','')+'</span><b>التالي اللي بعده ›</b></div>';
     document.getElementById('w3sx').onclick=function(e){e.stopPropagation();close()};
     ov.onclick=function(e){
