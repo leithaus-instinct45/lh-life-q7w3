@@ -64,9 +64,9 @@ if(S)wLoad().catch(()=>{});
 if(window.__W3)return; window.__W3=1;
 const A=function(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
 const PR=[['Fajr','الفجر'],['Sunrise','الشروق',1],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
-const SUNNAH={title:'الوتر',sub:'بعد العشاء، أو آخر الليل',
-  text:'«يا أهل القرآن أوتروا؛ فإن الله وتر يحب الوتر»',grade:'صحيح',
-  src:'سنن أبي داود ١٤١٦ · سنن الترمذي ٤٥٣',note:'صححه الألباني، وحسّنه الترمذي'};
+const SUNAN=[{"id": "salah_five", "t": "الصلوات الخمس", "w": "خمس مرات في اليوم، مربوطة بأوقات الصلاة", "x": "بُني الإسلام على خمس: شهادة أن لا إله إلا الله، وإقام الصلاة، وإيتاء الزكاة، وحج البيت، وصوم رمضان.", "g": "صحيح", "s": "صحيح البخاري 8؛ صحيح مسلم 16", "n": ""}, {"id": "rawatib", "t": "السنن الرواتب (١٢ ركعة)", "w": "يومي، قبل الفرائض وبعدها", "x": "من صلى في يوم وليلة ثنتي عشرة ركعة بُني له بيت في الجنة.", "g": "حسن صحيح عند الترمذي، وصححه الألباني", "s": "سنن الترمذي 415؛ صحيح ابن ماجه 943", "n": "النسائي أعلّ بعض أسانيده (سنن النسائي 1811)، والحديث صحيح من طرق أخرى عند الترمذي والألباني."}, {"id": "witr", "t": "الوتر", "w": "يومي، بعد العشاء أو آخر الليل", "x": "يا أهل القرآن أوتروا؛ فإن الله وتر يحب الوتر.", "g": "صححه الألباني، وحسّنه الترمذي", "s": "سنن أبي داود 1416؛ سنن الترمذي 453", "n": "لفظ الترمذي: «الوتر ليس بحتم كصلاتكم المكتوبة، ولكن سنّ رسول الله صلى الله عليه وسلم»، وحسّنه."}, {"id": "qiyam", "t": "قيام الليل", "w": "يومي، آخر الليل", "x": "أفضل الصلاة بعد المكتوبة صلاة الليل.", "g": "صحيح", "s": "صحيح مسلم 1163", "n": ""}, {"id": "morning_evening", "t": "أذكار الصباح والمساء", "w": "يومي، بعد الفجر وبعد العصر", "x": "من قال حين يصبح وحين يمسي: سبحان الله وبحمده، مائة مرة، لم يأت أحد يوم القيامة بأفضل مما جاء به.", "g": "صحيح", "s": "صحيح مسلم 2692", "n": ""}, {"id": "siwak", "t": "السواك", "w": "يومي، عند الصلاة والوضوء", "x": "لولا أن أشق على أمتي لأمرتهم بالسواك.", "g": "صحيح", "s": "صحيح البخاري 7240؛ سنن الترمذي 22", "n": "لفظ الترمذي: «لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة»، وحكم بصحته."}, {"id": "wudu", "t": "إسباغ الوضوء", "w": "يومي، عند كل صلاة", "x": "من توضأ فأحسن الوضوء خرجت خطاياه من جسده حتى تخرج من تحت أظفاره.", "g": "صحيح", "s": "صحيح مسلم 245", "n": ""}, {"id": "after_salah", "t": "أذكار بعد الصلاة", "w": "يومي، بعد كل فريضة", "x": "من سبّح الله في دبر كل صلاة ثلاثًا وثلاثين، وحمد ثلاثًا وثلاثين، وكبّر ثلاثًا وثلاثين.", "g": "صحيح", "s": "صحيح مسلم 597", "n": ""}, {"id": "quran_harf", "t": "الورد اليومي من القرآن", "w": "يومي، في أي وقت", "x": "من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها.", "g": "حسن صحيح عند الترمذي، وصححه الألباني", "s": "سنن الترمذي 2910", "n": "الشوكاني ضعّف بعض أسانيده (فتح القدير، ج1 ص41)، وله طرق يقوّي بعضها بعضًا."}, {"id": "adhan_dua", "t": "الدعاء بين الأذان والإقامة", "w": "يومي، بين الأذان والإقامة", "x": "الدعاء لا يُرد بين الأذان والإقامة.", "g": "حسن صحيح عند الترمذي", "s": "سنن الترمذي 212؛ سنن الترمذي 3594", "n": "شعيب الأرناؤوط ضعّف إسنادًا له، وذكر أن له طريقًا آخر صحيحًا بزيادة «فادعوا»."}, {"id": "salawat", "t": "الصلاة على النبي صلى الله عليه وسلم", "w": "يومي، في أي وقت، وأكثر يوم الجمعة", "x": "من صلّى عليّ صلاة صلّى الله عليه بها عشرًا.", "g": "صحيح", "s": "صحيح مسلم 384", "n": ""}, {"id": "istighfar", "t": "الاستغفار", "w": "يومي، في أي وقت", "x": "والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة.", "g": "صحيح", "s": "صحيح البخاري 6307؛ صحيح مسلم 2702", "n": ""}, {"id": "akhlaq_kamil", "t": "حسن الخلق", "w": "يومي، في كل تعامل", "x": "أكمل المؤمنين إيمانًا أحسنهم خلقًا.", "g": "حسن صحيح عند الألباني", "s": "سنن أبي داود 4682", "n": ""}, {"id": "akhlaq_degree", "t": "حسن الخلق يبلّغ درجة الصائم القائم", "w": "يومي، في كل تعامل", "x": "إن المؤمن ليُدرك بحسن خلقه درجة الصائم القائم.", "g": "صححه الألباني", "s": "سنن أبي داود 4798", "n": "لفظ «إن الرجل ليدرك بحسن خلقه درجة القائم بالليل الظامئ بالهواجر» ضعّفه الهيثمي والمناوي (مجمع الزوائد، ج8 ص28؛ فيض القدير، ج2 ص238)."}, {"id": "parents", "t": "بر الوالدين", "w": "يومي، أو على الأقل أسبوعي", "x": "جاء رجل فقال: من أحق الناس بحسن صحابتي؟ قال: أمك، قال: ثم من؟ قال: أمك، قال: ثم من؟ قال: أمك، قال: ثم من؟ قال: أبوك.", "g": "صحيح", "s": "صحيح مسلم 2548؛ صحيح البخاري 5971", "n": ""}, {"id": "silat_rahim", "t": "صلة الرحم", "w": "يومي أو أسبوعي", "x": "من أحب أن يُبسط له في رزقه، ويُنسأ له في أثره، فليصل رحمه.", "g": "صحيح", "s": "صحيح البخاري 5985؛ صحيح مسلم 2557", "n": ""}, {"id": "sadaqah", "t": "الصدقة", "w": "يومي أو أسبوعي", "x": "ما نقصت صدقة من مال، وما زاد الله عبدًا بعفو إلا عزًّا.", "g": "صحيح", "s": "صحيح مسلم 2588", "n": ""}, {"id": "salam", "t": "إفشاء السلام", "w": "يومي، عند كل لقاء", "x": "أولا أدلكم على شيء إذا فعلتموه تحاببتم؟ أفشوا السلام بينكم.", "g": "صحيح", "s": "صحيح مسلم 54", "n": ""}, {"id": "duha", "t": "صلاة الضحى", "w": "يومي، من بعد الشروق إلى الظهر", "x": "أوصاني خليلي بثلاث: صيام ثلاثة أيام من كل شهر، وركعتي الضحى، وأن أوتر قبل أن أنام.", "g": "صحيح", "s": "صحيح مسلم 721؛ صحيح البخاري 1981", "n": ""}];
+function todaySunan(){const d=new Date();const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/86400000);const i=((day%SUNAN.length)+SUNAN.length)%SUNAN.length;return SUNAN[i]}
+
 function lt(v){const a=String(v||'').slice(0,5).split(':').map(Number);if(a.length<2||isNaN(a[0]))return '--';const h=a[0]%24;return (h%12||12)+':'+String(a[1]).padStart(2,'0')+' '+(h<12?'ص':'م')}
 function nm(){const d=new Date();return d.getHours()*60+d.getMinutes()}
 function T(){return WT||{}}
@@ -91,7 +91,7 @@ const CSS=`
 #worship.w3 .w3strip .sep{color:var(--w3-mut)}
 #worship.w3 .w3strip .lft{color:var(--w3-mut);font-size:12px}
 #worship.w3 .w3sec{display:flex;align-items:center;gap:10px;margin:20px 0 6px;font-size:12px;color:var(--w3-fg)}
-#worship.w3 .w3sec h2{margin:0;font-size:12.5px;font-weight:600;color:var(--w3-fg)!important;font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
+#worship.w3 .w3sec h2{margin:0;font-size:12.5px;font-weight:600;color:var(--w3-mut)!important;font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif}
 #worship.w3 .w3sec .ln{flex:1;height:1px;background:var(--w3-line)}
 #worship.w3 .w3sec .cnt{font-size:11px;color:var(--w3-mut)}
 #worship.w3 .w3plist{position:relative}
@@ -99,8 +99,8 @@ const CSS=`
 #worship.w3 .w3pr .nm{font-size:17px;font-weight:600;align-self:center}
 #worship.w3 .w3pr .tm{align-self:center;margin-inline-start:auto;font-size:13px;color:var(--w3-mut);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #worship.w3 .w3pr .th{position:relative;width:16px;align-self:stretch;flex:none;display:flex;align-items:center;justify-content:center}
-#worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--w3-line2)}#worship.w3 .w3pr .th{border:0!important;background:none!important}
-#worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--w3-line2)}
+#worship.w3 .w3pr .th:before{content:'';position:absolute;top:0;bottom:0;width:1.5px;background:var(--w3-line2);border-radius:2px}#worship.w3 .w3pr .th{border:0!important;background:none!important}
+#worship.w3 .w3pr .th i{position:relative;display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--w3-line2)}
 #worship.w3 .w3pr.past .th i{background:var(--w3-red)}
 #worship.w3 .w3pr.past .th:before{background:var(--w3-red)}
 #worship.w3 .w3pr.first .th:before{top:50%}
@@ -128,7 +128,7 @@ const CSS=`
 #worship.w3 .w3sun{border:1px solid var(--w3-line);border-radius:18px;padding:16px;margin-top:6px;background:var(--w3-card)}
 #worship.w3 .w3sun .w3hd{display:block!important}#worship.w3 .w3sun .w3hd b{display:block;font-size:20px;font-weight:700;color:var(--w3-flame);font-family:'Alexandria',sans-serif}
 #worship.w3 .w3sun .w3hd span{display:block;font-size:11.5px;color:var(--w3-mut);margin-top:2px}
-#worship.w3 .w3sun .txt{margin:14px 0 0;padding:14px 12px;border:1px solid var(--w3-line);border-radius:12px;font-size:15px;line-height:2;text-align:center}
+#worship.w3 .w3sun .txt{margin:14px 0 0;padding:6px 2px;border:0;border-radius:0;font-size:15px;line-height:2;text-align:center}
 #worship.w3 .w3sun .meta{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin-top:10px;background:none}
 #worship.w3 .w3sun .meta .w3g{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;background:var(--w3-chip);color:var(--w3-fg);font-size:10.5px;flex:none}
 #worship.w3 .w3sun .meta .w3s{font-size:11px;color:var(--w3-mut);line-height:1.7;background:none}
@@ -193,12 +193,14 @@ function paint(){
   const s=(typeof salawat==='function')?salawat():{n:0,t:0};
   const ad=(typeof adhkarTotals==='function')?adhkarTotals():{done:0,tot:0};
   const off=sunOff(), sdone=sunDone();
+  const SU=todaySunan();
   const sun=off
     ? '<div class="w3sun" style="text-align:center;padding:18px"><span style="font-size:12px;color:var(--w3-mut)">مش النهارده · السنة ترجع بكره إن شاء الله</span></div>'
-    : '<div class="w3sun">'
-      +'<div class="w3hd"><b>'+SUNNAH.title+'</b><span>'+SUNNAH.sub+'</span></div>'
-      +'<p class="txt">'+SUNNAH.text+'</p>'
-      +'<div class="meta"><span class="w3g">'+SUNNAH.grade+'</span><span class="w3s">'+SUNNAH.src+'<br>'+SUNNAH.note+'</span></div>'
+    : '<div class="w3sun" id="w3sc">'
+      +'<div class="w3hd"><b>'+SU.t+'</b><span>'+SU.w+'</span></div>'
+      +'<p class="txt">«'+SU.x+'»</p>'
+      +'<div class="meta"><span class="w3g">'+SU.g+'</span><span class="w3s">'+SU.s+'</span></div>'
+      +'<div class="w3more" id="w3more" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--w3-line);font-size:12px;line-height:1.9;color:var(--w3-mut)">'+(SU.n?SU.n:'المصدر: '+SU.s)+'</div>'
       +'<div class="btns">'+(sdone?'<button class="pri" type="button" disabled style="opacity:.75">تمّت النهارده ✓</button>':'<button class="pri" id="w3sd" type="button">صلّيتها</button>')+'<button class="gh" id="w3so" type="button">خفّف عني</button></div>'
       +'<div class="note">تذكير واحد في اليوم · تقدر تقول «مش النهارده»</div></div>';
   try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
@@ -229,6 +231,7 @@ function paint(){
     if(k==='quran'){const q2=quranState();q2.n++;ls.set('lhQ',q2);if(navigator.vibrate)navigator.vibrate(12);paint();return}
     w3Adhkar('sabah');
   }});
+  const sc=document.getElementById('w3sc');if(sc)sc.onclick=function(e){if(e.target.closest('button'))return;const m=document.getElementById('w3more');if(m)m.style.display=(m.style.display==='none'?'block':'none')};
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
