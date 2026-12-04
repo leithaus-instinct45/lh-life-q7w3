@@ -431,6 +431,7 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
 #w3sess .ring .in{display:flex;flex-direction:column;align-items:center;gap:2px}
 #w3sess .ring .in b{font-family:'Noto Naskh Arabic',serif;font-size:64px;font-weight:700;line-height:1;color:#FFE3C9;text-shadow:0 0 20px rgba(255,155,49,.45)}
 #w3sess .ring .in span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12px;color:rgba(255,217,176,.6)}
+#w3sess[data-n="3"] .ring .in b{font-size:50px}
 #w3sess .endrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 2px 2px}
 #w3sess .endrow span{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:11.5px;color:rgba(255,217,176,.5)}
 #w3sess.long .body{justify-content:flex-start;gap:14px;padding:8px 0 4px}
@@ -440,11 +441,12 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
 #w3sess.long .ring .in span{font-size:11px}
 #w3sess .endrow b{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:12.5px;color:#FFD9B0;font-weight:600}
 @media (min-width:700px) and (orientation:portrait){
-  #w3sess .body{justify-content:flex-start;gap:26px;padding:6vh 30px 0}
+  #w3sess .body{justify-content:flex-start;gap:26px;padding:7vh 30px 0}
   #w3sess .txt{font-size:31px;line-height:2.1;max-width:620px}
   #w3sess .hint{font-size:12.5px}
-  #w3sess .ring{width:380px;height:380px}
-  #w3sess .ring .in b{font-size:100px}
+  #w3sess .ring{width:440px;height:440px}
+  #w3sess .ring .in b{font-size:112px}
+  #w3sess[data-n="3"] .ring .in b{font-size:84px}
   #w3sess.long .txt{font-size:24px}
   #w3sess.long .ring{width:210px;height:210px}
   #w3sess.long .ring .in b{font-size:56px}
@@ -458,6 +460,7 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
   #w3sess .ring{margin-top:0;width:220px;height:220px}
   #w3sess .txt{font-size:25px;max-width:420px}
   #w3sess .ring .in b{font-size:52px}
+  #w3sess[data-n="3"] .ring .in b{font-size:40px}
   #w3sess .bar{max-width:720px;margin:14px auto 0;width:100%}
   #w3sess.long .txt{font-size:20px;max-width:420px}
   #w3sess.long .ring{width:160px;height:160px}
@@ -470,6 +473,7 @@ html body{font-family:Alexandria,system-ui,sans-serif!important}
   #w3sess .hint{font-size:12.5px}
   #w3sess .ring{width:300px;height:300px}
   #w3sess .ring .in b{font-size:78px}
+  #w3sess[data-n="3"] .ring .in b{font-size:58px}
   #w3sess .ring .in span{font-size:14px}
   #w3sess .bar{max-width:760px}
   #worship.w3 .w3chain{max-width:720px}
@@ -609,6 +613,7 @@ function w3Session(g){
     const pct=it[2]?c/it[2]:0,R=105,C2=2*Math.PI*R;
     const clk=(function(){const d=new Date();let h=d.getHours()%12;if(!h)h=12;return h+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()<12?'ص':'م')})();
     ov.classList.toggle('long',it[1].length>110);
+    ov.setAttribute('data-n',String(left).length);
     ov.innerHTML='<div class="top"><button type="button" class="x" id="w3sx">×</button>'
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
       +'<span class="clk">'+clk+'</span></div>'
