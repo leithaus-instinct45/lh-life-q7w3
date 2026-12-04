@@ -191,7 +191,7 @@ function paintWin(){
   if(!w){el.classList.remove('on');el.dataset.k='';return}
   const arr=(typeof AD!=='undefined'&&AD[w.tab])?AD[w.tab]:[];
   const done=arr.filter(function(i){return (AK[i[0]]||0)>=i[2]}).length;
-  const sig=w.k+'|'+done+'|'+arr.length;
+  const sig=w.k+'|'+done+'|'+arr.length+'|'+(loaded?1:0);
   if(el.dataset.k!==sig){el.dataset.k=sig;el.style.setProperty('--a',w.a);
     el.innerHTML='<div class="wh"><span class="wn">'+w.n+'</span><span class="wt">'+w.w+'</span></div>'
      +'<div class="wd">'+w.d+' · '+(loaded?'خلصت '+AR(done)+' من '+AR(arr.length):'…')+'</div>'
