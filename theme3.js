@@ -1,0 +1,34 @@
+/* Leithaus theme3: one shared round check, Leithaus Daily colour logic, gentle life. CSS only + a tiny count-up. */
+(function(){
+var css = `
+html{--lh-ck-ring:rgba(246,240,240,.40);--lh-ck-ring-h:rgba(246,240,240,.7);--lh-glow-a:rgba(253,54,27,.07);--lh-card-a:#1a100e;--lh-card-b:#120D0D;--lh-card-line:rgba(253,54,27,.16);--lh-lab:#FE9003}
+html[data-theme=light]{--lh-ck-ring:#9b8f89;--lh-ck-ring-h:#6e6e6e;--lh-glow-a:rgba(156,17,18,.05);--lh-card-a:#FFFFFF;--lh-card-b:#FBF7F6;--lh-card-line:rgba(156,17,18,.14);--lh-lab:#9C1112}
+/* ---- one check: ring, crimson fill + tick draw, 44px target ---- */
+html body .chk.chk.chk.chk,html body .hchk.hchk.hchk.hchk,html body .pf.pf.pf.pf{position:relative!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;font-size:0!important;color:transparent!important;line-height:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent;display:inline-block!important;overflow:visible!important;opacity:1!important}
+html body .chk.chk.chk.chk::before,html body .hchk.hchk.hchk.hchk::before,html body .pf.pf.pf.pf::before{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--lh-ck-ring);background:transparent;transition:background-color 200ms cubic-bezier(.05,.7,.1,1),border-color 200ms cubic-bezier(.05,.7,.1,1),transform 160ms cubic-bezier(.05,.7,.1,1)}
+html body .chk.chk.chk.chk::after,html body .hchk.hchk.hchk.hchk::after,html body .pf.pf.pf.pf::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:13px;margin:-9px 0 0 -3px;box-sizing:border-box;border:solid #F6F0F0;border-width:0 2.5px 2.5px 0;border-radius:1px;transform:rotate(45deg) scale(.3);opacity:0;transition:transform 220ms cubic-bezier(.05,.7,.1,1),opacity 140ms cubic-bezier(.05,.7,.1,1)}
+html body .chk.chk.chk.chk:active::before,html body .hchk.hchk.hchk.hchk:active::before,html body .pf.pf.pf.pf:active::before{transform:scale(.9);border-color:var(--lh-ck-ring-h)}
+html body .done .chk.chk.chk.chk::before,html body .chk.chk.chk.chk.on::before,html body .done .hchk.hchk.hchk.hchk::before,html body .done .pf.pf.pf.pf::before,html body .hchk.hchk.hchk.hchk.on::before,html body .pf.pf.pf.pf.on::before{background:#9C1112;border-color:#9C1112}
+html body .done .chk.chk.chk.chk::after,html body .chk.chk.chk.chk.on::after,html body .done .hchk.hchk.hchk.hchk::after,html body .done .pf.pf.pf.pf::after,html body .hchk.hchk.hchk.hchk.on::after,html body .pf.pf.pf.pf.on::after{opacity:1;transform:rotate(45deg) scale(1)}
+html body #daily .trow .bx.bx.bx,html body .dsub .srow .bx.bx.bx{width:26px!important;height:26px!important;border-radius:50%!important;border:1.5px solid var(--lh-ck-ring)!important;background:transparent!important;color:transparent!important;font-size:0!important;position:relative;transition:background-color 200ms cubic-bezier(.05,.7,.1,1),border-color 200ms cubic-bezier(.05,.7,.1,1)}
+html body #daily .trow .bx.bx.bx::after,html body .dsub .srow .bx.bx.bx::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:11px;margin:-7px 0 0 -3px;border:solid #F6F0F0;border-width:0 2px 2px 0;transform:rotate(45deg) scale(.3);opacity:0;transition:transform 220ms cubic-bezier(.05,.7,.1,1),opacity 140ms cubic-bezier(.05,.7,.1,1)}
+html body .dsub .srow.on .bx.bx.bx,html body #daily .trow.done .bx.bx.bx{background:#9C1112!important;border-color:#9C1112!important}
+html body .dsub .srow.on .bx.bx.bx::after,html body #daily .trow.done .bx.bx.bx::after{opacity:1;transform:rotate(45deg) scale(1)}
+/* ---- Daily colour logic: warm dark cards, faint ember glow, coloured section labels ---- */
+html body .card.card,html body #daily .trow.trow,html body .tile.tile{background:linear-gradient(160deg,var(--lh-card-a),var(--lh-card-b))!important;border:1px solid var(--lh-card-line)!important;border-radius:20px!important;box-shadow:0 0 28px var(--lh-glow-a),0 8px 22px rgba(10,10,10,.22)!important;transition:transform 180ms cubic-bezier(.05,.7,.1,1),box-shadow 220ms cubic-bezier(.05,.7,.1,1)}
+html body .card.card:active,html body #daily .trow.trow:active{transform:scale(.985)}
+html[data-theme] body h2{color:var(--lh-lab)!important}
+html[data-theme] body #journal .jcard.jcard{background:linear-gradient(160deg,var(--lh-card-a),var(--lh-card-b))!important}
+/* ---- alive ---- */
+.screen.on{animation:lhin 320ms cubic-bezier(.05,.7,.1,1) both}
+@keyframes lhin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+button{transition:transform 140ms cubic-bezier(.05,.7,.1,1),background-color 200ms cubic-bezier(.05,.7,.1,1)}
+button:active{transform:scale(.97)}
+.halo{animation:lhpulse 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lhpulse{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+`;
+var s=document.getElementById('lhtok3'); if(!s){s=document.createElement('style');s.id='lhtok3';document.head.appendChild(s)}
+s.textContent=css;
+return 'lhtok3';
+})();
