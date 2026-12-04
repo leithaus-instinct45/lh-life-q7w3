@@ -118,7 +118,7 @@ function nstate(w){if(S.m[w.id]===true)return 'done';const d=new Date(),nm=d.get
  if(f<t){if(nm>=f&&nm<t)return 'open';return nm>=t?'past':'soon'}
  if(nm>=f||nm<t)return 'open';return 'past'}
 function render(){
- const it=items(),openIdx=it.findIndex(x=>!x.done),sc=score();
+ const it=items(),openIdx=it.findIndex(x=>x.k!=='n'&&!x.done),sc=score();
  const dp=P.filter(p=>S.p[p.id]===true).length,dc=CATS.filter(c=>catDone(c)).length;
  $('#prog').innerHTML='<div class="top"><span>متابعة العبادات</span><em>'+NUM(sc.total)+' / '+AR(MAX)+'</em></div>'
   +'<div><div class="prow2"><span>الصلوات</span><span>'+AR(dp)+' / '+AR(5)+'</span></div><div class="bar"><i style="width:'+(dp/5*100)+'%"></i></div></div>'
