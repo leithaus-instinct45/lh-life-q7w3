@@ -39,11 +39,19 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 .t12ok{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#FD361B,#FE9003);cursor:pointer}
 .t12no{flex:1;border:1.5px solid #e9dfd2;background:#fff;border-radius:14px;padding:12px;font:inherit;color:#4a3a34;cursor:pointer}
 #sf textarea{font:inherit;font-size:14px;border:1.5px solid #e9dfd2;border-radius:14px;padding:10px 12px;background:#fff;color:#241f1a;width:100%;box-sizing:border-box;resize:vertical}
-#tasks .ttime{display:inline-block;font-size:11.5px;color:#C2410C;background:#FFF1E6;border-radius:8px;padding:1px 6px;margin-inline-end:4px;vertical-align:middle}
+#tasks .task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+#tasks .task .tx{min-width:0}
+#tasks .task .tx b{display:block;font-size:14px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+#tasks .task .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#tasks .task .tend{display:flex;align-items:center;gap:4px}
+#tasks .ttime{display:inline-flex;align-items:center;font-size:11.5px;color:#C2410C;background:#FFF1E6;border-radius:8px;padding:2px 7px;margin:0;line-height:1.3}
+#tasks .tknv{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;direction:rtl}
+#tasks .tknv .chev{display:flex;align-items:center;justify-content:center;height:44px;font-size:19px;line-height:1;padding:0}
+#tasks .tknv #tkt{background:var(--lh-accent,#FD361B)!important;background-image:none!important;color:#fff;height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tasks .lpill{flex:0 0 auto;font-size:11px;border-radius:999px;padding:3px 9px;align-self:center;margin-inline-start:4px;white-space:nowrap}
 #tasks .lpill.late{background:#FDECEC;color:#B3261E}
 #tasks .lpill.pin{background:#FFF1E6;color:#C2410C}
-#tasks .pchip{display:inline-block;font-size:11px;background:#FFF1E6;color:#C2410C;border-radius:999px;padding:2px 7px;margin-inline-start:6px;vertical-align:middle}
+#tasks .pchip{display:inline-flex;align-items:center;font-size:11px;background:#FFF1E6;color:#C2410C;border-radius:999px;padding:2px 8px;margin:0;line-height:1.3}
 #ftbar{position:fixed;inset-inline:12px;bottom:84px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #F97316;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-width:560px;margin:auto}
 #ftbar b{display:block;font-size:14px}#ftbar span{font-size:12px;color:#7a6a58}
 #ftbar button{background:#F97316;color:#fff;border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px}
@@ -63,14 +71,19 @@ let mode='day';
 const MODES=[['day','يوم'],['tomorrow','غدا'],['week','الأسبوع'],['later','لاحقاً'],['all','الكل'],['matrix','مصفوفة']];
 function head(){
  const s=$('#tasks');let h=$('#tkhead');if(!h){h=document.createElement('div');h.id='tkhead';s.querySelector('.hero').after(h)}
- h.innerHTML=`<div class="seg" style="direction:ltr"><button id="tkp">‹ ${view===TD()?'أمس':nm(view).slice(0,10)}</button><button class="on" id="tkt" style="flex:1.4">${nm(view)}</button><button id="tkn">${addDays(TD(),1)===view?'غدا':'التالي'} ›</button></div><div class="dchips" id="tkm" style="margin:10px 0 4px">${MODES.map(m=>`<button data-m="${m[0]}" class="${mode===m[0]?'pri2':''}">${m[1]}</button>`).join('')}</div><div id="tkbn"></div>`;
+ h.innerHTML=`<div class="seg tknv"><button id="tkp" class="chev" aria-label="اليوم السابق">›</button><button class="on" id="tkt">${nm(view)}</button><button id="tkn" class="chev" aria-label="اليوم التالي">‹</button></div><div class="dchips" id="tkm" style="margin:10px 0 4px">${MODES.map(m=>`<button data-m="${m[0]}" class="${mode===m[0]?'pri2':''}">${m[1]}</button>`).join('')}</div><div id="tkbn"></div>`;
  const h1=$('#tkh1');if(h1)h1.textContent=new Date(view+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  $('#tkp').onclick=()=>{view=addDays(view,-1);mode='day';load()};$('#tkn').onclick=()=>{view=addDays(view,1);mode='day';load()};$('#tkt').onclick=()=>{view=TD();mode='day';load()};
  h.querySelectorAll('#tkm button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;load()});
 }
 function row(t){const done=t.status==='done';const kids=ALL.filter(k=>k.parent_id===t.id);const kd=kids.filter(k=>k.status==='done').length;
  const pri=t.priority?`<span class="pchip">${['','مهمة','عالية','عاجلة'][t.priority]||''}</span>`:'';
- return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div style="flex:1"><b>${t.due_time?'<span class="ttime">'+fmtT(t.due_time)+'</span> ':''}${t.pinned?'📌 ':''}${esc(t.title)}${pri}</b><span>${esc(AR(t.area))}${t.postponed_count?' · أُجّلت '+toAr(t.postponed_count):''}${kids.length?`<span class="tpill">${toAr(kd)} من ${toAr(kids.length)} فرعية</span>`:''}${t.focus_minutes?' · ⏱ '+toAr(t.focus_minutes)+'د':''}</span></div>${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div>`}
+ const tags=(t.due_time?'<span class="ttime">'+fmtT(t.due_time)+'</span>':'')
+ +'<span class="pchip">'+esc(AR(t.area))+'</span>'+pri
+ +(t.postponed_count?'<span class="pchip">أُجّلت '+toAr(t.postponed_count)+'</span>':'')
+ +(kids.length?'<span class="pchip">'+toAr(kd)+' من '+toAr(kids.length)+' فرعية</span>':'')
+ +(t.focus_minutes?'<span class="pchip">⏱ '+toAr(t.focus_minutes)+'د</span>':'');
+ return `<div class="card row task ${done?'done':''}" data-id="${t.id}"><div class="chk">✓</div><div class="tx"><b>${t.pinned?'📌 ':''}${esc(t.title)}</b><span class="meta">${tags}</span></div><div class="tend">${(t.pinned?'<span class="lpill pin">مثبتة</span>':(t.due_date&&t.due_date<TD()&&open(t)?'<span class="lpill late">متأخرة</span>':''))}${mbtn(t.id)}</div></div>`}
 function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join(''):''}
 async function habitsPeek(){
  return '';
