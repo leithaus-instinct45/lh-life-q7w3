@@ -1,6 +1,8 @@
-const V='lh-life-v155';
+const V='lh-life-v156';
 const FILES=['./','index.html','sync.js','app.js','v2.js','worship.js','habits.js','shell.js','today.js','tasks.js','journal.js','work.js','notes.js','home2.js','home3.js','home4.js','home5.js','theme2.js','theme3.js','theme.css','manifest.webmanifest','/lh-app-m4r8k2/4-a400.ttf','/lh-app-m4r8k2/5-a700.ttf','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-180.png','icons/favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',function(e){e.waitUntil((async function(){var ks=await caches.keys();await Promise.all(ks.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}));await self.clients.claim();var cs=await self.clients.matchAll({type:'window'});cs.forEach(function(c){try{c.postMessage({type:'LH_SW',v:V})}catch(err){}})})())});
+var ACKED={};
+self.addEventListener('message',function(e){var d=e.data||{};try{if(d.type==='LH_ACK'&&e.source&&e.source.id)ACKED[e.source.id]=1;if(d.type==='SKIP_WAITING')self.skipWaiting()}catch(err){}});
+self.addEventListener('activate',function(e){e.waitUntil((async function(){var ks=await caches.keys();await Promise.all(ks.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}));await self.clients.claim();var cs=await self.clients.matchAll({type:'window'});cs.forEach(function(c){try{c.postMessage({type:'LH_SW',v:V})}catch(err){}});var cs2=[];try{cs2=await self.clients.matchAll({type:'window'})}catch(err){}if(cs2.length){await new Promise(function(r){setTimeout(r,1400)});for(var i=0;i<cs2.length;i++){var c=cs2[i];if(!ACKED[c.id]){try{c.navigate(c.url)}catch(err){}}}}}())())});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  e.respondWith(fetch(e.request.url,{cache:'no-cache'}).then(n=>{const c=n.clone();caches.open(V).then(x=>x.put(e.request,c));return n}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))))});
