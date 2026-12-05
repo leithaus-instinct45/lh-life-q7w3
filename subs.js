@@ -1,4 +1,3 @@
-window.__subs=1;
 /* Leithaus: subscriptions list — reminders only, no payments */
 (function(){
 const CUR=[['EGP','ج.م'],['USD','دولار'],['EUR','يورو'],['SAR','ريال']];
@@ -54,11 +53,8 @@ function add(){
 try{const om=window.money;window.money=async function(){try{await om.apply(null,arguments)}catch(e){}paint()}}catch(e){}
 try{if(typeof refreshAll==='function'){const orf=refreshAll;window.refreshAll=function(){orf();paint()}}}catch(e){}
 paint();
-})();
-
 let pend=false;
-window.__kick=function(){return kick()};window.__ensure=function(){return ensure()};
-function kick(){window.__k=(window.__k||0)+1;
+function kick(){
  if(pend)return;pend=true;
  Promise.resolve().then(()=>{pend=false;
   const ml=document.getElementById('ml');
@@ -70,9 +66,10 @@ function kick(){window.__k=(window.__k||0)+1;
  });
 }
 try{new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
-document.addEventListener('DOMContentLoaded',function(){window.__subsDCL=1;kick();});
-document.addEventListener('click',function(){window.__subsClick=1;setTimeout(kick,30);},true);
+document.addEventListener('DOMContentLoaded',function(){kick();});
+document.addEventListener('click',function(){setTimeout(kick,30);},true);
 (function n(i){if(document.getElementById('subl'))return;if(i>60)return;setTimeout(function(){kick();n(i+1);},300);})(0);
 document.addEventListener('visibilitychange',kick);
 window.addEventListener('focus',kick);
 kick();
+})();
