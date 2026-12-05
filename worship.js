@@ -14,9 +14,9 @@ const NAWMSET=[["nawm-01","ٱللَّهُ لَآ إِلَـٰهَ إِلَّا
  const qmap={s1:'nawm-01',s2:'sabah-01',s3:'sabah-02',s4:'sabah-03',m1:'nawm-01',m2:'sabah-01',m3:'sabah-02',m4:'sabah-03'};
  ['sabah','masa'].forEach(function(g){(AD[g]||[]).forEach(function(it){const k=qmap[it[0]];if(k)it[1]=QFULL[k]})});
  AD.sleep=NAWMSET;
+})();
 const RZID='rizq-01';
 const RZTEXT='اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ';
-})();
 
 let PL={},AK={},CA=[],wtab=null,WT=null;
 const hm=s=>{const [h,m]=String(s).slice(0,5).split(':').map(Number);return h*60+m};
