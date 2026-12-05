@@ -939,6 +939,12 @@ function paint(){
         +'<div class="note"><span>تذكير واحد في اليوم</span><button class="gh2" id="w3so" type="button">مش النهارده</button></div></div>';
   }
 
+  var rzDone=pvAk(RZID)>=1;
+  var rzSec='<div class="w3sec"><h2>دعاء الرزق</h2><span class="ln"></span><span class="cnt">كل يوم</span></div>'
+    +'<div class="w3sun" id="w3rz"><p class="txt" style="margin:0">«'+RZTEXT+'»</p>'
+    +'<div class="note"><span>ذكر يومي</span>'
+    +(rzDone?'<button class="w3chip on" id="w3rzb" type="button">تمّت ✓</button>':'<button class="gh2" id="w3rzb" type="button">قلته</button>')
+    +'</div></div>';
   try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
   root.innerHTML=
      '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
@@ -946,6 +952,7 @@ function paint(){
     +rail
     +'<div class="w3chain">'+big+rows+'</div>'
     +(sun?'<div class="w3sec"><h2>سنة اليوم</h2><span class="ln"></span><span class="cnt">واحدة في المرة</span></div>'+sun:'')
+    +rzSec
     +'<button class="w3rep" id="w3rep" type="button"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="tx"><b>تقرير اليوم</b><span>'+A(doneN)+' من '+A(model.length)+' · '+A(ad.done)+' ذكر</span></span></button>';
 
   root.querySelectorAll('[data-go]').forEach(function(b){
@@ -954,6 +961,7 @@ function paint(){
   root.querySelectorAll('.w3cn').forEach(function(b){b.onclick=function(){const id=b.dataset.n;const c=CHN.find(function(x){return x.id===id});if(c&&c.kind==='a')w3Session(id);else w3Sheet(id)}});
   const bg=document.querySelector('#w3root .w3big');if(bg)bg.onclick=function(){const id=bg.dataset.n;const c=CHN.find(function(x){return x.id===id});if(c&&c.kind==='a')w3Session(id);else w3Sheet(id)};
   const sc=document.getElementById('w3sc');if(sc)sc.onclick=function(e){if(e.target.closest('button'))return;const m=document.getElementById('w3more');if(m)m.style.display=(m.style.display==='none'?'block':'none')};
+  const rzb=document.getElementById('w3rzb');if(rzb)rzb.onclick=function(e){e.stopPropagation();var c0=pvAk(RZID)||0;wInc(RZID,c0>=1?-1:1,1);paint()};
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
