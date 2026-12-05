@@ -101,8 +101,8 @@ async function habitsPeek(){
 async function load(){
  let r=[];try{r=await sel('tasks','status=neq.archived&select=*&order=position.asc,created_at.desc&limit=500')}catch(e){if((window.__tkTry=(window.__tkTry||0)+1)<=8)setTimeout(load,2500);return}
  /* an empty answer before the session is attached is not an empty list: ask once more before showing the empty state */
- if(!r.length&&!window.__tkSeen){window.__tkSeen=1;setTimeout(load,1500);return}
- window.__tkSeen=1;window.__tkTry=0;
+ if(!r.length&&navigator.onLine&&(window.__tkE=(window.__tkE||0)+1)<=5){try{$('#tl').innerHTML=empty('…')}catch(e){}setTimeout(load,1200);return}
+ window.__tkE=0;window.__tkTry=0;
  ALL=r;head();
  const isToday=view===TD(),op=r.filter(open);
  let h='';
