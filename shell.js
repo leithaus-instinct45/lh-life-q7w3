@@ -187,7 +187,7 @@ more.innerHTML='<div class="hero"><small>المزيد</small><h1>المزيد</h
 const IC={daily:'<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.5 10l2 1.5M19.5 10l-2 1.5M3 20h18"/>',tasks:SV.tasks,habits:SV.habits,worship:SV.worship,journal:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M8 4v13"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
 const N=[['daily','اليوم'],['tasks','المهام'],['habits','العادات'],['worship','العبادات'],['journal','اليوميات'],['more','المزيد']];
 const NB=t=>'<button data-s="'+t[0]+'" type="button"><span class="ico"><svg viewBox="0 0 24 24">'+IC[t[0]]+'</svg><i class="nb" data-k="'+t[0]+'"></i></span><span class="lb">'+t[1]+'</span></button>';
-const NPLUS='<button id="navplus" type="button" aria-label="إضافة سريعة"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>';
+const NPLUS='<button id="navplus" type="button" aria-label="قول"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3"/></svg><span class="nplb">قول</span></button>';
 $('nav').innerHTML='<div class="pl" id="plb"><i class="pld"></i><span id="plt">الصلاة الجاية</span></div><div class="navrow">'
  +N.slice(0,3).map(NB).join('')+NPLUS+N.slice(3).map(NB).join('')+'</div>';
 const NAVCSS=`<style>
@@ -209,7 +209,8 @@ nav .nb[data-k=worship]{display:none!important}
 nav .nb[data-k=daily]{background:#1d1512;color:var(--lh-warm,#F6F0F0);border:1px solid #3a2a26}
 nav button{min-height:44px}
 #navplus{width:50px;height:50px;flex:none;margin:0 8px;border-radius:50%;border:0;background:var(--lh-accent,#FD361B);box-shadow:0 6px 18px rgba(253,54,27,.34);display:grid!important;place-items:center;cursor:pointer;padding:0;opacity:1!important;visibility:visible!important;transform:none!important;position:relative;z-index:2}
-#navplus svg{width:22px;height:22px}
+#navplus svg{width:18px;height:18px;margin-top:-6px}
+#navplus .nplb{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:8px;line-height:1;color:#fff;font-weight:600;letter-spacing:.2px}
 @media (max-width:699px){#navplus{display:none}.fab{bottom:calc(env(safe-area-inset-bottom) + 130px)!important}}
 @media (min-width:700px){
  nav{position:fixed!important;left:0;right:0;bottom:0!important;top:auto!important;width:100%!important;z-index:12}
@@ -241,7 +242,7 @@ window.navPaint=function(o){o=o||{};
   pl.classList.toggle('soon',!!(p&&p.mins!=null&&p.mins<=15));}};
 const scr=id=>{go(id);if(id==='worship'&&window.wLoad)wLoad();if(id==='habits'&&window.hLoad)hLoad();if(id==='inbox')paintInbox()};
 $$('nav button[data-s]').forEach(b=>b.onclick=()=>scr(b.dataset.s));
-const npb=document.getElementById('navplus');if(npb)npb.onclick=()=>capOpen();
+const npb=document.getElementById('navplus');if(npb)npb.onclick=()=>{location.href='https://wa.me/16508702892'};
 $$('[data-open]').forEach(b=>b.onclick=()=>scr(b.dataset.open));
 // الشغل: البطاقة تفتح صفحة الشغل
 // (المزيد → الشغل → البطاقات، والشغل فيه شبكة الأبواب)
