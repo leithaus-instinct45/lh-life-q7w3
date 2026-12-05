@@ -823,6 +823,25 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#2a1c19;b
 }
 
 #w3sess .tcol{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+
+/* v75: wide-screen reader layout (tablet landscape). phone rules untouched. */
+@media (min-width:700px) and (orientation:landscape){
+  #w3sess .body,#w3sess[data-len] .body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:center;align-content:center;justify-items:center;gap:22px;padding:18px 0}
+  #w3sess .tcol,#w3sess[data-len] .tcol{align-self:center;justify-self:center;width:100%;max-width:620px;max-height:none}
+  #w3sess .endbar2{display:flex;justify-content:center;width:100%}
+  #w3sess .strip{height:64px;max-width:620px;width:100%;padding:0 16px}
+  #w3sess .cnt,#w3sess[data-len] .cnt{width:46px;height:46px}
+  #w3sess .cnt svg{width:46px;height:46px}
+  #w3sess .cnt b{font-size:15px}
+  #w3sess .cnt.don b{font-size:14px}
+  #w3sess .strip .ch{font-size:20px}
+}
+@media (min-width:1000px) and (orientation:landscape){
+  #w3sess .strip{height:68px}
+  #w3sess .cnt,#w3sess[data-len] .cnt{width:50px;height:50px}
+  #w3sess .cnt svg{width:50px;height:50px}
+  #w3sess .cnt b{font-size:16px}
+}
 `;
 (function(){if(document.getElementById('w3css2'))return;const s=document.createElement('style');s.id='w3css2';s.textContent=CCSS;document.head.appendChild(s)})();
 
