@@ -18,6 +18,18 @@ const NAWMSET=[["nawm-01","ٱللَّهُ لَآ إِلَـٰهَ إِلَّا
 
 let PL={},AK={},CA=[],wtab=null,WT=null;
 const hm=s=>{const [h,m]=String(s).slice(0,5).split(':').map(Number);return h*60+m};
+/* v78: hoisted to top level so wTog/wMiss/wPraySet, which live outside the worship3 IIFE, resolve them */
+function nowM(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function wOpenMin(k){const wt=WT||{};const g=function(t){const v=wt[t];if(!v)return null;const z=String(v).slice(0,5);if(!/^[0-9]{1,2}:[0-9]{2}$/.test(z))return null;return hm(z)};
+ const F=g('Fajr'),D=g('Dhuhr'),A=g('Asr'),M=g('Maghrib'),I=g('Isha'),S=g('Sunrise');
+ if(k==='Fajr')return F; if(k==='Dhuhr')return D; if(k==='Asr')return A; if(k==='Maghrib')return M; if(k==='Isha')return I;
+ if(k==='Fajr_sunnah')return F==null?null:F-120;
+ if(k==='Dhuhr_before')return D==null?null:D-30;
+ if(k==='Dhuhr_after')return D; if(k==='Maghrib_after')return M; if(k==='Isha_after')return I;
+ if(k==='Duha')return S==null?null:S+15;
+ if(k==='Witr'||k==='Qiyam')return I;
+ return null}
+function wLocked(k){const o=wOpenMin(k);if(o==null)return false;return nowM()<o}
 function wMount(){
  if($('#worship'))return;
  const s=document.createElement('section');s.className='screen';s.id='worship';
@@ -222,16 +234,8 @@ html[data-theme=light] .w3pn .w3chip.on{background:rgba(194,27,18,.10);color:#C2
 function pvPl(k){try{var r=PL[k];if(r)return r;if(window.__PV){var f=window.__PVPL||{};return f[k]||null}}catch(e){}return null}
 function pvAk(id){try{var c=AK[id]||0;if(c)return c;if(window.__PV){var f=window.__PVAK||{};return f[id]||0}}catch(e){}return 0}
 function nowM(){const d=new Date();return d.getHours()*60+d.getMinutes()}
-function wOpenMin(k){const wt=WT||{};const g=function(t){const v=wt[t];if(!v)return null;const z=String(v).slice(0,5);if(!/^[0-9]{1,2}:[0-9]{2}$/.test(z))return null;return hm(z)};
- const F=g('Fajr'),D=g('Dhuhr'),A=g('Asr'),M=g('Maghrib'),I=g('Isha'),S=g('Sunrise');
- if(k==='Fajr')return F; if(k==='Dhuhr')return D; if(k==='Asr')return A; if(k==='Maghrib')return M; if(k==='Isha')return I;
- if(k==='Fajr_sunnah')return F==null?null:F-120;
- if(k==='Dhuhr_before')return D==null?null:D-30;
- if(k==='Dhuhr_after')return D; if(k==='Maghrib_after')return M; if(k==='Isha_after')return I;
- if(k==='Duha')return S==null?null:S+15;
- if(k==='Witr'||k==='Qiyam')return I;
- return null}
-function wLocked(k){const o=wOpenMin(k);if(o==null)return false;return nowM()<o}
+
+
 function hijri(){try{const p=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date());const o={};p.forEach(function(x){o[x.type]=x.value});return (o.day||'')+' '+(o.month||'')+' '+(o.year||'')}catch(e){return ''}}
 
 function ensure(){
