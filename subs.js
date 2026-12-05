@@ -20,14 +20,14 @@ function row(s){
  return '<div class="card"><div class="row"><div style="flex:1"><b>'+esc(s.name)+' '+ph+'</b><span>'+esc(lbl(s.cycle,CYC))+' · '+when(s.next_date)+' · تذكير قبل '+ARD(s.remind_days==null?0:s.remind_days)+' يوم</span></div>'+amt+mbtn(s.id)+'</div></div>';
 }
 function ensure(){
- const ml=document.getElementById('ml');if(!ml)return;
- if(document.getElementById('subl'))return;
- const host=ml.parentNode;if(!host)return;
- const sec=document.createElement('div');sec.className='sec';sec.style.marginTop='18px';
- sec.innerHTML='<h2>الاشتراكات</h2><button class="add" id="subadd">+ اشتراك</button>';
- const list=document.createElement('div');list.id='subl';
- host.insertBefore(list,ml.nextSibling);host.insertBefore(sec,list);
+ const ml=document.getElementById('ml');if(!ml)return null;
+ const host=ml.parentNode;if(!host)return null;
+ let list=document.getElementById('subl'),sec=document.getElementById('subsec');
+ if(!sec){sec=document.createElement('div');sec.id='subsec';sec.className='sec';sec.style.marginTop='18px';sec.innerHTML='<h2>الاشتراكات</h2><button class="add" id="subadd">+ اشتراك</button>';}
+ if(!list){list=document.createElement('div');list.id='subl';}
+ if(sec.parentNode!==host){host.insertBefore(list,ml.nextSibling);host.insertBefore(sec,list);}
  const b=document.getElementById('subadd');if(b)b.onclick=add;
+ return list;
 }
 async function paint(){
  ensure();
@@ -54,3 +54,20 @@ try{const om=window.money;window.money=async function(){try{await om.apply(null,
 try{if(typeof refreshAll==='function'){const orf=refreshAll;window.refreshAll=function(){orf();paint()}}}catch(e){}
 paint();
 })();
+
+let pend=false;
+function kick(){
+ if(pend)return;pend=true;
+ Promise.resolve().then(()=>{pend=false;
+  const ml=document.getElementById('ml');
+  if(!ml)return;
+  const list=document.getElementById('subl');
+  if(list&&list.parentNode===ml.parentNode)return;
+  if(!ensure())return;
+  paint();
+ });
+}
+try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});}catch(e){}
+document.addEventListener('visibilitychange',kick);
+window.addEventListener('focus',kick);
+kick();
