@@ -19,7 +19,18 @@ function row(s){
  const ph=s.placeholder?'<span class="pchip">ناقص بيانات</span>':'';
  return '<div class="card"><div class="row"><div style="flex:1"><b>'+esc(s.name)+' '+ph+'</b><span>'+esc(lbl(s.cycle,CYC))+' · '+when(s.next_date)+' · تذكير قبل '+ARD(s.remind_days==null?0:s.remind_days)+' يوم</span></div>'+amt+mbtn(s.id)+'</div></div>';
 }
+function ensure(){
+ const ml=document.getElementById('ml');if(!ml)return;
+ if(document.getElementById('subl'))return;
+ const host=ml.parentNode;if(!host)return;
+ const sec=document.createElement('div');sec.className='sec';sec.style.marginTop='18px';
+ sec.innerHTML='<h2>الاشتراكات</h2><button class="add" id="subadd">+ اشتراك</button>';
+ const list=document.createElement('div');list.id='subl';
+ host.insertBefore(list,ml.nextSibling);host.insertBefore(sec,list);
+ const b=document.getElementById('subadd');if(b)b.onclick=add;
+}
 async function paint(){
+ ensure();
  const el=document.getElementById('subl');if(!el)return;
  let r=[];try{r=await sel('subscriptions','active=eq.true&select=*&order=name.asc')}catch(e){el.innerHTML=empty('مش قادر أجيب الاشتراكات دلوقتي.');return}
  el.innerHTML=r.length?r.map(row).join(''):empty('مفيش اشتراكات لسه. ضيف أول واحد.');
@@ -39,7 +50,6 @@ function add(){
   await ins('subscriptions',o);paint();
  });
 }
-const b=document.getElementById('subadd');if(b)b.onclick=add;
 try{const om=window.money;window.money=async function(){try{await om.apply(null,arguments)}catch(e){}paint()}}catch(e){}
 try{if(typeof refreshAll==='function'){const orf=refreshAll;window.refreshAll=function(){orf();paint()}}}catch(e){}
 paint();
