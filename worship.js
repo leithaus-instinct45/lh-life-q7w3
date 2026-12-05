@@ -340,14 +340,17 @@ function w3Sheet(k){
   const known=!!row, inM=row.in_mosque===true, done=!!row.prayed;
   const onTime=done&&row.in_mosque!=null, qada=done&&row.in_mosque==null, missed=known&&!done;
   const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+'</button>';
-  const srow=sun.length?(pvPl(sun[0][0])||null):null, sDone=!!(srow&&srow.prayed), sMiss=!!(srow&&!srow.prayed);
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:14px">'+(t[k]?lt(t[k]):'--')+'</div>'
     +'<div style="font-size:12px;color:var(--w3-mut);margin:0 0 8px">صليتها؟</div>'
     +'<div style="display:flex;gap:6px">'+chip('ontime',onTime,'في وقتها',38)+chip('qada',qada,'قضيتها',38)+chip('miss',missed,'ما صليتهاش',38)+'</div>'
     +(done?'<div style="margin-top:14px"><div style="font-size:12px;color:var(--w3-mut);margin:0 0 8px">فين؟</div><div style="display:flex;gap:6px">'+chip('home',done&&!inM,'البيت',38)+chip('mosque',done&&inM,'المسجد',38)+'</div></div>':'')
     +(sun.length?'<div style="margin-top:18px;padding-top:14px;border-top:1px solid #2b201d">'
-      +'<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px">السنة</span><span style="font-size:11.5px;color:var(--w3-mut)">'+String(sun[0][1]).split('·')[0].trim()+'</span></div>'
-      +'<div style="display:flex;gap:6px">'+chip('syes',sDone,'صليتها',36)+chip('sno',sMiss,'ما صليتهاش',36)+'</div></div>':'');
+      +'<div style="font-size:13px;margin:0 0 8px">السنة</div>'
+      +sun.map(function(s){var sr=pvPl(s[0])||null,sd=!!(sr&&sr.prayed),sm=!!(sr&&sr.prayed===false);
+        return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+          +'<span style="font-size:11.5px;color:var(--w3-mut);width:72px;flex:none">'+String(s[1])+'</span>'
+          +chip('syes:'+s[0],sd,'صليتها',34)+chip('sno:'+s[0],sm,'ما صليتهاش',34)+'</div>'}).join('')
+      +'</div>':'');
   const ov=panel('صلاة '+prayName(k),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
     const x=b.dataset.x;
@@ -356,8 +359,8 @@ function w3Sheet(k){
     else if(x==='miss'){if(!missed)wMiss(k);ov.remove();w3Sheet(k)}
     else if(x==='home'){wPraySet(k,{prayed:true,in_mosque:false});ov.remove();w3Sheet(k)}
     else if(x==='mosque'){wPraySet(k,{prayed:true,in_mosque:true});ov.remove();w3Sheet(k)}
-    else if(x==='syes'){if(!sDone){wPraySet(sun[0][0],{prayed:true,in_mosque:null});encToast(encPick('salah'))}ov.remove();w3Sheet(k)}
-    else if(x==='sno'){if(!sMiss)wPraySet(sun[0][0],{prayed:false,in_mosque:null});ov.remove();w3Sheet(k)}
+    else if(x.indexOf('syes:')===0){var ky=x.slice(5),ry=pvPl(ky)||null;if(!(ry&&ry.prayed)){wPraySet(ky,{prayed:true,in_mosque:null});encToast(encPick('salah'))}ov.remove();w3Sheet(k)}
+    else if(x.indexOf('sno:')===0){var kz=x.slice(4),rz=pvPl(kz)||null;if(!(rz&&rz.prayed===false))wPraySet(kz,{prayed:false,in_mosque:null});ov.remove();w3Sheet(k)}
   }});
 }
 function w3Adhkar(g){
@@ -884,14 +887,17 @@ function w3Sheet(k){
   const known=!!row, inM=row.in_mosque===true, done=!!row.prayed;
   const onTime=done&&row.in_mosque!=null, qada=done&&row.in_mosque==null, missed=known&&!done;
   const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+'</button>';
-  const srow=sun.length?(pvPl(sun[0][0])||null):null, sDone=!!(srow&&srow.prayed), sMiss=!!(srow&&!srow.prayed);
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:14px">'+(t[k]?lt(t[k]):'--')+'</div>'
     +'<div style="font-size:12px;color:var(--w3-mut);margin:0 0 8px">صليتها؟</div>'
     +'<div style="display:flex;gap:6px">'+chip('ontime',onTime,'في وقتها',38)+chip('qada',qada,'قضيتها',38)+chip('miss',missed,'ما صليتهاش',38)+'</div>'
     +(done?'<div style="margin-top:14px"><div style="font-size:12px;color:var(--w3-mut);margin:0 0 8px">فين؟</div><div style="display:flex;gap:6px">'+chip('home',done&&!inM,'البيت',38)+chip('mosque',done&&inM,'المسجد',38)+'</div></div>':'')
     +(sun.length?'<div style="margin-top:18px;padding-top:14px;border-top:1px solid #2b201d">'
-      +'<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px">السنة</span><span style="font-size:11.5px;color:var(--w3-mut)">'+String(sun[0][1]).split('·')[0].trim()+'</span></div>'
-      +'<div style="display:flex;gap:6px">'+chip('syes',sDone,'صليتها',36)+chip('sno',sMiss,'ما صليتهاش',36)+'</div></div>':'');
+      +'<div style="font-size:13px;margin:0 0 8px">السنة</div>'
+      +sun.map(function(s){var sr=pvPl(s[0])||null,sd=!!(sr&&sr.prayed),sm=!!(sr&&sr.prayed===false);
+        return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">'
+          +'<span style="font-size:11.5px;color:var(--w3-mut);width:72px;flex:none">'+String(s[1])+'</span>'
+          +chip('syes:'+s[0],sd,'صليتها',34)+chip('sno:'+s[0],sm,'ما صليتهاش',34)+'</div>'}).join('')
+      +'</div>':'');
   const ov=panel('صلاة '+prayName(k),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
     const x=b.dataset.x;
@@ -900,8 +906,8 @@ function w3Sheet(k){
     else if(x==='miss'){if(!missed)wMiss(k);ov.remove();w3Sheet(k)}
     else if(x==='home'){wPraySet(k,{prayed:true,in_mosque:false});ov.remove();w3Sheet(k)}
     else if(x==='mosque'){wPraySet(k,{prayed:true,in_mosque:true});ov.remove();w3Sheet(k)}
-    else if(x==='syes'){if(!sDone){wPraySet(sun[0][0],{prayed:true,in_mosque:null});encToast(encPick('salah'))}ov.remove();w3Sheet(k)}
-    else if(x==='sno'){if(!sMiss)wPraySet(sun[0][0],{prayed:false,in_mosque:null});ov.remove();w3Sheet(k)}
+    else if(x.indexOf('syes:')===0){var ky=x.slice(5),ry=pvPl(ky)||null;if(!(ry&&ry.prayed)){wPraySet(ky,{prayed:true,in_mosque:null});encToast(encPick('salah'))}ov.remove();w3Sheet(k)}
+    else if(x.indexOf('sno:')===0){var kz=x.slice(4),rz=pvPl(kz)||null;if(!(rz&&rz.prayed===false))wPraySet(kz,{prayed:false,in_mosque:null});ov.remove();w3Sheet(k)}
   }});
 }
 
