@@ -89,7 +89,7 @@ function quad(title,arr){return arr.length?`<h2>${title}</h2>`+arr.map(row).join
 /* ---- TickTick: read-only tasks through the server-side proxy ---- */
 let TT=null,TTat=0,TTERR='';
 async function ttGet(){
- if(TT&&Date.now()-TTat<60000)return TT;
+ if(TT&&Date.now()-TTat<20000)return TT;
  try{
   const tk=await token();
   const r=await fetch(SB+'/functions/v1/ticktick',{headers:{apikey:KEY,Authorization:'Bearer '+tk}});
@@ -249,6 +249,9 @@ window.dTasks=load;
 // add-task sheet with due date (default = viewed day)
 $('#ta').onclick=()=>sheet('مهمة جديدة',[{name:'title',label:'المهمة',req:1},{name:'area',label:'المجال',type:'select',opts:AREAS,val:'life'},{name:'due_date',label:'الموعد',type:'date',val:view,req:1}],async o=>{o.position=0;await ins('tasks',o);load();if(window.prio)prio()});
 load();
+/* keep تيك تيك current: refetch when the app returns to the foreground */
+(function(){let last=0;const poke=function(){if(document.hidden)return;const tl=document.getElementById('tl');if(!tl)return;if(Date.now()-last<8000)return;last=Date.now();TTat=0;load()};
+ document.addEventListener('visibilitychange',poke);window.addEventListener('focus',poke);window.addEventListener('pageshow',poke)})();
 {const old=refreshAll;refreshAll=function(){old();load()}}
 /* ---- mock-aligned visuals: nav labels, carry-over pair, row pill, action grid ---- */
 function mmenu2(title,items){
