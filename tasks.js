@@ -247,7 +247,7 @@ function menuFor(t){
  mmenu2(t.title.slice(0,30),items)}
 window.dTasks=load;
 // add-task sheet with due date (default = viewed day)
-$('#ta').onclick=()=>sheet('مهمة جديدة',[{name:'title',label:'المهمة',req:1},{name:'area',label:'المجال',type:'select',opts:AREAS,val:'life'},{name:'due_date',label:'الموعد',type:'date',val:view,req:1}],async o=>{o.position=0;await ins('tasks',o);load();if(window.prio)prio()});
+const _taS=$('#ta');if(_taS)_taS.onclick=()=>sheet('مهمة جديدة',[{name:'title',label:'المهمة',req:1},{name:'area',label:'المجال',type:'select',opts:AREAS,val:'life'},{name:'due_date',label:'الموعد',type:'date',val:view,req:1}],async o=>{o.position=0;await ins('tasks',o);load();if(window.prio)prio()});
 load();
 /* keep تيك تيك current: refetch when the app returns to the foreground */
 (function(){let last=0;const poke=function(){if(document.hidden)return;const tl=document.getElementById('tl');if(!tl)return;if(Date.now()-last<8000)return;last=Date.now();TTat=0;load()};
