@@ -14,6 +14,8 @@ const NAWMSET=[["nawm-01","ٱللَّهُ لَآ إِلَـٰهَ إِلَّا
  const qmap={s1:'nawm-01',s2:'sabah-01',s3:'sabah-02',s4:'sabah-03',m1:'nawm-01',m2:'sabah-01',m3:'sabah-02',m4:'sabah-03'};
  ['sabah','masa'].forEach(function(g){(AD[g]||[]).forEach(function(it){const k=qmap[it[0]];if(k)it[1]=QFULL[k]})});
  AD.sleep=NAWMSET;
+const RZID='rizq-01';
+const RZTEXT='اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ';
 })();
 
 let PL={},AK={},CA=[],wtab=null,WT=null;
@@ -280,6 +282,8 @@ function paint(){
     }
     adh+='<button class="w3ad'+(isDone?' done':'')+'" data-g="'+g[0]+'" type="button"><div class="tx"><b>'+g[1]+'</b><span>'+g[2]+'</span></div>'+chip+'</button>';
   });
+  var rzDone=pvAk(RZID)>=1;
+  adh+='<button class="w3ad'+(rzDone?' done':'')+'" id="w3rz" type="button"><div class="tx"><b>دعاء الرزق</b><span style="line-height:2">'+RZTEXT+'</span></div>'+(rzDone?'<span class="w3chip">تمت</span>':'<span class="w3chip on">كل يوم</span>')+'</button>';
   const q=(typeof quranState==='function')?quranState():{n:0,t:0};
   const s=(typeof salawat==='function')?salawat():{n:0,t:0};
   const ad=(typeof adhkarTotals==='function')?adhkarTotals():{done:0,tot:0};
@@ -322,6 +326,7 @@ function paint(){
   }catch(e){}
   root.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){w3Sheet(b.dataset.p)}});
   root.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){w3Adhkar(b.dataset.g)}});
+  const rzb=document.getElementById('w3rz');if(rzb)rzb.onclick=function(){var c0=pvAk(RZID)||0;wInc(RZID,c0>=1?-1:1,1)};
   root.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){
     const k=b.dataset.c;
     if(k==='salawat'){const s2=salawat();s2.n++;ls.set('lhSW',s2);if(navigator.vibrate)navigator.vibrate(12);paint();return}
