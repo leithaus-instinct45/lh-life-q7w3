@@ -1056,12 +1056,12 @@ function w3Session(g){
       if(_adv)return;
       if(_moved){_moved=false;return}
       try{wInc(it[0],1,it[2])}catch(err){}
-      const nc=Math.min(pvAk(it[0])+1,it[2]);
+      const nc=Math.min(pvAk(it[0]),it[2]);
       if(nc>=it[2]){
         if(navigator.vibrate){try{navigator.vibrate(12)}catch(err){};setTimeout(function(){try{navigator.vibrate(12)}catch(err){}},120)}
         var ph=encPick('item'),hd=document.querySelector('#w3sess .swipe');
         if(ph&&hd){hd.textContent=ph;hd.className='hint enc'}
-        idx++;clearTimeout(_adv);_adv=setTimeout(function(){_adv=0;render()},ph?900:400);
+        idx++;clearTimeout(_adv);_adv=setTimeout(function(){_adv=0},400);render();
       }else render();
     };
   }
