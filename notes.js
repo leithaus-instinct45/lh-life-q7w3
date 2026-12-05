@@ -21,7 +21,7 @@ const CSS=`
 .nsheet{width:100%;max-width:560px;background:var(--card);border:1px solid #3a2a26;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:88vh}
 .nsheet .ntt{background:none;border:0;border-bottom:1px solid #2a1c19;color:var(--snow);font:inherit;font-size:15px;font-weight:600;padding:4px 0 10px;outline:none}
 .nsheet textarea{background:none;border:0;color:var(--snow);font:inherit;font-size:13.5px;line-height:1.9;min-height:170px;resize:vertical;outline:none}
-.nsheet .ntg{background:#1d1512;border:1px solid #3a2a26;border-radius:10px;padding:9px 11px;color:var(--snow);font:inherit;font-size:12px;outline:none}
+.nsheet .ntg{background:#1d1512;border:1px solid #3a2a26;border-radius:10px;padding:9px 11px;color:#F6F0F0;font:inherit;font-size:12px;outline:none}
 .nact{display:flex;gap:8px;align-items:center}
 .nact button{border-radius:11px;padding:10px 12px;font:inherit;font-size:12px;cursor:pointer}
 .nact .nprim{flex:1;border:0;color:#fff;font-weight:600;background:linear-gradient(135deg,#FD361B,#FE9003)}
