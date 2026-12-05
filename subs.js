@@ -57,7 +57,8 @@ paint();
 })();
 
 let pend=false;
-function kick(){
+window.__kick=function(){return kick()};window.__ensure=function(){return ensure()};
+function kick(){window.__k=(window.__k||0)+1;
  if(pend)return;pend=true;
  Promise.resolve().then(()=>{pend=false;
   const ml=document.getElementById('ml');
