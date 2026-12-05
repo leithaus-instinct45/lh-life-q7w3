@@ -72,7 +72,7 @@ html[data-theme=light] .capt{background:#fff;border-color:#e2d3c8;color:#4a3a34}
 .cap h3{margin:0 0 14px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cap h3 span{font-size:11px;color:var(--mist);font-weight:400;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .cap h3 span svg{width:14px;height:14px}
-.cap input{width:100%;background:#161110;border:1px solid #3a2a26;color:var(--snow);border-radius:14px;padding:14px;font-family:inherit;font-size:14px;outline:none;box-sizing:border-box;margin:0}
+.cap input{width:100%;background:#161110;border:1px solid #3a2a26;color:#F6F0F0;border-radius:14px;padding:14px;font-family:inherit;font-size:14px;outline:none;box-sizing:border-box;margin:0}
 .caprow{display:flex;gap:8px;margin-top:10px}
 .caprow button{flex:1;border-radius:14px;padding:13px;font-family:inherit;font-size:13px;cursor:pointer}
 .capmic{border:1px solid #3a2a26;background:none;color:var(--snow);display:flex;align-items:center;justify-content:center;gap:7px}
