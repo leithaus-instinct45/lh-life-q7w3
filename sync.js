@@ -44,9 +44,15 @@ function write(method,path,body,extra){const {t,p}=parse(path);if(!T[t])T[t]=[];
     else{const id=uid();const row=Object.assign({id,created_at:nowIso()},b);T[t].push(row);OB.push({t,op:'upsert',oc:p.on_conflict,body:Object.assign({},b),lid:id,at:Date.now()});out.push(row)}}
    else{const id=b.id||uid();const row=Object.assign({created_at:nowIso()},b,{id});T[t].push(row);OB.push({t,op:'insert',body:Object.assign({},b,{id}),lid:id,at:Date.now()});out.push(row)}}
   saveT(t);saveOB();kick();return out.map(x=>Object.assign({},x))}
- const m=/id=eq\.(.+)$/.exec(p.id?'id='+p.id:'');if(!m)throw new Error('unsupported local write');const id=decodeURIComponent(m[1]);
- if(method==='PATCH'){const row=find(t,id);if(row)Object.assign(row,body);if(!queueMerge(t,id,body))OB.push({t,op:'patch',id,body:Object.assign({},body),at:Date.now()});saveT(t);saveOB();kick();return row?[Object.assign({},row)]:[]}
- if(method==='DELETE'){T[t]=T[t].filter(x=>x.id!==id);const had=OB.some(o=>o.t===t&&o.lid===id&&(o.op==='insert'));OB=OB.filter(o=>!(o.t===t&&(o.lid===id||o.id===id)&&o.op!=='delete'));if(!had)OB.push({t,op:'delete',id,at:Date.now()});saveT(t);saveOB();kick();return[]}
+ const m=/id=eq\.(.+)$/.exec(p.id?'id='+p.id:'');let ids=[];
+ if(m){ids=[decodeURIComponent(m[1])]}
+ else{const skip={select:1,on_conflict:1,order:1,limit:1,offset:1,columns:1};const eqs={};let ok=true,any=false;
+  Object.keys(p).forEach(function(k){if(skip[k])return;any=true;const mm=/^eq\.(.*)$/.exec(String(p[k]));if(mm)eqs[k]=decodeURIComponent(mm[1]);else ok=false});
+  if(!ok||!any)throw new Error('unsupported local write');
+  ids=(T[t]||[]).filter(function(r){return Object.keys(eqs).every(function(k){return String(r[k])===String(eqs[k])})}).map(function(r){return r.id});
+  if(!ids.length)return[]}
+ if(method==='PATCH'){const out=[];ids.forEach(function(id){const row=find(t,id);if(row)Object.assign(row,body);if(!queueMerge(t,id,body))OB.push({t,op:'patch',id,body:Object.assign({},body),at:Date.now()});if(row)out.push(Object.assign({},row))});saveT(t);saveOB();kick();return out}
+ if(method==='DELETE'){ids.forEach(function(id){T[t]=T[t].filter(x=>x.id!==id);const had=OB.some(o=>o.t===t&&o.lid===id&&(o.op==='insert'));OB=OB.filter(o=>!(o.t===t&&(o.lid===id||o.id===id)&&o.op!=='delete'));if(!had)OB.push({t,op:'delete',id,at:Date.now()})});saveT(t);saveOB();kick();return[]}
  throw new Error('unsupported method')}
 /* ---- network ---- */
 async function net(method,path,body,prefer){const tk=await token();const r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:prefer||'return=minimal'},body:body?JSON.stringify(body):undefined});return r}
