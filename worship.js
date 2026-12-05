@@ -337,7 +337,7 @@ function panel(title,html){
 window.w3Panel=panel;
 function w3Sheet(k){
   const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
-  const known=!!row, inM=row.in_mosque===true, done=!!row.prayed;
+  const known=!!pvPl(k), inM=row.in_mosque===true, done=!!row.prayed;
   const onTime=done&&row.in_mosque!=null, qada=done&&row.in_mosque==null, missed=known&&!done;
   const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+'</button>';
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:14px">'+(t[k]?lt(t[k]):'--')+'</div>'
@@ -884,7 +884,7 @@ function setPrayed(k,mosque){
 }
 function w3Sheet(k){
   const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
-  const known=!!row, inM=row.in_mosque===true, done=!!row.prayed;
+  const known=!!pvPl(k), inM=row.in_mosque===true, done=!!row.prayed;
   const onTime=done&&row.in_mosque!=null, qada=done&&row.in_mosque==null, missed=known&&!done;
   const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+'</button>';
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:14px">'+(t[k]?lt(t[k]):'--')+'</div>'
