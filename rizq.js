@@ -53,6 +53,7 @@ function css(){
  +'html[data-theme="light"] #rzq{background:#fff;border-color:#ead9cf}'
  +'html[data-theme="light"] #rzq .rz-h b,html[data-theme="light"] #rzq .rz-a{color:#241C19}'
  +'html[data-theme="light"] #rzq .rz-d,html[data-theme="light"] #rzq .rz-x{color:#3a2b24}'
+ +'html[data-theme="light"] #rzq .rz-d p:first-child{color:#241C19}'
  +'html[data-theme="light"] #rzq .rz-s{background:#f0e2d8}'
  +'html[data-theme="light"] #rzq .rz-h span{color:#9C1112;background:rgba(156,17,18,.06);border-color:rgba(156,17,18,.22)}';
  document.head.appendChild(s);
