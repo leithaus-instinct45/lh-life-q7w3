@@ -6,6 +6,7 @@ const CSS=document.createElement('style');CSS.textContent=`#tasks{column-count:1
 #tasks #tl{display:flex;flex-direction:column;gap:8px;width:100%}
 #tasks #tl h2{margin:14px 2px 0;font-size:15px}
 #tasks #tl .card{width:100%;box-sizing:border-box}
+#tasks #tl .ttrow .chk{opacity:.45}
 #tasks .tpill{display:inline-block;font-size:11px;background:#F4EFE7;color:#7a6a58;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
 #sf .mfirst{background:#fff!important;color:#241f1a!important;box-shadow:inset 0 0 0 1.5px #e9dfd2!important;font-weight:600}
 #sf .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
@@ -119,7 +120,7 @@ function ttWhen(t){
 }
 function ttRow(t){
  const done=t.status===2;
- return '<div class="card row task ttrow '+(done?'done':'')+'" data-tt="1"><div class="chk">'+(done?'✓':'')+'</div><div class="tx"><b>'+esc(t.title)+'</b><span class="meta"><span class="pchip">تيك تيك</span><span class="ttime">'+ttWhen(t)+'</span>'+(t.priority>=3?'<span class="pchip">'+(t.priority>=5?'عالية':'متوسطة')+'</span>':'')+'</span></div></div>';
+ return '<div class="card row task ttrow '+(done?'done':'')+'" data-tt="1"><div class="chk">'+(done?'✓':'')+'</div><div class="tx"><b>'+esc(t.title)+'</b><span class="meta"><span class="pchip">تيك تيك</span><span class="ttime">'+ttWhen(t)+'</span>'+(t.priority>=3?'<span class="pchip">'+(t.priority>=5?'عالية':'متوسطة')+'</span>':'')+'</span></div><div class="tend"></div></div>';
 }
 function ttSection(list){
  if(!list||!list.length)return '';
