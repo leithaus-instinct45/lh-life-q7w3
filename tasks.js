@@ -119,7 +119,7 @@ function ttWhen(t){
 }
 function ttRow(t){
  const done=t.status===2;
- return '<div class="card row task ttrow '+(done?'done':'')+'" data-tt="1"><div class="chk">'+(done?'✓':'')+'</div><div class="tx"><b>'+esc(t.title)+'</b><span class="meta"><span class="pchip">تيك تيك</span><span class="ttime">'+ttWhen(t)+'</span>'+(t.priority>=3?'<span class="pchip">'+(t.priority>=5?'عاجلة':'عالية')+'</span>':'')+'</span></div></div>';
+ return '<div class="card row task ttrow '+(done?'done':'')+'" data-tt="1"><div class="chk">'+(done?'✓':'')+'</div><div class="tx"><b>'+esc(t.title)+'</b><span class="meta"><span class="pchip">تيك تيك</span><span class="ttime">'+ttWhen(t)+'</span>'+(t.priority>=3?'<span class="pchip">'+(t.priority>=5?'عالية':'متوسطة')+'</span>':'')+'</span></div></div>';
 }
 function ttSection(list){
  if(!list||!list.length)return '';
