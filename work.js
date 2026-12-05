@@ -21,6 +21,7 @@
     if(!r.length){await sleep(1500);r=await sel('clients','select=*&order=created_at.desc')}
     CL=r;return r;
   }
+  const ST={active:'شغّال',paused:'متوقف',done:'خلص',closed:'خلص',lead:'مهتم',archived:'مؤرشف'};
   async function clients(){
     showDoor('<button class="wback" type="button">‹ الشغل</button>'
       +'<div class="whero"><small>الشغل</small><h1>العملاء</h1><p id="wcstat">…</p></div>'
@@ -30,7 +31,7 @@
     host.querySelector("#wcstat").textContent=AR(act)+' شغال · '+AR(r.length)+' الكل';
     host.querySelector('#wcl').innerHTML=r.length?r.map(c=>
       '<button class="wrow" type="button" data-c="'+c.id+'"><span class="wr-main"><b>'+esc(c.name)+'</b>'
-      +'<span class="chip">'+esc(c.stage||'—')+'</span><span class="wr-sub">'+esc(c.notes||c.status||'')+'</span></span>'
+      +'<span class="chip">'+esc(c.stage||'—')+'</span><span class="wr-sub">'+esc(c.notes||(ST[c.status]||''))+'</span></span>'
       +'<span class="wr-meta">›</span></button>').join(''):'<div class="wempty">مفيش عملاء لسه.</div>';
     host.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
       const c=r.find(x=>x.id===b.dataset.c);
