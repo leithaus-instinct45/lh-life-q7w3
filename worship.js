@@ -67,6 +67,7 @@ function wRender(){
  $$('#wadhkar [data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();const it=items.find(x=>x[0]===b.dataset.a);const m=[{t:it[2]>1?'أنهيت الذكر كله ✓':'تم ✓',f:()=>{wSet(it[0],it[2]);if(navigator.vibrate)navigator.vibrate(30)}},{t:'− واحد',f:()=>wInc(it[0],-1,it[2])},{t:'تراجع / صفّر',f:()=>wSet(it[0],0)}];if(it[3]){const c=it[3];m.push({t:'تعديل',f:()=>sheet('تعديل',[{name:'title',label:'النص',req:1,val:c.title},{name:'target',label:'العدد',type:'number',val:c.target}],async o=>{o.target=Math.max(1,Number(o.target)||1);await upd('custom_adhkar',c.id,o);wLoad()})});m.push({t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('custom_adhkar',c.id);wLoad()}}})}menu(it[1].slice(0,30),m)})
 }
 async function wTog(k,mosque){const cur=PL[k]||{};const row=mosque?{prayed:true,in_mosque:!cur.in_mosque}:{prayed:!cur.prayed,in_mosque:cur.in_mosque||false};PL[k]=Object.assign({},cur,row);wRender();if(row.prayed&&!cur.prayed)encToast(encPick('salah'));try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',Object.assign({log_date:today(),prayer:k},row),{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1);wLoad()}}
+async function wMiss(k){const cur=PL[k]||{};PL[k]=Object.assign({},cur,{prayed:false,in_mosque:null});wRender();try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',{log_date:today(),prayer:k,prayed:false,in_mosque:null},{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1);wLoad()}}
 const wSv={};
 let wFail={},wRetryT=null;
 function wSaveBadge(){try{var el=document.getElementById('w3save');if(!el){el=document.createElement('div');el.id='w3save';document.body.appendChild(el)}var n=Object.keys(wFail).length;el.textContent=n?('لم يُحفظ · هيتم المحاولة تاني'):'';el.style.display=n?'block':'none'}catch(e){}}
@@ -334,18 +335,31 @@ function panel(title,html){
 }
 window.w3Panel=panel;
 function w3Sheet(k){
-  const t=T(),row=pvPl(k)||{},sun=(SUN[k]||[]);
-  const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:10px">'+(t[k]?lt(t[k]):'--')+'</div>'
-    +'<div style="display:flex;gap:8px">'
-    +'<button type="button" class="w3chip '+(row.prayed?'on':'')+'" data-x="p" style="flex:1;height:44px;padding:0 12px;font-size:13.5px">'+(row.prayed?'✓ صلّيت':'سجّل إنك صلّيت')+'</button>'
-    +'<button type="button" class="w3chip '+(row.in_mosque?'on':'')+'" data-x="m" style="flex:1;height:44px;padding:0 12px;font-size:13.5px">🕌 مسجد</button>'
-    +'</div>'
-    +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنن</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+sun.map(function(s){return '<button type="button" class="w3chip '+((pvPl(s[0])&&pvPl(s[0]).prayed)?'on':'')+'" data-x="'+s[0]+'" style="height:36px;padding:0 14px;font-size:12px">'+s[1]+'</button>'}).join('')+'</div>':'');
+  const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
+  const known=!!row, inM=!!row.in_mosque, done=!!row.prayed;
+  const missed=known&&!done&&(row.in_mosque==null);
+  const btn=(x,on,lbl,extra)=>'<button type="button" class="w3chip '+(on?'on':'')+'" data-x="'+x+'" style="flex:1;height:44px;font-size:13.5px'+(extra||'')+'">'+lbl+'</button>';
+  const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:12px">'+(t[k]?lt(t[k]):'--')+'</div>'
+    +'<div style="font-size:12.5px;color:var(--w3-mut);margin:0 0 8px">صليتها؟</div>'
+    +'<div style="display:flex;gap:8px">'+btn('yes',done,'آه')+btn('no',missed,'لا')+'</div>'
+    +(done?'<div style="margin-top:14px;font-size:12.5px;color:var(--w3-mut);margin-bottom:8px">فين؟</div>'
+      +'<div style="display:flex;gap:8px">'+btn('home',done&&!inM,'في البيت')+btn('mosque',done&&inM,'في المسجد')+'</div>':'')
+    +(missed?'<div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
+      +'<span style="font-size:12.5px;color:var(--w3-mut)">مسجّلة إنها فاتت</span>'
+      +'<button type="button" class="w3chip" data-x="qada" style="flex:none;height:38px;font-size:12.5px;padding:0 16px">قضيتها</button></div>':'')
+    +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنة صليتها؟</div><div style="display:flex;gap:8px;margin-top:8px">'
+      +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+String(sun[0][1]).split('·')[0].trim()+' صليتها</button>'
+      +'<button type="button" class="w3chip" data-x="sno" style="flex:1;height:38px;font-size:12.5px">لا</button></div>':'');
   const ov=panel('صلاة '+prayName(k),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
     const x=b.dataset.x;
-    if(x==='p')wTog(k);else if(x==='m')wTog(k,true);else wTog(x);
-    ov.remove();paint();
+    if(x==='yes'){if(!done)wTog(k);ov.remove();w3Sheet(k)}
+    else if(x==='no'){wMiss(k);ov.remove();w3Sheet(k)}
+    else if(x==='qada'){wTog(k);ov.remove();w3Sheet(k)}
+    else if(x==='home'){setPrayed(k,false);ov.remove();paint()}
+    else if(x==='mosque'){setPrayed(k,true);ov.remove();paint()}
+    else if(x==='s'){wTog(sun[0][0]);ov.remove();paint()}
+    else{ov.remove()}
   }});
 }
 function w3Adhkar(g){
@@ -867,19 +881,27 @@ function setPrayed(k,mosque){
 }
 function w3Sheet(k){
   const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
-  const inM=!!row.in_mosque, done=!!row.prayed;
+  const known=!!row, inM=!!row.in_mosque, done=!!row.prayed;
+  const missed=known&&!done&&(row.in_mosque==null);
+  const btn=(x,on,lbl)=>'<button type="button" class="w3chip '+(on?'on':'')+'" data-x="'+x+'" style="flex:1;height:44px;font-size:13.5px">'+lbl+'</button>';
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:12px">'+(t[k]?lt(t[k]):'--')+'</div>'
-    +'<div style="display:flex;gap:8px">'
-    +'<button type="button" class="w3chip '+(done&&!inM?'on':'')+'" data-x="home" style="flex:1;height:44px;font-size:13.5px;color:#FAF4EE;border:1px solid #5a4640;background:#1c1310;font-weight:600">في البيت</button>'
-    +'<button type="button" class="w3chip '+(done&&inM?'on':'')+'" data-x="mosque" style="flex:1;height:44px;font-size:13.5px;color:#FAF4EE;border:1px solid #5a4640;background:#1c1310;font-weight:600">في المسجد</button>'
-    +'</div>'
+    +'<div style="font-size:12.5px;color:var(--w3-mut);margin:0 0 8px">صليتها؟</div>'
+    +'<div style="display:flex;gap:8px">'+btn('yes',done,'آه')+btn('no',missed,'لا')+'</div>'
+    +(done?'<div style="margin-top:14px;font-size:12.5px;color:var(--w3-mut);margin-bottom:8px">فين؟</div>'
+      +'<div style="display:flex;gap:8px">'+btn('home',done&&!inM,'في البيت')+btn('mosque',done&&inM,'في المسجد')+'</div>':'')
+    +(missed?'<div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
+      +'<span style="font-size:12.5px;color:var(--w3-mut)">مسجّلة إنها فاتت</span>'
+      +'<button type="button" class="w3chip" data-x="qada" style="flex:none;height:38px;font-size:12.5px;padding:0 16px">قضيتها</button></div>':'')
     +(sun.length?'<div style="margin-top:16px;font-size:12px;color:var(--w3-mut)">السنة صليتها؟</div><div style="display:flex;gap:8px;margin-top:8px">'
       +'<button type="button" class="w3chip '+((pvPl(sun[0][0])&&pvPl(sun[0][0]).prayed)?'on':'')+'" data-x="s" style="flex:1;height:38px;font-size:12.5px">'+String(sun[0][1]).split('·')[0].trim()+' صليتها</button>'
-      +'<button type="button" class="w3chip" data-x="no" style="flex:1;height:38px;font-size:12.5px">لا</button></div>':'');
+      +'<button type="button" class="w3chip" data-x="sno" style="flex:1;height:38px;font-size:12.5px">لا</button></div>':'');
   const ov=panel('صلاة '+prayName(k),html);
   ov.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
     const x=b.dataset.x;
-    if(x==='home'){setPrayed(k,false);ov.remove();paint()}
+    if(x==='yes'){if(!done)wTog(k);ov.remove();w3Sheet(k)}
+    else if(x==='no'){wMiss(k);ov.remove();w3Sheet(k)}
+    else if(x==='qada'){wTog(k);ov.remove();w3Sheet(k)}
+    else if(x==='home'){setPrayed(k,false);ov.remove();paint()}
     else if(x==='mosque'){setPrayed(k,true);ov.remove();paint()}
     else if(x==='s'){wTog(sun[0][0]);ov.remove();paint()}
     else{ov.remove()}
