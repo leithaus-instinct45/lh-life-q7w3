@@ -66,10 +66,10 @@ function wRender(){
  $$('#wadhkar .ad').forEach(el=>el.onclick=e=>{if(e.target.dataset.a)return;wInc(el.dataset.i,1,items.find(x=>x[0]===el.dataset.i)[2])});
  $$('#wadhkar [data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();const it=items.find(x=>x[0]===b.dataset.a);const m=[{t:it[2]>1?'أنهيت الذكر كله ✓':'تم ✓',f:()=>{wSet(it[0],it[2]);if(navigator.vibrate)navigator.vibrate(30)}},{t:'− واحد',f:()=>wInc(it[0],-1,it[2])},{t:'تراجع / صفّر',f:()=>wSet(it[0],0)}];if(it[3]){const c=it[3];m.push({t:'تعديل',f:()=>sheet('تعديل',[{name:'title',label:'النص',req:1,val:c.title},{name:'target',label:'العدد',type:'number',val:c.target}],async o=>{o.target=Math.max(1,Number(o.target)||1);await upd('custom_adhkar',c.id,o);wLoad()})});m.push({t:'حذف',danger:1,f:async()=>{if(confirm('تحذف؟')){await del('custom_adhkar',c.id);wLoad()}}})}menu(it[1].slice(0,30),m)})
 }
-async function wTog(k,mosque){if(wLocked(k)){toast('لسه ما أذّنش',1);return}const cur=PL[k]||{};const row=mosque?{prayed:true,in_mosque:!cur.in_mosque}:{prayed:!cur.prayed,in_mosque:cur.in_mosque||false};PL[k]=Object.assign({},cur,row);wRender();if(row.prayed&&!cur.prayed)encToast(encPick('salah'));try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',Object.assign({log_date:today(),prayer:k},row),{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1);wLoad()}}
-async function wMiss(k){if(wLocked(k)){toast('لسه ما أذّنش',1);return}const cur=PL[k]||{};PL[k]=Object.assign({},cur,{prayed:false,in_mosque:null});wRender();try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',{log_date:today(),prayer:k,prayed:false,in_mosque:null},{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1);wLoad()}}
-async function wPraySet(k,row){if(wLocked(k)){toast('لسه ما أذّنش',1);return}const cur=PL[k]||{};PL[k]=Object.assign({},cur,row);wRender();try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',Object.assign({log_date:today(),prayer:k},row),{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){toast(e.message,1);wLoad()}}
-async function wPrayClear(k){try{delete PL[k]}catch(e){}wRender();try{await db('DELETE','prayer_log?log_date=eq.'+today()+'&prayer=eq.'+k)}catch(e){toast(e.message,1);wLoad()}}
+async function wTog(k,mosque){if(wLocked(k)){toast('لسه ما أذّنش',1);return}const cur=PL[k]||{};const row=mosque?{prayed:true,in_mosque:!cur.in_mosque}:{prayed:!cur.prayed,in_mosque:cur.in_mosque||false};PL[k]=Object.assign({},cur,row);wRender();if(row.prayed&&!cur.prayed)encToast(encPick('salah'));try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',Object.assign({log_date:today(),prayer:k},row),{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){console.error(e);toast('تعذر الحفظ، جرّب تاني',1);wLoad()}}
+async function wMiss(k){if(wLocked(k)){toast('لسه ما أذّنش',1);return}const cur=PL[k]||{};PL[k]=Object.assign({},cur,{prayed:false,in_mosque:null});wRender();try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',{log_date:today(),prayer:k,prayed:false,in_mosque:null},{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){console.error(e);toast('تعذر الحفظ، جرّب تاني',1);wLoad()}}
+async function wPraySet(k,row){if(wLocked(k)){toast('لسه ما أذّنش',1);return}const cur=PL[k]||{};PL[k]=Object.assign({},cur,row);wRender();try{await db('POST','prayer_log?on_conflict=user_id,log_date,prayer',Object.assign({log_date:today(),prayer:k},row),{Prefer:'resolution=merge-duplicates,return=minimal'})}catch(e){console.error(e);toast('تعذر الحفظ، جرّب تاني',1);wLoad()}}
+async function wPrayClear(k){const rid=(PL[k]||{}).id;try{delete PL[k]}catch(e){}wRender();try{if(rid){await db('DELETE','prayer_log?id=eq.'+rid)}else{await db('DELETE','prayer_log?log_date=eq.'+today()+'&prayer=eq.'+k)}}catch(e){console.error('wPrayClear',e);toast('تعذر التراجع دلوقتي',1);wLoad()}}
 const wSv={};
 let wFail={},wRetryT=null;
 function wSaveBadge(){try{var el=document.getElementById('w3save');if(!el){el=document.createElement('div');el.id='w3save';document.body.appendChild(el)}var n=Object.keys(wFail).length;el.textContent=n?('لم يُحفظ · هيتم المحاولة تاني'):'';el.style.display=n?'block':'none'}catch(e){}}
@@ -330,7 +330,7 @@ function paint(){
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
-    const lines=[['صلوات اليوم',A(pc)+' من الخمسة'],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',A(s.n)],['ورد القرآن',A(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
+    const lines=[['صلوات اليوم',A(pc)+' من الخمسة'],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',s.t>0?(A(s.n)+' من '+A(s.t)):A(s.n)],['ورد القرآن',q.t>0?(A(q.n)+' من '+A(q.t)+' صفحة'):(A(q.n)+' صفحة')],['سنة اليوم',sdone?'تمّت':'لسه']];
     w3Panel('تقرير اليوم',lines.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--w3-line);font-size:14px"><span style="color:var(--w3-mut)">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(''));
   };
 }
@@ -352,7 +352,7 @@ function w3Sheet(k){
   const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
   const known=!!pvPl(k), inM=row.in_mosque===true, done=!!row.prayed;
   const onTime=done&&row.in_mosque!=null, qada=done&&row.in_mosque==null, missed=known&&!done;
-  const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+(on?'<span style="font-size:12px;opacity:.65;margin-inline-start:5px;line-height:1">×</span>':'')+'</button>';
+  const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+'</button>';
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:14px">'+(t[k]?lt(t[k]):'--')+'</div>'
     +'<div style="font-size:12px;color:var(--w3-mut);margin:0 0 8px">صليتها؟</div>'
     +(wLocked(k)?'<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:14px;background:var(--w3-chip);border:1px solid var(--w3-panel-line,#3a2a26)"><span style="font-size:12.5px;color:var(--w3-mut)">لسه ما أذّنش</span><span style="font-size:12.5px;color:var(--sun)">'+(t[k]?lt(t[k]):'--')+'</span></div>':'<div style="display:flex;gap:6px">'+chip('ontime',onTime,'في وقتها',38)+chip('qada',qada,'قضيتها',38)+chip('miss',missed,'ما صليتهاش',38)+'</div>')
@@ -438,13 +438,27 @@ function chainModel(){
     else done=aDone(c.id);
     let st='ahead';
     if(done)st='done';
-    else if(!nowSet&&mins!=null&&mins<=n){st='now';nowSet=true}
+    else if(mins!=null&&mins<=n){st=nowSet?'missed':'now';nowSet=true}
     return {id:c.id,kind:c.kind,label:c.label,time:tm,sub:nodeSub(c),state:st};
   });
 }
 window.lhChain=function(){const m=chainModel();return {nodes:m,done:m.filter(x=>x.state==='done').length,total:m.length}};
 
 const CCSS=`
+@media (min-width:700px){#w3ov>div.w3pn{max-width:420px}}
+
+#worship .strip{direction:rtl}
+#worship .strip .ch{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+#w3x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+html[data-theme="light"] #worship .w3cn.done{opacity:1}
+html[data-theme="light"] #worship .w3cn.done .nm,html[data-theme="light"] #worship .w3cn.done .tm{color:#6E5F57}
+
+html[data-theme="light"] #worship .w3cn .tm{color:#6E5F57}
+html[data-theme="light"] #worship .w3cn .nm{color:#241C19}
+html[data-theme="light"] #worship .w3cn.done .nm{color:#8A7C74}
+html[data-theme="light"] #worship .w3cn.done .tm{color:#8A7C74}
+@media (min-width:700px){#worship .w3cn{max-width:640px;margin-inline:auto}}
+
 #worship.w3 .w3pts{display:flex;align-items:center;gap:6px;margin:12px 0 10px;font-size:11.5px;color:var(--w3-mut)}
 #worship.w3 .w3pts b{font-size:14px;color:var(--w3-num);font-weight:700}
 #worship.w3 .w3chain{display:flex;flex-direction:column;gap:6px}
@@ -455,7 +469,9 @@ const CCSS=`
 #worship.w3 .w3cn .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--w3-line2);flex:none}
 #worship.w3 .w3cn.done{opacity:.55}
 #worship.w3 .w3cn.done .nm{color:var(--w3-mut)}
-#worship.w3 .w3cn.ahead .dot{border-color:rgba(246,240,240,.22)}
+#worship.w3 .w3cn.ahead .dot{background:transparent!important;border-color:var(--w3-line2);opacity:.45}
+#worship.w3 .w3cn.missed .dot{background:var(--w3-red);border-color:var(--w3-red);opacity:1}
+#worship.w3 .w3cn.missed .nm{color:var(--w3-fg)}
 #worship.w3 .w3big{position:relative;overflow:hidden;border-radius:20px;border:1px solid #2a1c19;background:var(--card);padding:16px;margin:6px 0}
 #worship.w3 .w3big .tag{position:absolute;top:10px;left:12px;font-size:10px;color:var(--w3-red);background:var(--w3-tagbg);border-radius:999px;padding:2px 9px}
 #worship.w3 .w3big h3{margin:0;font-size:22px;font-weight:700}
@@ -903,7 +919,7 @@ function paint(){
   try{var plb=document.getElementById('plb');if(plb)plb.style.display='none'}catch(e){}
   root.innerHTML=
      '<div class="w3date">'+(hj?hj+' &nbsp;|&nbsp; ':'')+greg+'</div>'
-    +'<div class="w3pts"><span>حسنات النهارده</span><b>'+A(doneN)+'</b><span>من '+A(model.length)+'</span></div>'
+    +'<div class="w3pts"><span>حسنات النهارده</span><b>'+A(doneN)+'</b>'+(model.length>0?'<span>من '+A(model.length)+'</span>':'')+'</div>'
     +rail
     +'<div class="w3chain">'+big+rows+'</div>'
     +(sun?'<div class="w3sec"><h2>سنة اليوم</h2><span class="ln"></span><span class="cnt">واحدة في المرة</span></div>'+sun:'')
@@ -918,7 +934,7 @@ function paint(){
   const sd=document.getElementById('w3sd');if(sd)sd.onclick=function(){ls.set('lhSunDone',today());if(navigator.vibrate)navigator.vibrate(30);paint()};
   const so=document.getElementById('w3so');if(so)so.onclick=function(){ls.set('lhSunOff',today());paint()};
   const rp=document.getElementById('w3rep');if(rp)rp.onclick=function(){
-    const lines=[['حسنات النهارده',A(doneN)+' من '+A(model.length)],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',A(s.n)],['ورد القرآن',A(q.n)+' صفحة'],['سنة اليوم',sdone?'تمّت':'لسه']];
+    const lines=[['حسنات النهارده',model.length>0?(A(doneN)+' من '+A(model.length)):A(doneN)],['الأذكار',A(ad.done)+' من '+A(ad.tot)],['الصلاة على النبي',s.t>0?(A(s.n)+' من '+A(s.t)):A(s.n)],['ورد القرآن',q.t>0?(A(q.n)+' من '+A(q.t)+' صفحة'):(A(q.n)+' صفحة')],['سنة اليوم',sdone?'تمّت':'لسه']];
     w3Panel('تقرير اليوم',lines.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--w3-line);font-size:14px"><span style="color:var(--w3-mut)">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join(''));
   };
 }
@@ -935,7 +951,7 @@ function w3Sheet(k){
   const t=T(),row=pvPl(k)||{},sun=(typeof SUN!=='undefined'&&SUN[k])||[];
   const known=!!pvPl(k), inM=row.in_mosque===true, done=!!row.prayed;
   const onTime=done&&row.in_mosque!=null, qada=done&&row.in_mosque==null, missed=known&&!done;
-  const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+(on?'<span style="font-size:12px;opacity:.65;margin-inline-start:5px;line-height:1">×</span>':'')+'</button>';
+  const chip=(x,on,lbl,h)=>'<button type="button" class="w3chip'+(on?' on':'')+'" data-x="'+x+'" style="flex:1;height:'+h+'px;font-size:12px;padding:0 6px;white-space:nowrap;justify-content:center">'+lbl+'</button>';
   const html='<div style="font-size:12.5px;color:var(--w3-mut);margin-bottom:14px">'+(t[k]?lt(t[k]):'--')+'</div>'
     +'<div style="font-size:12px;color:var(--w3-mut);margin:0 0 8px">صليتها؟</div>'
     +(wLocked(k)?'<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:14px;background:var(--w3-chip);border:1px solid var(--w3-panel-line,#3a2a26)"><span style="font-size:12.5px;color:var(--w3-mut)">لسه ما أذّنش</span><span style="font-size:12.5px;color:var(--sun)">'+(t[k]?lt(t[k]):'--')+'</span></div>':'<div style="display:flex;gap:6px">'+chip('ontime',onTime,'في وقتها',38)+chip('qada',qada,'قضيتها',38)+chip('miss',missed,'ما صليتهاش',38)+'</div>')
