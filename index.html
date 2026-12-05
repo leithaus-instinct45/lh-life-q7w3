@@ -230,6 +230,7 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
   <h2>ملاحظات <span class="tag" id="ns"></span></h2>
   <div class="card"><textarea id="nt" placeholder="اكتب فكرة أو ملاحظة... بتتحفظ في حسابك"></textarea></div>
   <button id="lo">تسجيل خروج</button>
+  <div id="lhBuild" style="text-align:center;font-size:10.5px;color:rgba(250,244,238,.35);padding:18px 0 4px;letter-spacing:.3px">الإصدار v74 · lh-life-v156</div>
  </section>
 </main>
 <nav>
@@ -244,7 +245,7 @@ input:focus,select:focus{border-color:var(--flame)}label{font-size:12px;color:va
 <script src="sync.js?v=34"></script>
 <script src="app.js?v=33"></script>
 <script src="v2.js?v=31"></script>
-<script src="worship.js?v=73"></script>
+<script src="worship.js?v=74"></script>
 <script src="habits.js?v=35"></script>
 <script src="shell.js?v=54"></script>
 <script src="notes.js?v=2"></script>
@@ -274,8 +275,19 @@ window.addEventListener('load',fix);window.addEventListener('resize',fix);window
 </script>
 <script>
 try{
-navigator.serviceWorker.addEventListener('message',function(e){try{if(e.data&&e.data.type==='LH_SW'){var k='lhSWv';if(sessionStorage.getItem(k)!==e.data.v){sessionStorage.setItem(k,e.data.v);location.reload()}}}catch(x){}});
-navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
+function lhChip(){if(document.getElementById('lhUpd'))return;var d=document.createElement('div');d.id='lhUpd';d.textContent='في نسخة جديدة · اضغط للتحديث';
+ d.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:30000;background:#9C1112;border:1px solid #FD361B;color:#FCF7EF;font-family:inherit;font-size:12px;padding:9px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap';
+ d.onclick=function(){try{var w=window.__lhReg&&window.__lhReg.waiting;if(w)w.postMessage({type:'SKIP_WAITING'})}catch(e){}
+  navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});setTimeout(function(){location.reload()},1800)};
+ document.body.appendChild(d)}
+navigator.serviceWorker.addEventListener('message',function(e){try{if(e.data&&e.data.type==='LH_SW'){
+ try{if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'LH_ACK'})}catch(x){}
+ var k='lhSWv';if(sessionStorage.getItem(k)!==e.data.v){sessionStorage.setItem(k,e.data.v);location.reload()}}}catch(x){}});
+navigator.serviceWorker.getRegistration().then(function(r){if(!r)return;window.__lhReg=r;
+ if(r.waiting)lhChip();
+ r.addEventListener('updatefound',function(){var w=r.installing;if(!w)return;
+  w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)lhChip()})});
+ r.update()}).catch(function(){});
 }catch(e){}
 </script>
 </body>
