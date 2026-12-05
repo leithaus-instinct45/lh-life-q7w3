@@ -407,7 +407,7 @@ function parse(s){
  if(/عبادة/.test(x)){area='worship';x=x.replace(/عبادة/,'')}
  return {title:x.replace(/\s+/g,' ').trim(),due_date:due,due_time:dueTime,repeat_rule:rep,priority:pri,area};
 }
-$('#ta').onclick=()=>{
+const _taEl=$('#ta');if(_taEl)_taEl.onclick=()=>{
  const f=$('#sf');$('#st').textContent='مهمة جديدة';
  let st={date:null,time:null,pri:null,rep:null,area:null};
  const DAYS=[[TD(),'اليوم'],[addDays(TD(),1),'غدا'],[addDays(TD(),7),'الأسبوع']];
