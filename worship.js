@@ -266,11 +266,12 @@ function paint(){
   const ad=(typeof adhkarTotals==='function')?adhkarTotals():{done:0,tot:0};
   const off=sunOff(), sdone=sunDone();
   const SU=todaySunan();
+  const sunLbl=(SU&&SU.id==='silat_rahim')?'وصلتها':'عملتها';
   const sun=off
     ? '<div class="w3sun" style="text-align:center;padding:18px"><span style="font-size:12px;color:var(--w3-mut)">مش النهارده · السنة ترجع بكره إن شاء الله</span></div>'
     : '<div class="w3sun" id="w3sc">'
       +'<div class="w3hd2"><div class="tt"><b>'+SU.t+'</b><span>'+SU.w+'</span></div>'
-      +(sdone?'<span class="w3chip on">تمّت ✓</span>':'<button class="w3chip" id="w3sd" type="button">صلّيتها</button>')+'</div>'
+      +(sdone?'<span class="w3chip on">تمّت ✓</span>':'<button class="w3chip" id="w3sd" type="button">'+sunLbl+'</button>')+'</div>'
       +'<p class="txt">«'+SU.x+'»</p>'
       +'<div class="meta"><span class="w3g">'+A(SU.g)+'</span><span class="w3s">'+A(SU.s)+'</span></div>'
       +'<div class="w3more" id="w3more" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--w3-line);font-size:12px;line-height:1.9;color:var(--w3-mut)">'+A(SU.n?SU.n:'المصدر: '+SU.s)+'</div>'
@@ -783,6 +784,7 @@ function paint(){
   const doneN=model.filter(function(x){return x.state==='done'}).length;
   const SU=typeof todaySunan==='function'?todaySunan():null;
   const sdone=sunDone(), soff=sunOff();
+  const sunLbl=(SU&&SU.id==='silat_rahim')?'وصلتها':'عملتها';
   const ad=_ad(), q=_q(), s=_s();
 
   let rail='<div class="w3rail">';
@@ -819,7 +821,7 @@ function paint(){
       ? '<div class="w3sun" style="text-align:center;padding:18px"><span style="font-size:12px;color:var(--w3-mut)">مش النهارده · السنة ترجع بكره إن شاء الله</span></div>'
       : '<div class="w3sun" id="w3sc">'
         +'<div class="w3hd2"><div class="tt"><b>'+SU.t+'</b><span>'+SU.w+'</span></div>'
-        +(sdone?'<span class="w3chip on">تمّت ✓</span>':'<button class="w3chip" id="w3sd" type="button">صلّيتها</button>')+'</div>'
+        +(sdone?'<span class="w3chip on">تمّت ✓</span>':'<button class="w3chip" id="w3sd" type="button">'+sunLbl+'</button>')+'</div>'
         +'<p class="txt">«'+SU.x+'»</p>'
         +'<div class="meta"><span class="w3g">'+A(SU.g)+'</span><span class="w3s">'+A(SU.s)+'</span></div>'
         +'<div class="w3more" id="w3more" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--w3-line);font-size:12px;line-height:1.9;color:var(--w3-mut)">'+A(SU.n?SU.n:'المصدر: '+SU.s)+'</div>'
