@@ -908,11 +908,11 @@ function w3Session(g){
     const _n=it[1].length;ov.setAttribute('data-len',_n<=110?'s':(_n<=300?'m':(_n<=520?'l':'xl')));
     ov.setAttribute('data-n',String(left).length);
     const dn0=items.filter(function(x){return pvAk(x[0])>=x[2]}).length;
-    const setPct=Math.min(100,((idx+1)/items.length)*100).toFixed(1);
+    const pos=idx+1, tot=items.length;
     ov.innerHTML='<div class="topglass"><div class="top"><button type="button" class="x" id="w3sx">×</button>'
-      +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
+      +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(pos)+' من '+A(tot)+'</span></div>'
       +'<span class="clk">'+clk+'</span></div>'
-      +'<div class="w3bar"><i style="width:'+setPct+'%"></i></div></div>'
+      +'<div class="w3bar"><i style="width:'+(pos/tot*100)+'%"></i></div></div>'
       +'<div class="body"><div class="tcol"><div class="txt">'+esc(it[1])+'</div><div class="hint" id="w3hint">اضغط في أي مكان للتسبيح</div></div>'
       +'<div class="ring"><svg viewBox="0 0 230 230" width="230" height="230"><defs><linearGradient id="w3gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FD361B"/><stop offset="1" stop-color="#FE9003"/></linearGradient></defs>'
       +'<circle cx="115" cy="115" r="'+R+'" fill="none" stroke="#2a1c19" stroke-width="6"></circle>'
