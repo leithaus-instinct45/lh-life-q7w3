@@ -908,7 +908,7 @@ function w3Session(g){
     const _n=it[1].length;ov.setAttribute('data-len',_n<=110?'s':(_n<=300?'m':(_n<=520?'l':'xl')));
     ov.setAttribute('data-n',String(left).length);
     const dn0=items.filter(function(x){return pvAk(x[0])>=x[2]}).length;
-    const setPct=Math.min(100,((idx+(it[2]?c/it[2]:0))/items.length)*100).toFixed(1);
+    const setPct=Math.min(100,((idx+1)/items.length)*100).toFixed(1);
     ov.innerHTML='<div class="topglass"><div class="top"><button type="button" class="x" id="w3sx">×</button>'
       +'<div class="tt"><b>'+title+'</b><span>الذكر '+A(idx+1)+' من '+A(items.length)+'</span></div>'
       +'<span class="clk">'+clk+'</span></div>'
