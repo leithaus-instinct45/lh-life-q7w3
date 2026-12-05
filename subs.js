@@ -1,3 +1,4 @@
+window.__subs=1;
 /* Leithaus: subscriptions list — reminders only, no payments */
 (function(){
 const CUR=[['EGP','ج.م'],['USD','دولار'],['EUR','يورو'],['SAR','ريال']];
@@ -68,7 +69,9 @@ function kick(){
  });
 }
 try{new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
-document.addEventListener('DOMContentLoaded',kick);
+document.addEventListener('DOMContentLoaded',function(){window.__subsDCL=1;kick();});
+document.addEventListener('click',function(){window.__subsClick=1;setTimeout(kick,30);},true);
+(function n(i){if(document.getElementById('subl'))return;if(i>60)return;setTimeout(function(){kick();n(i+1);},300);})(0);
 document.addEventListener('visibilitychange',kick);
 window.addEventListener('focus',kick);
 kick();
