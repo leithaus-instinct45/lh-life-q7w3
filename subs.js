@@ -67,7 +67,8 @@ function kick(){
   paint();
  });
 }
-try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});}catch(e){}
+try{new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+document.addEventListener('DOMContentLoaded',kick);
 document.addEventListener('visibilitychange',kick);
 window.addEventListener('focus',kick);
 kick();
