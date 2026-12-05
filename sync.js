@@ -59,10 +59,11 @@ async function net(method,path,body,prefer){const tk=await token();const r=await
 async function flush(){if(flushing||!navigator.onLine||!(typeof S!=="undefined"&&S))return;await ready;flushing=true;
  try{while(OB.length){const o=OB[0];let r;
    try{if(o.op==='insert')r=await net('POST',o.t,o.body);
-    else if(o.op==='upsert')r=await net('POST',o.t+'?on_conflict='+o.oc,o.body,'resolution=merge-duplicates,return=minimal');
+    else if(o.op==='upsert')r=await net('POST',o.t+'?on_conflict='+o.oc,o.body,'resolution=merge-duplicates,return=representation');
     else if(o.op==='patch')r=await net('PATCH',o.t+'?id=eq.'+o.id,o.body);
     else r=await net('DELETE',o.t+'?id=eq.'+o.id)}catch(e){break}
    if(r.status===401||r.status===403&&false){break}
+   if(r.ok&&o.op==='upsert'){try{const j=await r.json();const nr=Array.isArray(j)?j[0]:null;if(nr&&nr.id&&nr.id!==o.lid){const rows=T[o.t]||[];const row=rows.find(function(x){return x.id===o.lid});if(row)row.id=nr.id;OB.forEach(function(q){if(q.t===o.t&&q.lid===o.lid)q.lid=nr.id});saveT(o.t);saveOB()}}catch(e){}}
    if(r.ok||r.status===404||r.status===409){OB.shift()}
    else if(r.status>=500||r.status===429||r.status===408){break}
    else{let m='';try{m=(await r.json()).message}catch(e){}failed.push({t:o.t,op:o.op,status:r.status,msg:m,at:Date.now()});failed=failed.slice(-20);OB.shift();if(typeof toast==='function')toast('تعذر حفظ عنصر: '+(m||r.status),1)}
