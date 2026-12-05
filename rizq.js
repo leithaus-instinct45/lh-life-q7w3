@@ -34,7 +34,7 @@ function css(){
  if(document.getElementById('rzqcss'))return;
  const s=document.createElement('style');s.id='rzqcss';
  s.textContent=''
- +'#rzq{margin:0 0 14px;background:var(--card);border:1px solid #241a17;border-radius:18px;padding:16px 16px 14px;overflow:hidden}'
+ +'#rzq{grid-column:1/-1;max-width:680px;margin:0 auto 14px;background:var(--card);border:1px solid #241a17;border-radius:18px;padding:16px 16px 14px;overflow:hidden}'
  +'#rzq .rz-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}'
  +'#rzq .rz-h b{font-size:15px;font-weight:700;color:var(--warm,#f5e9e2)}'
  +'#rzq .rz-h span{font-size:11px;color:#c9a08f;background:rgba(253,54,27,.09);border:1px solid rgba(253,54,27,.28);border-radius:9px;padding:3px 8px;white-space:nowrap}'
