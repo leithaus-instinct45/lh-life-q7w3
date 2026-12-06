@@ -3,7 +3,7 @@
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $1=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const PN=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+const PN=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 const ACC={tasks:'var(--lh-accent,#FD361B)',work:'var(--lh-accent,#FD361B)',worship:'var(--lh-accent,#FD361B)',habits:'var(--lh-accent,#FD361B)',journal:'var(--lh-accent,#FD361B)',notes:'var(--lh-accent,#FD361B)'};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(',');
 const IC={
