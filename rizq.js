@@ -34,7 +34,7 @@ function css(){
  if(document.getElementById('rzqcss'))return;
  const s=document.createElement('style');s.id='rzqcss';
  s.textContent=''
- +'#rzq{grid-column:1/-1;max-width:680px;margin:0 auto 14px;background:var(--card);border:1px solid #241a17;border-radius:18px;padding:16px 16px 14px;overflow:hidden}'
+ +'#rzq{grid-column:1/-1;max-width:680px;margin:14px auto 14px;background:var(--card);border:1px solid #241a17;border-radius:18px;padding:16px 16px 14px;overflow:hidden}'
  +'#rzq .rz-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}'
  +'#rzq .rz-h b{font-size:15px;font-weight:700;color:var(--warm,#f5e9e2)}'
  +'#rzq .rz-h span{font-size:11px;color:#c9a08f;background:rgba(253,54,27,.09);border:1px solid rgba(253,54,27,.28);border-radius:9px;padding:3px 8px;white-space:nowrap}'
@@ -55,7 +55,8 @@ function css(){
  +'html[data-theme="light"] #rzq .rz-d,html[data-theme="light"] #rzq .rz-x{color:#3a2b24}'
  +'html[data-theme="light"] #rzq .rz-d p:first-child{color:#241C19}'
  +'html[data-theme="light"] #rzq .rz-s{background:#f0e2d8}'
- +'html[data-theme="light"] #rzq .rz-h span{color:#9C1112;background:rgba(156,17,18,.06);border-color:rgba(156,17,18,.22)}';
+ +'html[data-theme="light"] #rzq .rz-h span{color:#9C1112;background:rgba(156,17,18,.06);border-color:rgba(156,17,18,.22)}'
+ +'@media (min-width:1100px){html body #daily>#rzq{grid-row:3!important}html body #daily>#hala{grid-row:4!important}html body #daily>#dhk{grid-row:5!important}}';
  document.head.appendChild(s);
 }
 function el(){return document.getElementById('rzq')}
@@ -82,8 +83,15 @@ function place(){
  const on=daily.classList.contains('on');
  if(done()||!on){const e=el();if(e)e.remove();return}
  let e=el();
- if(!e){e=build();daily.insertBefore(e,daily.firstChild);return}
- if(daily.firstElementChild!==e)daily.insertBefore(e,daily.firstChild);
+ if(!e){e=build();put(daily,e);return}
+ put(daily,e);
+}
+function anchorOf(daily){return document.getElementById('sky')||document.getElementById('sunarc')||daily.querySelector('.dhead')||daily.firstElementChild}
+function put(daily,e){
+ const a=anchorOf(daily);
+ if(!a||a===e){if(!a)daily.appendChild(e);return}
+ if(a.parentNode!==daily){daily.insertBefore(e,daily.firstElementChild);return}
+ if(e.previousElementSibling!==a)daily.insertBefore(e,a.nextSibling);
 }
 function kick(){try{place()}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kick);
