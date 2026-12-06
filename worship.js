@@ -1,5 +1,5 @@
 /* Leithaus worship: countdown, prayer tracker (fard/sunnah/nawafil), adhkar */
-const WP=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+const WP=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 const SUN={Fajr:[['Fajr_sunnah','سنة الفجر · ٢']],Dhuhr:[['Dhuhr_before','قبلية · ٤'],['Dhuhr_after','بعدية · ٢']],Asr:[],Maghrib:[['Maghrib_after','بعدية · ٢']],Isha:[['Isha_after','بعدية · ٢']]};
 const EXTRA=[['Witr','الوتر'],['Duha','الضحى'],['Qiyam','قيام الليل']];
 const AD={
