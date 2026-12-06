@@ -112,6 +112,38 @@ function quranState(){
   return q;
 }
 function salawat(){let s=safe('lhSW',{});if(s.d!==today())s={d:today(),n:0,t:s.t||100};if(!s.t)s.t=100;return s}
+
+/* ---- عدادات النهارده (ورد القرآن والصلاة على النبي) بتتخزن في الداتابيز كمان، عشان تفضل معاك لو فتحت من جهاز تاني ---- */
+let KVS=null,kvT=null;
+function kvUser(){try{const a=String((typeof S!=='undefined'&&S&&S.access)||'').split('.')[1];if(!a)return null;const j=JSON.parse(atob(a.replace(/-/g,'+').replace(/_/g,'/')));return j&&j.sub||null}catch(e){return null}}
+function kvAdopt(d){
+ if(!d||typeof d!=='object')return;
+ try{
+  if(d.wird&&d.wird.d===today()){const q=safe('lhQ',{})||{};const n=Number(d.wird.n)||0;
+   if(q.d!==today()||n>(Number(q.n)||0))ls.set('lhQ',{d:today(),n:n,p:Number(d.wird.p)||q.p||1,t:Number(d.wird.t)||q.t||4})}
+  if(d.salawat&&d.salawat.d===today()){const s2=safe('lhSW',{})||{};const n=Number(d.salawat.n)||0;
+   if(s2.d!==today()||n>(Number(s2.n)||0))ls.set('lhSW',{d:today(),n:n,t:Number(d.salawat.t)||s2.t||100})}
+ }catch(e){}
+}
+async function kvPull(){
+ if(typeof sel!=='function'||!navigator.onLine||typeof S==='undefined'||!S)return;
+ try{const r=await sel('settings','select=data&limit=1');const row=r&&r[0];
+  if(row&&row.data&&typeof row.data==='object'){KVS=row.data;kvAdopt(row.data);paintAll()}
+ }catch(e){}
+}
+function kvPush(){clearTimeout(kvT);kvT=setTimeout(kvSend,700)}
+async function kvSend(){
+ if(KVS==null){try{const r=await sel('settings','select=data&limit=1');KVS=(r&&r[0]&&r[0].data&&typeof r[0].data==='object')?r[0].data:{}}catch(e){KVS=KVS||{}}}
+ const q=quranState(),s2=salawat();
+ const data=Object.assign({},(KVS&&typeof KVS==='object')?KVS:{},{wird:{d:q.d,n:q.n,p:q.p,t:q.t},salawat:{d:s2.d,n:s2.n,t:s2.t}});
+ KVS=data;
+ if(!navigator.onLine||typeof token!=='function')return;
+ const u=kvUser();if(!u)return;
+ try{const tk=await token();
+  await fetch(SB+'/rest/v1/settings?on_conflict=user_id',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify([{user_id:u,data:data,updated_at:new Date().toISOString()}])});
+ }catch(e){}
+}
 function adhkarTotals(){
   let done=0,tot=0;['sabah','masa','salah'].forEach(function(g){const arr=(typeof AD!=='undefined'&&AD[g])?AD[g]:[];arr.forEach(function(i){tot++;if((AKs()[i[0]]||0)>=i[2])done++})});
   return {done:done,tot:tot};
@@ -120,7 +152,7 @@ function paintHala(){
   const host=$1('#daily');if(!host)return;
   let el=$1('#hala');
   if(!el){el=document.createElement('div');el.id='hala';const sky=$1('#sky');host.insertBefore(el,sky?sky.nextSibling:host.children[1]||null)}
-  const T=times();const np=(typeof WP!=='undefined'?WP:[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']]);
+  const T=times();const np=(typeof WP!=='undefined'?WP:[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']]);
   const pc=np.filter(function(p){return PLs()[p[0]]}).length;
   const ad=adhkarTotals();const q=quranState();const s=salawat();
   const tiles=[
@@ -136,7 +168,7 @@ function paintHala(){
     el.dataset.k=sig;
     el.innerHTML=tiles.map(function(t){return '<button type="button" data-h="'+t[0]+'" style="--a:'+t[1]+'"><i></i><b>'+t[2]+'</b><span>'+t[3]+'</span></button>'}).join('');
     el.querySelectorAll('button').forEach(function(b){b.onclick=function(){const k=b.dataset.h;
-      if(k==='salawat'){const s2=salawat();s2.n++;ls.set('lhSW',s2);if(navigator.vibrate)navigator.vibrate(12);paintHala();return}
+      if(k==='salawat'){const s2=salawat();s2.n++;ls.set('lhSW',s2);if(navigator.vibrate)navigator.vibrate(12);paintHala();kvPush();return}
       if(k==='quran'){const c=$1('#qr');if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.style.transform='scale(1.015)';setTimeout(function(){c.style.transform=''},420)}return}
       go('worship');const w=adhkarWindow();setTimeout(function(){const b=$1('#wseg [data-t="'+(w?w.tab:'sabah')+'"]');if(b)b.click()},220);
     }});
@@ -178,7 +210,7 @@ function windows(){
   const T=times();if(!T)return [];
   const nm=nowM(),out=[];
   const f=mins(T.Fajr),dh=mins(T.Dhuhr),as=mins(T.Asr),mg=mins(T.Maghrib),is=mins(T.Isha),sr=mins(T.Sunrise);
-  if(f!=null){[[f,'الفجر'],[dh,'الضهر'],[as,'العصر'],[mg,'المغرب'],[is,'العشاء']].forEach(function(p){if(p[0]!=null&&nm>=p[0]&&nm<p[0]+20)out.push({k:'salah',p:1,n:'أذكار ما بعد الصلاة',w:'بعد '+p[1],d:'أول ٢٠ دقيقة بعد الصلاة',tab:'salah',a:'var(--lh-accent,#FD361B)',from:p[0],to:p[0]+20})})}
+  if(f!=null){[[f,'الفجر'],[dh,'الظهر'],[as,'العصر'],[mg,'المغرب'],[is,'العشاء']].forEach(function(p){if(p[0]!=null&&nm>=p[0]&&nm<p[0]+20)out.push({k:'salah',p:1,n:'أذكار ما بعد الصلاة',w:'بعد '+p[1],d:'أول ٢٠ دقيقة بعد الصلاة',tab:'salah',a:'var(--lh-accent,#FD361B)',from:p[0],to:p[0]+20})})}
   if(f!=null&&sr!=null&&nm>=f&&nm<sr)out.push({k:'sabah',p:2,n:'أذكار الصباح',w:fmt(f)+' — '+fmt(sr),d:'من الفجر لحد الشروق',tab:'sabah',a:'#E08A2B',from:f,to:sr});
   if(as!=null&&mg!=null&&nm>=as&&nm<mg)out.push({k:'masa',p:2,n:'أذكار المساء',w:fmt(as)+' — '+fmt(mg),d:'من العصر للمغرب',tab:'masa',a:'var(--lh-accent,#FD361B)',from:as,to:mg});
   if(is!=null&&(nm>=is||nm<f))out.push({k:'sleep',p:3,n:'أذكار النوم',w:'بعد العشاء',d:'قبل ما تنام',tab:'sleep',a:'var(--lh-accent,#FD361B)',from:is,to:f});
@@ -209,7 +241,7 @@ function paintQr(){
   const host=$1('#daily');if(!host)return;
   let el=$1('#qr');
   if(!el){el=document.createElement('div');el.id='qr';const w=$1('#win')||$1('#dhk');host.insertBefore(el,w?w.nextSibling:null);
-    el.onclick=function(e){if(e.target.classList.contains('qo'))return;const q=quranState();q.p=(q.p||1)+1;q.n=(q.n||0)+1;ls.set('lhQ',q);if(navigator.vibrate)navigator.vibrate(12);paintQr();paintHala()};
+    el.onclick=function(e){if(e.target.classList.contains('qo'))return;const q=quranState();q.p=(q.p||1)+1;q.n=(q.n||0)+1;ls.set('lhQ',q);if(navigator.vibrate)navigator.vibrate(12);paintQr();paintHala();kvPush()};
   }
   const q=quranState();
   const sig=q.p+'|'+q.n+'|'+q.t;
@@ -219,7 +251,7 @@ function paintQr(){
   const o=el.querySelector('.qo');
   if(o)o.onclick=function(e){e.stopPropagation();
     sheet('ورد القرآن',[{name:'p',label:'الصفحة اللي هتبدأ منها',type:'number',val:q.p},{name:'t',label:'هدف النهارده (صفحات)',type:'number',val:q.t}],async function(v){
-      const q2=quranState();q2.p=Math.max(1,Number(v.p)||1);q2.t=Math.max(1,Number(v.t)||1);ls.set('lhQ',q2);paintQr();paintHala()})};
+      const q2=quranState();q2.p=Math.max(1,Number(v.p)||1);q2.t=Math.max(1,Number(v.t)||1);ls.set('lhQ',q2);paintQr();paintHala();kvPush()})};
 }
 
 /* ---- ayah line ---- */
@@ -236,7 +268,7 @@ function paintLine(){
 
 /* ---- hero line ---- */
 function paintHero4(){
-  const T=times();const np=(typeof WP!=='undefined'?WP:[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']]);
+  const T=times();const np=(typeof WP!=='undefined'?WP:[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']]);
   const pc=np.filter(function(p){return PLs()[p[0]]}).length;
   const q=quranState();const s=salawat();
   const nxt=nextPrayerName(T);
@@ -257,6 +289,7 @@ function paintAll(){
 }
 async function boot(){
   paintAll();
+  try{await kvPull()}catch(e){}
   for(let i=0;i<120;i++){const ok=await loadLogs();if(ok){paintAll();break}await new Promise(function(r){setTimeout(r,2000)})}
   paintAll();
 }
@@ -264,6 +297,7 @@ boot();
 setInterval(function(){if(Date.now()-loaded>120000){loadLogs().then(paintAll).catch(function(){})}paintAll()},30000);
 setInterval(function(){try{paintDhk();paintWin()}catch(e){}},20000);
 setInterval(function(){try{paintHero4()}catch(e){}},2000);
+try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){kvPull().catch(function(){})},400)})}catch(e){}
 try{const og=window.go;if(typeof og==='function'){window.go=function(id){const r=og.apply(this,arguments);if(id==='daily')setTimeout(paintAll,150);return r}}}catch(e){}
 try{window.addEventListener('resize',function(){paintAll()})}catch(e){}
 })();
