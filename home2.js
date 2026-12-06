@@ -2,7 +2,7 @@
 (function(){
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $1=s=>document.querySelector(s);
-const PN=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+const PN=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 const CSS=`
 :root{--line:#6a5650}
 html[data-theme=light]{--line:#d2c0b3}
