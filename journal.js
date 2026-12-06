@@ -6,7 +6,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TD=()=>iso(new Date());
 const dName=s=>new Date(s+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
-const PRS=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء'],['Duha','الضحى'],['Qiyam','قيام الليل'],['Witr','الوتر']];
+const PRS=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء'],['Duha','الضحى'],['Qiyam','قيام الليل'],['Witr','الوتر']];
 const FARD=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 const MOODS=[['😞','تعبان'],['😐','عادي'],['🙂','كويس'],['😄','حلو'],['🔥','ممتاز']];
 const FLDS=[['win','أحسن حاجة عملتها النهاردة'],['missed','حاجة معمّلتهاش وكنت عايزها'],['learned','حاجة اتعلمتها النهاردة'],['blessing','نعمة أشكر ربنا عليها']];
