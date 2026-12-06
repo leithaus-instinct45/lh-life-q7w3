@@ -91,7 +91,7 @@ function paintNow(d){
   let T=null;try{T=ls.get('lhPT'+td())}catch(e){}
   const mm=v=>{if(!v)return null;const a=String(v).slice(0,5).split(':');return +a[0]*60+ +a[1]};
   const nd=new Date(),nm=nd.getHours()*60+nd.getMinutes();
-  const P=[['Fajr','الفجر'],['Dhuhr','الضهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+  const P=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
   let tip=null,go2=null,btn='',ttl='',txt='';
   if(T){for(const p of P){const m=mm(T[p[0]]);if(m!=null&&m>nm&&m-nm<=30){ttl='جهّز للصلاة';txt=p[1]+' بعد '+AR(m-nm)+' دقيقة. اتوضّا وخد نفس.';btn='العبادات';go2='worship';break}}}
   if(!go2){const late=ROWS.filter(t=>t.due_date&&t.due_date<td()).length;
