@@ -127,15 +127,27 @@ function handle(){
   n++;
   let ok=false;
   try{ok=apply(r)}catch(e){ok=false}
-  if(ok||n>20){clearInterval(t);if(ok)PENDING=null;busy=false}
+  if(ok||n>20){clearInterval(t);if(ok){PENDING=null;try{sessionStorage.removeItem('lhPend')}catch(e){}}busy=false}
  },150);
 }
 function pick(){
  const r=parse();
  if(!r)return;
  PENDING=r;
+ try{sessionStorage.setItem('lhPend',JSON.stringify({type:r.type,text:r.text,url:r.url,at:Date.now()}))}catch(e){}
  dropHash();
  handle();
+}
+/* a version update can reload the page under us; finish a route that never landed */
+function resume(){
+ try{
+  const s=sessionStorage.getItem('lhPend');
+  if(!s)return;
+  const r=JSON.parse(s);
+  if(!r||!SCREEN[r.type]||!(Date.now()-(r.at||0)<60000)){sessionStorage.removeItem('lhPend');return}
+  PENDING={type:r.type,text:String(r.text==null?'':r.text),url:String(r.url==null?'':r.url)};
+  handle();
+ }catch(e){}
 }
 window.lhShortcut=function(type,text,url){
  if(!SCREEN[type])return false;
@@ -147,6 +159,6 @@ window.addEventListener('hashchange',pick);
 window.addEventListener('pageshow',function(){if(parse())pick()});
 document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(parse())pick();else handle()});
 setInterval(function(){if(PENDING)handle()},900);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){if(parse())pick()});
-else pick();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){if(parse())pick();else resume()});
+else{if(parse())pick();else resume()}
 })();
