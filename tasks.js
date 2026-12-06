@@ -122,33 +122,10 @@ function ttRow(t){
  const done=t.status===2;
  return '<div class="card row task ttrow '+(done?'done':'')+'" data-tt="1"><div class="chk">'+(done?'✓':'')+'</div><div class="tx"><b>'+esc(t.title)+'</b><span class="meta"><span class="pchip">تيك تيك</span><span class="ttime">'+ttWhen(t)+'</span>'+(t.priority>=3?'<span class="pchip">'+(t.priority>=5?'عالية':'متوسطة')+'</span>':'')+'</span></div><div class="tend"></div></div>';
 }
-function ttDayOf(t){const c=ttCairo(t.dueDate);return c?c.day:null}
-function ttForView(list,mode,view,isToday){
- const rows=(list||[]).filter(function(t){return t&&t.title});
- const open=function(t){return t.status!==2};
- let out=[];
- if(mode==='day'){
-  out=rows.filter(function(t){
-   const d=ttDayOf(t);
-   if(!d)return open(t);            /* بلا موعد = في أي وقت، تظهر في اليوم */
-   if(isToday)return d<=TD();       /* النهاردة + المتأخرة (الصف نفسه بيقول متأخرة) */
-   return d===view;                 /* أي يوم تاني: مهام اليوم ده بس */
-  });
- }else if(mode==='tomorrow'){
-  const tm=addDays(TD(),1);out=rows.filter(function(t){return ttDayOf(t)===tm});
- }else if(mode==='week'){
-  const wk=addDays(TD(),7);out=rows.filter(function(t){const d=ttDayOf(t);return d&&d>=TD()&&d<=wk});
- }else if(mode==='later'){
-  const wk=addDays(TD(),7);out=rows.filter(function(t){const d=ttDayOf(t);return !d||d>wk});
- }else{
-  out=rows.slice();
- }
- return out.sort(function(a,b){return ((a.status===2?1:0)-(b.status===2?1:0))||String(a.dueDate||'9999').localeCompare(String(b.dueDate||'9999'))||String(a.title||'').localeCompare(String(b.title||''))});
-}
 function ttSection(list){
  if(!list||!list.length)return '';
- const cap=40,s=list.slice(0,cap);
- return '<h2>من تيك تيك</h2>'+s.map(ttRow).join('')+(list.length>cap?'<div style="font-size:12px;color:#9a8b78;margin:6px 2px">و'+toAr(list.length-cap)+' غيرها في «الكل»</div>':'');
+ const s=list.slice().sort(function(a,b){return ((a.status===2?1:0)-(b.status===2?1:0))||String(a.dueDate||'9999').localeCompare(String(b.dueDate||'9999'))}).slice(0,12);
+ return '<h2>من تيك تيك</h2>'+s.map(ttRow).join('');
 }
 async function habitsPeek(){
  return '';
@@ -170,7 +147,6 @@ async function load(){
  window.__tkE=0;window.__tkTry=0;
  ALL=r;head();
  const TTL=await ttGet();
- const TTV=ttForView(TTL,mode,view,view===TD());
  const isToday=view===TD(),op=r.filter(open);
  let h='';
  if(mode==='day'){
@@ -183,7 +159,7 @@ async function load(){
   $('#tkbn').innerHTML=over.length?`<div class="card"><b>${over.length} مهام لم تكتمل من أيام سابقة</b><span>انقلها لليوم بنقرة، أو افتح كل واحدة وأجّلها</span><div class="seg" style="margin:10px 0 0"><button id="tkall" class="on">انقل الكل لليوم</button><button id="tksel">اختيار</button></div></div>`:'';
   if(pinned.length)h+='<h2>مثبتة</h2>'+pinned.map(row).join('');
   if(over.length)h+='<h2>متأخرة</h2>'+over.map(row).join('');
-  h+=(pinned.length||over.length?'<h2>'+nm(view)+'</h2>':'')+(rest.length?rest.map(row).join(''):((pinned.length||over.length||TTV.length)?'':empty(isToday?'مفيش مهام لليوم. دوس + وضيف.':'مفيش مهام في اليوم ده.')));
+  h+=(pinned.length||over.length?'<h2>'+nm(view)+'</h2>':'')+(rest.length?rest.map(row).join(''):((pinned.length||over.length||(TTL&&TTL.length))?'':empty(isToday?'مفيش مهام لليوم. دوس + وضيف.':'مفيش مهام في اليوم ده.')));
   if(wd.length)h+='<h2>لن أنفذها</h2>'+wd.map(t=>`<div class="card row task done" data-id="${t.id}"><div style="flex:1"><b>${esc(t.title)}</b></div>${mbtn(t.id)}</div>`).join('');
   const b=$('#tkall');if(b)b.onclick=async()=>{for(const t of over)await move(t,TD(),'نقل الكل');load()};
   const sb=$('#tksel');if(sb)sb.onclick=()=>menu('اختار اللي ينقل',over.map(t=>({t:t.title.slice(0,26),f:async()=>{await move(t,TD(),'نقل واحد');load()}})));
@@ -206,11 +182,11 @@ async function load(){
   if(mode==='later')list=op.filter(t=>!t.due_date||t.due_date>wk);
   list=list.slice().sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'));
   $('#tkbn').innerHTML='';
-  h=list.length?list.map(row).join(''):(TTV.length?'':empty('مفيش حاجة هنا.'));
+  h=list.length?list.map(row).join(''):((TTL&&TTL.length)?'':empty('مفيش حاجة هنا.'));
  }
- if(mode!=='matrix')h=ttSection(TTV)+h;
+ if(mode!=='matrix')h=ttSection(TTL)+h;
  $('#tl').innerHTML=h;
- try{$('#tl').setAttribute('data-tterr',TTERR||'');$('#tl').setAttribute('data-ttn',String(TTL?TTL.length:0));$('#tl').setAttribute('data-ttv',String(TTV.length))}catch(e){}
+ try{$('#tl').setAttribute('data-tterr',TTERR||'');$('#tl').setAttribute('data-ttn',String(TTL?TTL.length:0))}catch(e){}
  $$('#tl .ttrow').forEach(el=>{el.onclick=function(){try{toast('دي من تيك تيك — تتعدل من هناك')}catch(e){}}});
  $$('#tl .task').forEach(el=>{const t=r.find(x=>x.id===el.dataset.id);if(!t)return;
   el.onclick=async e=>{if(e.target.dataset.m){menuFor(t);return}const d=t.status!=='done';await upd('tasks',t.id,{status:d?'done':'todo',done_at:d?new Date().toISOString():null});log(t.id,d?'done':'reopen','');if(d&&t.repeat_rule){const nx=nextBy(t.repeat_rule,t.due_date);await ins('tasks',{title:t.title,area:t.area,due_date:nx,priority:t.priority,tags:t.tags,repeat_rule:t.repeat_rule,status:'todo',position:0});log(t.id,'reopen','كرر إلى '+nx)}load()};
@@ -482,4 +458,7 @@ const _taEl=$('#ta');if(_taEl)_taEl.onclick=()=>{
   }catch(e){toast(e.message,1)}
  };
 };
+
+window.lhParseTask=function(t){try{return parse(String(t==null?'':t))}catch(e){return null}};
+window.lhTasksReload=function(){try{load()}catch(e){}};
 })();
