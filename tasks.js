@@ -175,6 +175,8 @@ async function load(){
  }else{
   const wk=addDays(TD(),7);
   let list=op;
+  /* «الكل» = المفتوح + اللي خلص، والمقفول يبان باهت */
+  if(mode==='all')list=r.filter(t=>!t.wont_do_at).sort((a,b)=>((a.status==='done'?1:0)-(b.status==='done'?1:0))||String(a.due_date||'9999').localeCompare(String(b.due_date||'9999')));
   if(mode==='tomorrow')list=op.filter(t=>t.due_date===addDays(TD(),1));
   if(mode==='week')list=op.filter(t=>t.due_date&&t.due_date>=TD()&&t.due_date<=wk);
   if(mode==='later')list=op.filter(t=>!t.due_date||t.due_date>wk);
