@@ -61,11 +61,11 @@ async function load(){
  ALL=(ALL||[]).filter(n=>!n.archived);
  render();
 }
-function open(id){
+function open(id,pre){
  const n=id?ALL.find(x=>x.id===id):null;
  const w=document.createElement('div');w.className='nwrap';
  w.innerHTML='<div class="nsheet"><input class="ntt" placeholder="عنوان" value="'+esc(n?(n.title||firstLine(n.body)):'')+'">'
-  +'<textarea class="nbd" placeholder="اكتب هنا…">'+esc(n?(n.body||''):'')+'</textarea>'
+  +'<textarea class="nbd" placeholder="اكتب هنا…">'+esc(n?(n.body||''):(pre||''))+'</textarea>'
   +'<div class="nact"><button class="nprim nok" type="button">تم</button>'
   +(n?'<button class="ndel" type="button">امسح</button>':'')
   +'</div></div>';
@@ -95,5 +95,6 @@ document.getElementById('nnew').onclick=()=>open(null);
 document.getElementById('nq').oninput=e=>{Q=norm(e.target.value.trim());render()};
 if(typeof window.go==='function'){const og=window.go;window.go=function(id){const r=og.apply(this,arguments);if(id==='notes')load();return r}}
 window.notesReload=load;
+window.lhNoteNew=function(text){open(null,String(text==null?'':text))};
 load();
 })();
