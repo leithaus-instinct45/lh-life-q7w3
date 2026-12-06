@@ -97,7 +97,9 @@ async function pullTable(t){try{const r=await net('GET',t+'?select=*&limit=1000'
 /* ---- status pill ---- */
 let pill;function badge(){if(!document.body)return;if(!pill){pill=document.createElement('div');pill.id='syncpill';pill.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);left:10px;z-index:40;font:600 11px Alexandria,sans-serif;padding:4px 11px;border-radius:99px;background:#2A1C19;border:1px solid #4a3a36;color:#F6F0F0;display:none;pointer-events:auto;cursor:pointer';pill.onclick=function(){try{flush()}catch(e){}};document.body.appendChild(pill)}
  const n=OB.length;if(!n){pill.style.display='none';return}
- const stuck=navigator.onLine&&lastSync&&(Date.now()-lastSync>15000);
+ /* «مش متزامن» تظهر لما محاولة تفشل فعلاً أو حاجة مستنية بقالها وقت، مش مع كل كتابة */
+ const waited=OB.length&&OB[0]&&OB[0].at?(Date.now()-OB[0].at):0;
+ const stuck=navigator.onLine&&!flushing&&(failed.length>0||waited>20000);
  pill.style.display='block';
  pill.style.background=!navigator.onLine?'#2A1C19':(stuck?'#9C1112':'#2A1C19');
  pill.textContent=!navigator.onLine?('محفوظ على الجهاز · '+n+' بانتظار النت'):(stuck?('مش متزامن · '+n+' · اضغط للمحاولة'):('جاري المزامنة '+n))}
