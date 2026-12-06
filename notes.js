@@ -64,19 +64,20 @@ async function load(){
 function open(id){
  const n=id?ALL.find(x=>x.id===id):null;
  const w=document.createElement('div');w.className='nwrap';
- w.innerHTML='<div class="nsheet"><input class="ntt" id="ntt" placeholder="عنوان" value="'+esc(n?(n.title||firstLine(n.body)):'')+'">'
-  +'<textarea id="nbd" placeholder="اكتب هنا…">'+esc(n?(n.body||''):'')+'</textarea>'
- 
-  +'<div class="nact"><button class="nprim" id="nok" type="button">تم</button>'
-  +(n?'<button class="ndel" id="ndel" type="button">امسح</button>':'')
+ w.innerHTML='<div class="nsheet"><input class="ntt" placeholder="عنوان" value="'+esc(n?(n.title||firstLine(n.body)):'')+'">'
+  +'<textarea class="nbd" placeholder="اكتب هنا…">'+esc(n?(n.body||''):'')+'</textarea>'
+  +'<div class="nact"><button class="nprim nok" type="button">تم</button>'
+  +(n?'<button class="ndel" type="button">امسح</button>':'')
   +'</div></div>';
  document.body.appendChild(w);
- const ta=document.getElementById('nbd');setTimeout(()=>{try{(n?ta:document.getElementById('ntt')).focus()}catch(e){}},60);
+ /* كل محرر بيقري من الشيت بتاعه: محررين مفتوحين في نفس الوقت ما بيتلخبطوش */
+ const ttl=w.querySelector('.ntt'),bd=w.querySelector('.nbd');
+ setTimeout(()=>{try{(n?bd:ttl).focus()}catch(e){}},60);
  w.addEventListener('click',e=>{if(e.target===w)close()});
  let timer=null;
  async function save(){
-  const title=document.getElementById('ntt').value.trim();
-  const body=document.getElementById('nbd').value;
+  const title=ttl.value.trim();
+  const body=bd.value;
   if(!title&&!body.trim())return;
   try{
    if(n){await upd('notes',n.id,{title:title,body:body,updated_at:new Date().toISOString()})}
@@ -84,10 +85,10 @@ function open(id){
   }catch(e){toast(e.message,1)}
  }
  const deb=()=>{clearTimeout(timer);timer=setTimeout(save,800)};
- ['ntt','nbd'].forEach(k=>{const el=document.getElementById(k);if(el)el.addEventListener('input',deb)});
+ [ttl,bd].forEach(el=>el.addEventListener('input',deb));
  async function close(){clearTimeout(timer);await save();w.remove();load()}
- document.getElementById('nok').onclick=close;
- const dl=document.getElementById('ndel');
+ w.querySelector('.nok').onclick=close;
+ const dl=w.querySelector('.ndel');
  if(dl)dl.onclick=async()=>{try{await del('notes',n.id);w.remove();load();toast('اتمسحت')}catch(e){toast(e.message,1)}};
 }
 document.getElementById('nnew').onclick=()=>open(null);
