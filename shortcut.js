@@ -94,12 +94,27 @@ function openContent(text,url){
  });
  return true;
 }
+/* empty-text route: open the sheet with an empty field, cursor in it and ready */
+function focusField(type,text){
+ if(String(text==null?'':text).trim())return;
+ function pick(){
+  let el=null;
+  if(type==='note'){const ws=document.querySelectorAll('.nwrap');const w=ws[ws.length-1];el=w?w.querySelector('.nbd'):null}
+  else if(type==='expense'){el=document.querySelector('#sf input[name="amount"]')}
+  else{el=document.querySelector('#sf input[name="title"]')}
+  if(!el)return;
+  try{el.focus();if(el.setSelectionRange){try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}catch(e){}
+ }
+ setTimeout(pick,220);setTimeout(pick,750);
+}
 function apply(r){
- if(r.type==='note')return openNote(r.text,r.url);
- if(r.type==='task')return openTask(r.text);
- if(r.type==='expense')return openExpense(r.text);
- if(r.type==='content')return openContent(r.text,r.url);
- return false;
+ let ok=false;
+ if(r.type==='note')ok=openNote(r.text,r.url);
+ else if(r.type==='task')ok=openTask(r.text);
+ else if(r.type==='expense')ok=openExpense(r.text);
+ else if(r.type==='content')ok=openContent(r.text,r.url);
+ if(ok)focusField(r.type,r.text);
+ return ok;
 }
 function handle(){
  if(!PENDING||busy)return;
